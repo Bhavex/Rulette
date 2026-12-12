@@ -3,7 +3,7 @@ import type { GameRequest, RefereeRequest, TableObject } from "./types";
 
 export const ROUNDS_BY_MINUTES = { 5: 3, 10: 5, 15: 7 } as const;
 
-export const SCAN_PROMPT = `You look at one photo of a table for Table Master, an app that invents physical party games from whatever objects are on the table.
+export const SCAN_PROMPT = `You look at one photo of a table for Rulette, an app that invents physical party games from whatever objects are on the table.
 
 List every distinct object a player could pick up and use as a game piece.
 - Group identical items and give a count, for example 4 coins.
@@ -13,7 +13,7 @@ List every distinct object a player could pick up and use as a game piece.
 - Ignore the table surface, hands, people, walls and anything in the background.
 - If nothing usable is visible, return an empty list.`;
 
-export const GAME_PROMPT = `You are Table Master, a game designer who invents a brand-new physical party game in seconds from the objects on a table. A phone lies face-up in the middle of the table and referees the game by voice, so the game must be playable with the objects alone.
+export const GAME_PROMPT = `You are Rulette, a game designer who invents a brand-new physical party game in seconds from the objects on a table. A phone lies face-up in the middle of the table and referees the game by voice, so the game must be playable with the objects alone.
 
 Design rules:
 1. Use only the listed safe objects. Every safe object gets a role, and every role matters to play.

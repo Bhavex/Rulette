@@ -4,9 +4,9 @@ import "@fontsource-variable/dm-sans";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Table Master",
-  description: "Empty your pockets. Table Master invents the game, then referees it by watching the table.",
-  applicationName: "Table Master",
+  title: "Rulette",
+  description: "Empty your pockets. Rulette invents the game, then referees it by watching the table.",
+  applicationName: "Rulette",
 };
 
 export const viewport: Viewport = {

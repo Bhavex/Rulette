@@ -39,7 +39,7 @@ function twistFor(game: Game, round: number): Twist | null {
   return round >= 2 ? (game.twists[round - 2] ?? null) : null;
 }
 
-export default function TableMaster() {
+export default function Rulette() {
   const [mode, setMode] = useState<Mode | null>(null);
   const [phase, setPhase] = useState<Phase>("home");
   const [error, setError] = useState<string | null>(null);
@@ -510,7 +510,7 @@ export default function TableMaster() {
       <div className="flex min-h-8 items-center justify-end">{demo ? <DemoBadge /> : null}</div>
       <div className="mt-6">
         <img src="/icon.svg" alt="" className="mb-6 h-16 w-16 rounded-2xl" />
-        <Eyebrow>Table Master</Eyebrow>
+        <Eyebrow>Rulette</Eyebrow>
         <h1 className="mt-2 font-display text-[56px] font-extrabold leading-[0.9] tracking-tight">
           Empty your
           <br />

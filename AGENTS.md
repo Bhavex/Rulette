@@ -1,6 +1,6 @@
-# Table Master: notes for coding agents (Codex, Claude Code)
+# Rulette: notes for coding agents (Codex, Claude Code)
 
-Table Master is a phone-first web app for The Future Fair hackathon (submission deadline Dec 14, 2026, 11:59 PM IST; showcase Dec 16). One photo of a table becomes a new physical game; the phone then lies face-up and referees the game by voice. Read `README.md` for the product.
+Rulette is a phone-first web app for The Future Fair hackathon (submission deadline Dec 14, 2026, 11:59 PM IST; showcase Dec 16). One photo of a table becomes a new physical game; the phone then lies face-up and referees the game by voice. Read `README.md` for the product.
 
 ## Commands
 
@@ -18,7 +18,7 @@ Table Master is a phone-first web app for The Future Fair hackathon (submission 
 | `lib/ai.ts` | OpenAI client, model IDs from env, demo-mode switch | Adya |
 | `app/api/*` | `scan`, `generate` (streams JSON text), `referee`, `transcribe`, `speak`, `status` | Adya |
 | `lib/sampleGames.ts` | Demo table, 3 backup games, canned rulings | Adya |
-| `components/TableMaster.tsx` | The whole flow and its state: home, scanning, pieces, setup, reveal, play, end | Bhavishya |
+| `components/Rulette.tsx` | The whole flow and its state: home, scanning, pieces, setup, reveal, play, end | Bhavishya |
 | `components/PlayScreen.tsx` | Face-up play screen: scoreboard, hold-to-ask mic, Snap to settle, twists | Bhavishya |
 | `components/RuleCard.tsx`, `EndScreen.tsx`, `ui.tsx` | Rule card, winner screen, shared UI | Bhavishya |
 | `lib/client/gameCard.ts` | Draws the shareable 1080 × 1920 game card on a canvas | Bhavishya |

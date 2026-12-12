@@ -47,7 +47,7 @@ export async function structured<T>(options: {
 
 export function errorResponse(error: unknown, status = 500) {
   const message = error instanceof Error ? error.message : "Something went wrong";
-  console.error("[table-master]", message);
+  console.error("[rulette]", message);
   return Response.json({ error: message }, { status });
 }
 

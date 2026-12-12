@@ -41,7 +41,7 @@ export async function renderGameCard(input: CardInput): Promise<Blob> {
   let y = 120;
   context.fillStyle = GOLD;
   context.font = `700 30px ${BODY}`;
-  context.fillText("TABLE MASTER  ·  INVENTED LIVE", 80, y);
+  context.fillText("RULETTE  ·  INVENTED LIVE", 80, y);
 
   y += 90;
   context.fillStyle = CREAM;
@@ -102,7 +102,7 @@ export async function renderGameCard(input: CardInput): Promise<Blob> {
   context.fillStyle = CREAM;
   context.font = `700 36px ${DISPLAY}`;
   context.fillText("Empty your pockets.", 80, HEIGHT - 170);
-  context.fillText("Table Master invents the game.", 80, HEIGHT - 122);
+  context.fillText("Rulette invents the game.", 80, HEIGHT - 122);
   context.fillStyle = "rgba(247,240,225,0.7)";
   context.font = `400 26px ${BODY}`;
   context.fillText("Scan to play  ·  The Future Fair 2026", 80, HEIGHT - 80);

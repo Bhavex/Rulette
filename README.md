@@ -1,8 +1,8 @@
-# Table Master
+# Rulette
 
-**Empty your pockets. Table Master invents the game.**
+**Empty your pockets. Rulette invents the game.**
 
-Table Master is an AI referee that can see the table. Take one photo of whatever is lying around (coins, keys, a cup, a pen) and it invents a brand-new physical game in seconds. Then the phone lies face-up in the middle of the table and runs the game by voice: it answers rules questions, drops twist cards between rounds, and settles close calls by looking at a photo of the table.
+Rulette is an AI referee that can see the table. Take one photo of whatever is lying around (coins, keys, a cup, a pen) and it invents a brand-new physical game in seconds. Then the phone lies face-up in the middle of the table and runs the game by voice: it answers rules questions, drops twist cards between rounds, and settles close calls by looking at a photo of the table.
 
 Built by Bhavishya Puri and Adya Mohanka for **The Future Fair** (OpenAI Student Collective × VIT Vellore, December 2026), Future of Creativity & Entertainment track.
 

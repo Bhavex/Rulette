@@ -44,7 +44,7 @@ export function EndScreen({ game, players, scores, photo, onRemix, onNewTable }:
     if (!card) return;
     const file = new File([card.blob], `${game.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.png`, { type: "image/png" });
     if (navigator.canShare?.({ files: [file] })) {
-      await navigator.share({ files: [file], title: game.name, text: `We just played ${game.name}, invented by Table Master.` }).catch(() => undefined);
+      await navigator.share({ files: [file], title: game.name, text: `We just played ${game.name}, invented by Rulette.` }).catch(() => undefined);
       return;
     }
     const link = document.createElement("a");
