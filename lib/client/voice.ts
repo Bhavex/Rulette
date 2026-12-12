@@ -1,0 +1,118 @@
+"use client";
+
+import { useCallback, useRef, useState } from "react";
+
+let player: HTMLAudioElement | null = null;
+
+function audioElement() {
+  if (!player) player = new Audio();
+  return player;
+}
+
+function silentWav() {
+  const sampleRate = 8000;
+  const samples = 400;
+  const buffer = new ArrayBuffer(44 + samples * 2);
+  const view = new DataView(buffer);
+  const text = (offset: number, value: string) =>
+    [...value].forEach((character, index) => view.setUint8(offset + index, character.charCodeAt(0)));
+  text(0, "RIFF");
+  view.setUint32(4, 36 + samples * 2, true);
+  text(8, "WAVE");
+  text(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  text(36, "data");
+  view.setUint32(40, samples * 2, true);
+  return URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }));
+}
+
+export function unlockAudio() {
+  const element = audioElement();
+  element.src = silentWav();
+  element.play().catch(() => undefined);
+  if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
+}
+
+export function stopSpeaking() {
+  audioElement().pause();
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+
+export async function speak(text: string) {
+  stopSpeaking();
+  try {
+    const response = await fetch("/api/speak", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text }),
+    });
+    if (response.status !== 200) throw new Error("no audio");
+    const blob = await response.blob();
+    const element = audioElement();
+    element.src = URL.createObjectURL(blob);
+    await element.play();
+  } catch {
+    speakInBrowser(text);
+  }
+}
+
+function speakInBrowser(text: string) {
+  if (!("speechSynthesis" in window)) return;
+  const utterance = new SpeechSynthesisUtterance(text);
+  const voices = window.speechSynthesis.getVoices();
+  const voice = voices.find((item) => item.lang === "en-IN") ?? voices.find((item) => item.lang.startsWith("en"));
+  if (voice) utterance.voice = voice;
+  utterance.rate = 1.02;
+  window.speechSynthesis.speak(utterance);
+}
+
+export function useRecorder() {
+  const recorder = useRef<MediaRecorder | null>(null);
+  const chunks = useRef<Blob[]>([]);
+  const [recording, setRecording] = useState(false);
+
+  const start = useCallback(async () => {
+    stopSpeaking();
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const type = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"].find((candidate) =>
+      MediaRecorder.isTypeSupported(candidate),
+    );
+    const instance = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
+    chunks.current = [];
+    instance.ondataavailable = (event) => {
+      if (event.data.size > 0) chunks.current.push(event.data);
+    };
+    instance.start();
+    recorder.current = instance;
+    setRecording(true);
+  }, []);
+
+  const stop = useCallback(
+    () =>
+      new Promise<Blob | null>((resolve) => {
+        const instance = recorder.current;
+        if (!instance || instance.state === "inactive") {
+          setRecording(false);
+          resolve(null);
+          return;
+        }
+        instance.onstop = () => {
+          instance.stream.getTracks().forEach((track) => track.stop());
+          setRecording(false);
+          recorder.current = null;
+          const blob = new Blob(chunks.current, { type: instance.mimeType || "audio/webm" });
+          resolve(blob.size > 1500 ? blob : null);
+        };
+        instance.stop();
+      }),
+    [],
+  );
+
+  return { recording, start, stop };
+}

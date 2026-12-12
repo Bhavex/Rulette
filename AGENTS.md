@@ -1,0 +1,54 @@
+# Table Master: notes for coding agents (Codex, Claude Code)
+
+Table Master is a phone-first web app for The Future Fair hackathon (submission deadline Dec 14, 2026, 11:59 PM IST; showcase Dec 16). One photo of a table becomes a new physical game; the phone then lies face-up and referees the game by voice. Read `README.md` for the product.
+
+## Commands
+
+- `npm run dev` starts the app on port 3000. With no `OPENAI_API_KEY` it runs in demo mode.
+- `npm run build` must pass before every push.
+- `npx tsc --noEmit` and `npx eslint .` must both be clean.
+
+## Where things live
+
+| Path | What it does | Owner |
+| --- | --- | --- |
+| `lib/prompts.ts` | Scan, game and referee prompts; rounds per length | Adya |
+| `lib/examples.ts` | Few-shot example games fed to the generator | Adya |
+| `lib/schemas.ts` | Strict JSON schemas for structured outputs | Adya |
+| `lib/ai.ts` | OpenAI client, model IDs from env, demo-mode switch | Adya |
+| `app/api/*` | `scan`, `generate` (streams JSON text), `referee`, `transcribe`, `speak`, `status` | Adya |
+| `lib/sampleGames.ts` | Demo table, 3 backup games, canned rulings | Adya |
+| `components/TableMaster.tsx` | The whole flow and its state: home, scanning, pieces, setup, reveal, play, end | Bhavishya |
+| `components/PlayScreen.tsx` | Face-up play screen: scoreboard, hold-to-ask mic, Snap to settle, twists | Bhavishya |
+| `components/RuleCard.tsx`, `EndScreen.tsx`, `ui.tsx` | Rule card, winner screen, shared UI | Bhavishya |
+| `lib/client/gameCard.ts` | Draws the shareable 1080 × 1920 game card on a canvas | Bhavishya |
+| `lib/client/voice.ts` | Recording, OpenAI speech with browser speech fallback | Shared |
+| `app/globals.css` | Theme colours, fonts, animations | Bhavishya |
+
+## Rules for any change
+
+1. Scope is frozen at five core features: scan + confirm, setup, game generator, referee with Snap to settle, scoreboard + winner card. Do not add features unless the person asking says so. Feature freeze is Dec 14 at noon.
+2. The OpenAI key is used only in `app/api/*` on the server. Never send it to the browser, log it or commit it.
+3. Generated games must end every round in a state a camera can judge from one photo (in or out, standing or fallen, face up or down, who holds what). Keep that rule in `lib/prompts.ts`.
+4. Model IDs come from environment variables (`TM_*`), never hard-coded in routes.
+5. Demo mode must keep working: it is the offline backup for the showcase.
+6. Phone first: test at 390 px wide; tap targets at least 44 px; the play screen must be readable from across a table.
+7. Match the existing style: TypeScript, Tailwind classes, small components, and no code comments.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
