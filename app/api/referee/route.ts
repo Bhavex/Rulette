@@ -23,7 +23,7 @@ export async function POST(request: Request) {
     const content = [textPart(refereeInput(body))];
     if (body.photo) content.push(imagePart(body.photo, "high"));
     const ruling = await structured<Ruling>({
-      model: models.referee,
+      model: models().referee,
       instructions: REFEREE_PROMPT,
       content,
       name: "referee_ruling",

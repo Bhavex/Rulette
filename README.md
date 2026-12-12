@@ -22,7 +22,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open http://localhost:3000. Put your OpenAI API key in `.env.local` as `OPENAI_API_KEY`. Without a key the app runs in **demo mode**: it uses three pre-made games and canned referee answers, and shows a "Demo mode" badge. Demo mode is also the offline backup for the showcase.
+Open http://localhost:3000. Put a free Groq key in `.env.local` as `GROQ_API_KEY` (console.groq.com, no card needed) or an OpenAI key as `OPENAI_API_KEY`. Without a key the app runs in **demo mode**: it uses three pre-made games and canned referee answers, and shows a "Demo mode" badge. Demo mode is also the offline backup for the showcase.
 
 The microphone and camera need HTTPS on a phone, so test on a Vercel preview deployment rather than your laptop's local IP.
 
@@ -30,19 +30,21 @@ The microphone and camera need HTTPS on a phone, so test on a Vercel preview dep
 
 | Variable | Default | What it does |
 | --- | --- | --- |
-| `OPENAI_API_KEY` | none | Turns on live AI. Server only; never commit it. |
-| `TM_VISION_MODEL` | `gpt-6.1-terra` | Reads the table photo and Snap to settle photos |
-| `TM_GAME_MODEL` | `gpt-6.1-terra` | Invents the game (structured output, streamed) |
-| `TM_REFEREE_MODEL` | `gpt-6.1-terra` | Answers rules questions |
-| `TM_TRANSCRIBE_MODEL` | `gpt-transcribe` | Speech to text for the mic |
-| `TM_SPEECH_MODEL` | `gpt-4o-mini-tts` | Text to speech; falls back to the browser's voice if it fails |
-| `TM_VOICE` | `marin` | Referee voice |
+| `TM_PROVIDER` | auto | `groq` or `openai`. Auto picks OpenAI if its key is set, else Groq, else demo mode |
+| `GROQ_API_KEY` | none | Free live AI on Groq. Server only; never commit it. |
+| `OPENAI_API_KEY` | none | Live AI on OpenAI. Server only; never commit it. |
+| `TM_VISION_MODEL` | `qwen/qwen3.8-27b` on Groq, `gpt-6.1-terra` on OpenAI | Reads the table photo and Snap to settle photos |
+| `TM_GAME_MODEL` | same as above | Invents the game (structured output, streamed) |
+| `TM_REFEREE_MODEL` | same as above | Answers rules questions |
+| `TM_TRANSCRIBE_MODEL` | `whisper-large-v3-turbo` on Groq, `gpt-transcribe` on OpenAI | Speech to text for the mic |
+| `TM_SPEECH_MODEL` | `gpt-4o-mini-tts` | Text to speech, OpenAI only. On Groq the phone's own voice reads the answers |
+| `TM_VOICE` | `marin` | Referee voice, OpenAI only |
 | `TM_DEMO` | `0` | Set to `1` to force demo mode even with a key |
 
 ## Deploy
 
-Import the repo in Vercel, add `OPENAI_API_KEY` under Project Settings → Environment Variables, and deploy. Set a monthly spending cap on the OpenAI account before the showcase.
+Import the repo in Vercel, add `TM_PROVIDER` and `GROQ_API_KEY` (or `OPENAI_API_KEY`) under Project Settings → Environment Variables, and deploy. If you use OpenAI, set a monthly spending cap on the account first.
 
 ## Built with
 
-Next.js, Tailwind CSS and the OpenAI API (Responses API with structured outputs, vision, speech-to-text and text-to-speech). Code written with Codex and Claude.
+Next.js, Tailwind CSS, and either Groq (free tier) or the OpenAI API for structured outputs, vision, speech-to-text and text-to-speech. Code written with Codex and Claude.

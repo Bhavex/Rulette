@@ -15,7 +15,7 @@ export async function POST(request: Request) {
       return Response.json({ objects: DEMO_OBJECTS, mode: "demo" });
     }
     const result = await structured<{ objects: TableObject[] }>({
-      model: models.vision,
+      model: models().vision,
       instructions: SCAN_PROMPT,
       content: [textPart(scanInput()), imagePart(photo, "high")],
       name: "table_objects",

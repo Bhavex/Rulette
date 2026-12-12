@@ -1,4 +1,4 @@
-import { errorResponse, isDemo, models, openai, wait } from "@/lib/ai";
+import { errorResponse, isDemo, models, streamStructured, textPart, wait } from "@/lib/ai";
 import { GAME_PROMPT, ROUNDS_BY_MINUTES, gameInput } from "@/lib/prompts";
 import { SAMPLE_GAMES } from "@/lib/sampleGames";
 import { gameSchema } from "@/lib/schemas";
@@ -20,20 +20,17 @@ export async function POST(request: Request) {
 }
 
 async function liveStream(body: GameRequest) {
-  const stream = await openai().responses.create({
-    model: models.game,
+  const stream = streamStructured({
+    model: models().game,
     instructions: GAME_PROMPT,
-    input: [{ role: "user", content: [{ type: "input_text", text: gameInput(body) }] }],
-    text: { format: { type: "json_schema", name: "table_game", schema: gameSchema, strict: true } },
-    stream: true,
+    content: [textPart(gameInput(body))],
+    name: "table_game",
+    schema: gameSchema,
   });
   const readable = new ReadableStream<Uint8Array>({
     async start(controller) {
       try {
-        for await (const event of stream) {
-          if (event.type === "response.output_text.delta") controller.enqueue(encoder.encode(event.delta));
-          if (event.type === "error") throw new Error(event.message);
-        }
+        for await (const delta of stream) controller.enqueue(encoder.encode(delta));
         controller.close();
       } catch (error) {
         controller.error(error);
