@@ -28,6 +28,8 @@ type Props = {
   onShowRules: () => void;
   onDismissTwist: () => void;
   onRepeat: () => void;
+  narrate: boolean;
+  onToggleNarrate: () => void;
 };
 
 export function PlayScreen(props: Props) {
@@ -74,13 +76,23 @@ export function PlayScreen(props: Props) {
           </p>
           <h1 className="truncate font-display text-2xl font-extrabold tracking-tight">{game.name}</h1>
         </div>
-        <button
-          type="button"
-          onClick={props.onShowRules}
-          className="shrink-0 rounded-full border-2 border-cream/30 px-4 py-2 text-sm font-bold"
-        >
-          Rules
-        </button>
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={props.onToggleNarrate}
+            aria-pressed={props.narrate}
+            className="min-h-11 rounded-full border-2 border-cream/30 px-4 text-sm font-bold"
+          >
+            Narrate {props.narrate ? "on" : "off"}
+          </button>
+          <button
+            type="button"
+            onClick={props.onShowRules}
+            className="min-h-11 rounded-full border-2 border-cream/30 px-4 text-sm font-bold"
+          >
+            Rules
+          </button>
+        </div>
       </header>
 
       <section aria-label="Scoreboard" className="grid grid-cols-2 gap-3">

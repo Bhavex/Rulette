@@ -61,7 +61,9 @@ export async function speak(text: string) {
       body: JSON.stringify({ text }),
     });
   } catch {
-    if (request === speechRequest) speechErrorHandler?.("The referee's voice couldn't reach the server. Read the answer on screen.");
+    if (request !== speechRequest) return;
+    speakInBrowser(text);
+    speechErrorHandler?.("The referee's voice couldn't reach the server, so the phone voice is reading it instead.");
     return;
   }
   if (request !== speechRequest) return;
@@ -71,7 +73,8 @@ export async function speak(text: string) {
   }
   if (!response.ok) {
     const data = await response.json().catch(() => ({}));
-    speechErrorHandler?.(`OpenAI speech failed: ${data.error ?? `error ${response.status}`}`);
+    speakInBrowser(text);
+    speechErrorHandler?.(`OpenAI speech failed (${data.error ?? `error ${response.status}`}), so the phone voice is reading it instead.`);
     return;
   }
   const blob = await response.blob();

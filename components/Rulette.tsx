@@ -67,6 +67,8 @@ export default function Rulette() {
   const [showRules, setShowRules] = useState(false);
   const recorder = useRecorder();
   const micBlocked = useRef(false);
+  const narrateOn = useRef(false);
+  const [narrate, setNarrate] = useState(false);
 
   const names = useMemo(() => players.map((player, index) => player.trim() || `Player ${index + 1}`), [players]);
   const safeObjects = objects.filter((object) => object.safe);
@@ -80,6 +82,18 @@ export default function Rulette() {
     onSpeechError(setError);
     return () => onSpeechError(null);
   }, []);
+
+  function announce(text: string) {
+    if (narrateOn.current) speak(text);
+  }
+
+  function toggleNarrate() {
+    const next = !narrateOn.current;
+    narrateOn.current = next;
+    setNarrate(next);
+    if (next) unlockAudio();
+    else stopSpeaking();
+  }
 
   async function onPhoto(file: File | undefined) {
     if (!file) return;
@@ -140,7 +154,7 @@ export default function Rulette() {
       setGame(finished);
       setDraftGame(finished);
       setPastGames((current) => [...current, finished.name]);
-      speak(introText(finished));
+      announce(introText(finished));
     } catch (caught) {
       setError(messageOf(caught));
     }
@@ -150,7 +164,7 @@ export default function Rulette() {
     stopSpeaking();
     resetPlay();
     setPhase("play");
-    speak("Lay me face-up in the middle. Round one. Go!");
+    announce("Lay me face-up in the middle. Round one. Go!");
   }
 
   async function ask(question: string, snap: string | null) {
@@ -207,6 +221,7 @@ export default function Rulette() {
       const question = await transcribe(audio);
       if (!question) {
         setThinking(false);
+        setError("I didn't catch that. Hold the button, speak, then let go, or tap Type instead.");
         return;
       }
       await ask(question, null);
@@ -238,9 +253,9 @@ export default function Rulette() {
     const twist = twistFor(game, next);
     if (twist) {
       setTwistReveal(twist);
-      speak(`Twist card! ${twist.title}. ${twist.effect}`);
+      announce(`Twist card! ${twist.title}. ${twist.effect}`);
     } else {
-      speak(`Round ${next}. Go!`);
+      announce(`Round ${next}. Go!`);
     }
   }
 
@@ -248,7 +263,7 @@ export default function Rulette() {
     setTwistReveal(null);
     setPhase("end");
     const winners = game ? winnersOf(names, scores, game.lowestWins) : [];
-    speak(winners.length > 1 ? `It's a tie between ${winners.join(" and ")}!` : `Game over. ${winners[0]} wins!`);
+    announce(winners.length > 1 ? `It's a tie between ${winners.join(" and ")}!` : `Game over. ${winners[0]} wins!`);
   }
 
   function newTable() {
@@ -293,6 +308,8 @@ export default function Rulette() {
           onShowRules={() => setShowRules(true)}
           onDismissTwist={() => setTwistReveal(null)}
           onRepeat={() => exchange?.a && speak(exchange.a)}
+          narrate={narrate}
+          onToggleNarrate={toggleNarrate}
         />
         {error ? (
           <div className="fixed inset-x-4 bottom-28 z-40 mx-auto max-w-md">
@@ -343,7 +360,17 @@ export default function Rulette() {
           <button type="button" onClick={() => setPhase("setup")} className="min-h-11 text-sm font-bold text-cream/70">
             ← Back
           </button>
-          {demo ? <DemoBadge /> : null}
+          <div className="flex items-center gap-2">
+            {demo ? <DemoBadge /> : null}
+            <button
+              type="button"
+              onClick={toggleNarrate}
+              aria-pressed={narrate}
+              className="min-h-11 rounded-full border-2 border-cream/30 px-4 text-sm font-bold"
+            >
+              Narration {narrate ? "on" : "off"}
+            </button>
+          </div>
         </div>
         {game ? null : <Eyebrow>{writing ? "Inventing your game" : "Something went wrong"}</Eyebrow>}
         {draftGame || writing ? <RuleCard game={draftGame ?? {}} writing={writing} compact /> : null}
