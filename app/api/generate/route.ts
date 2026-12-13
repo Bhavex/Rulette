@@ -13,7 +13,7 @@ export async function POST(request: Request) {
     const body = (await request.json()) as GameRequest;
     if (!body.objects?.length) return errorResponse(new Error("Add at least one object"), 400);
     if (!body.players?.length) return errorResponse(new Error("Add at least two players"), 400);
-    return isDemo() ? demoStream(body) : liveStream(body);
+    return isDemo() ? demoStream(body) : await liveStream(body);
   } catch (error) {
     return errorResponse(error);
   }
@@ -27,9 +27,11 @@ async function liveStream(body: GameRequest) {
     name: "table_game",
     schema: gameSchema,
   });
+  const first = await stream.next();
   const readable = new ReadableStream<Uint8Array>({
     async start(controller) {
       try {
+        if (!first.done) controller.enqueue(encoder.encode(first.value));
         for await (const delta of stream) controller.enqueue(encoder.encode(delta));
         controller.close();
       } catch (error) {

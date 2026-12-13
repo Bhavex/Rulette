@@ -4,7 +4,8 @@ Rulette is a phone-first web app for The Future Fair hackathon (submission deadl
 
 ## Commands
 
-- `npm run dev` starts the app on port 3000. With no `GROQ_API_KEY` or `OPENAI_API_KEY` it runs in demo mode.
+- `npm run dev` starts the app on port 3000. It needs `OPENAI_API_KEY`; set `TM_DEMO=1` for demo mode.
+- `npm run models` lists the models the key can call and checks the `TM_*_MODEL` settings.
 - `npm run build` must pass before every push.
 - `npx tsc --noEmit` and `npx eslint .` must both be clean.
 
@@ -15,20 +16,20 @@ Rulette is a phone-first web app for The Future Fair hackathon (submission deadl
 | `lib/prompts.ts` | Scan, game and referee prompts; rounds per length | Adya |
 | `lib/examples.ts` | Few-shot example games fed to the generator | Adya |
 | `lib/schemas.ts` | Strict JSON schemas for structured outputs | Adya |
-| `lib/ai.ts` | AI provider switch (Groq or OpenAI), model IDs from env, demo-mode switch | Adya |
+| `lib/ai.ts` | OpenAI client, model IDs from env (defaults in `lib/models.json`), demo-mode switch, error messages | Adya |
 | `app/api/*` | `scan`, `generate` (streams JSON text), `referee`, `transcribe`, `speak`, `status` | Adya |
 | `lib/sampleGames.ts` | Demo table, 3 backup games, canned rulings | Adya |
 | `components/Rulette.tsx` | The whole flow and its state: home, scanning, pieces, setup, reveal, play, end | Bhavishya |
 | `components/PlayScreen.tsx` | Face-up play screen: scoreboard, hold-to-ask mic, Snap to settle, twists | Bhavishya |
 | `components/RuleCard.tsx`, `EndScreen.tsx`, `ui.tsx` | Rule card, winner screen, shared UI | Bhavishya |
 | `lib/client/gameCard.ts` | Draws the shareable 1080 × 1920 game card on a canvas | Bhavishya |
-| `lib/client/voice.ts` | Recording, spoken answers with browser speech fallback | Shared |
+| `lib/client/voice.ts` | Recording; spoken answers via OpenAI (phone voice only in demo mode) | Shared |
 | `app/globals.css` | Theme colours, fonts, animations | Bhavishya |
 
 ## Rules for any change
 
 1. Scope is frozen at five core features: scan + confirm, setup, game generator, referee with Snap to settle, scoreboard + winner card. Do not add features unless the person asking says so. Feature freeze is Dec 14 at noon.
-2. API keys (Groq or OpenAI) are used only in `app/api/*` on the server. Never send it to the browser, log it or commit it.
+2. The OpenAI API key is used only in `app/api/*` on the server. Never send it to the browser, log it or commit it.
 3. Generated games must end every round in a state a camera can judge from one photo (in or out, standing or fallen, face up or down, who holds what). Keep that rule in `lib/prompts.ts`.
 4. Model IDs come from environment variables (`TM_*`), never hard-coded in routes.
 5. Demo mode must keep working: it is the offline backup for the showcase.

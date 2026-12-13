@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { askReferee, getMode, scanTable, streamGame, transcribe } from "@/lib/client/api";
+import { askReferee, getStatus, scanTable, streamGame, transcribe } from "@/lib/client/api";
 import { fileToDataUrl } from "@/lib/client/image";
 import { winnersOf } from "@/lib/client/gameCard";
-import { speak, stopSpeaking, unlockAudio, useRecorder } from "@/lib/client/voice";
+import { onSpeechError, speak, stopSpeaking, unlockAudio, useRecorder } from "@/lib/client/voice";
 import { ROUNDS_BY_MINUTES } from "@/lib/prompts";
 import { DEMO_OBJECTS, SAMPLE_TABLE_PHOTO } from "@/lib/sampleGames";
 import type { Exchange, Game, Minutes, Mode, Mood, TableObject, Twist } from "@/lib/types";
@@ -73,7 +73,12 @@ export default function Rulette() {
   const activeTwist = game ? twistFor(game, round) : null;
 
   useEffect(() => {
-    getMode().then(setMode);
+    getStatus().then((status) => {
+      setMode(status.mode);
+      if (status.problem) setError(status.problem);
+    });
+    onSpeechError(setError);
+    return () => onSpeechError(null);
   }, []);
 
   async function onPhoto(file: File | undefined) {
@@ -291,7 +296,7 @@ export default function Rulette() {
         />
         {error ? (
           <div className="fixed inset-x-4 bottom-28 z-40 mx-auto max-w-md">
-            <ErrorNote message={error} onDismiss={() => setError(null)} />
+            <ErrorNote message={error} onDismiss={() => setError(null)} floating />
           </div>
         ) : null}
         {showRules ? (
@@ -312,14 +317,21 @@ export default function Rulette() {
 
   if (phase === "end" && game) {
     return (
-      <EndScreen
-        game={game}
-        players={names}
-        scores={scores}
-        photo={photo}
-        onRemix={() => invent(pastGames)}
-        onNewTable={newTable}
-      />
+      <>
+        <EndScreen
+          game={game}
+          players={names}
+          scores={scores}
+          photo={photo}
+          onRemix={() => invent(pastGames)}
+          onNewTable={newTable}
+        />
+        {error ? (
+          <div className="fixed inset-x-4 bottom-4 z-40 mx-auto max-w-md">
+            <ErrorNote message={error} onDismiss={() => setError(null)} floating />
+          </div>
+        ) : null}
+      </>
     );
   }
 

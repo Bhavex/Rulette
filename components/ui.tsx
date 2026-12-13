@@ -71,9 +71,22 @@ export function Segmented<T extends string | number>({
   );
 }
 
-export function ErrorNote({ message, onDismiss }: { message: string; onDismiss?: () => void }) {
+export function ErrorNote({
+  message,
+  onDismiss,
+  floating = false,
+}: {
+  message: string;
+  onDismiss?: () => void;
+  floating?: boolean;
+}) {
   return (
-    <div role="alert" className="mt-4 rounded-2xl border border-ember/60 bg-ember/15 px-4 py-3 text-sm">
+    <div
+      role="alert"
+      className={`rounded-2xl border px-4 py-3 text-sm ${
+        floating ? "card-shadow border-ember bg-felt-deep text-cream" : "mt-4 border-ember/60 bg-ember/15"
+      }`}
+    >
       <p>{message}</p>
       {onDismiss ? (
         <button type="button" onClick={onDismiss} className="mt-1 font-bold text-gold underline underline-offset-4">

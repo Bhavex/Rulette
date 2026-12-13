@@ -1,55 +1,64 @@
 import OpenAI from "openai";
 import type { ResponseInputContent } from "openai/resources/responses/responses";
-import type { ChatCompletionContentPart } from "openai/resources/chat/completions";
+import DEFAULT_MODELS from "./models.json";
 
-export type Provider = "openai" | "groq" | "demo";
+export type Provider = "openai" | "demo";
 
 export type Part =
   | { type: "text"; text: string }
   | { type: "image"; url: string; detail?: "low" | "high" | "auto" };
 
+class ConfigError extends Error {}
+
 export function provider(): Provider {
-  if (process.env.TM_DEMO === "1") return "demo";
-  const chosen = process.env.TM_PROVIDER;
-  const hasOpenai = Boolean(process.env.OPENAI_API_KEY);
-  const hasGroq = Boolean(process.env.GROQ_API_KEY);
-  if (chosen === "groq") return hasGroq ? "groq" : "demo";
-  if (chosen === "openai") return hasOpenai ? "openai" : "demo";
-  if (hasOpenai) return "openai";
-  if (hasGroq) return "groq";
-  return "demo";
+  return process.env.TM_DEMO === "1" ? "demo" : "openai";
 }
 
 export function isDemo() {
   return provider() === "demo";
 }
 
+export function configProblem() {
+  if (isDemo()) return null;
+  const chosen = process.env.TM_PROVIDER?.trim();
+  if (chosen && chosen !== "openai") return `TM_PROVIDER is "${chosen}", but Rulette only supports openai. Set TM_PROVIDER=openai.`;
+  if (!process.env.OPENAI_API_KEY?.trim()) return "OPENAI_API_KEY is not set on the server. Add it, or set TM_DEMO=1 for demo mode.";
+  return null;
+}
+
 export function models() {
-  const groq = provider() === "groq";
-  const text = groq ? "qwen/qwen3.8-27b" : "gpt-6.1-terra";
   return {
-    vision: process.env.TM_VISION_MODEL ?? text,
-    game: process.env.TM_GAME_MODEL ?? text,
-    referee: process.env.TM_REFEREE_MODEL ?? text,
-    transcribe: process.env.TM_TRANSCRIBE_MODEL ?? (groq ? "whisper-large-v3-turbo" : "gpt-transcribe"),
-    speech: process.env.TM_SPEECH_MODEL ?? "gpt-4o-mini-tts",
-    voice: process.env.TM_VOICE ?? "marin",
+    vision: process.env.TM_VISION_MODEL || DEFAULT_MODELS.TM_VISION_MODEL,
+    game: process.env.TM_GAME_MODEL || DEFAULT_MODELS.TM_GAME_MODEL,
+    referee: process.env.TM_REFEREE_MODEL || DEFAULT_MODELS.TM_REFEREE_MODEL,
+    transcribe: process.env.TM_TRANSCRIBE_MODEL || DEFAULT_MODELS.TM_TRANSCRIBE_MODEL,
+    speech: process.env.TM_SPEECH_MODEL || DEFAULT_MODELS.TM_SPEECH_MODEL,
+    voice: process.env.TM_VOICE || "marin",
   };
 }
 
 let openaiClient: OpenAI | null = null;
-let groqClient: OpenAI | null = null;
 
 export function openai() {
+  const problem = configProblem();
+  if (problem) throw new ConfigError(problem);
   if (!openaiClient) openaiClient = new OpenAI();
   return openaiClient;
 }
 
-export function groq() {
-  if (!groqClient) {
-    groqClient = new OpenAI({ apiKey: process.env.GROQ_API_KEY, baseURL: process.env.GROQ_BASE_URL ?? "https://api.groq.com/openai/v1" });
+let verifiedAt = 0;
+
+export async function checkOpenAI(): Promise<string | null> {
+  const problem = configProblem();
+  if (problem || isDemo()) return problem;
+  if (Date.now() - verifiedAt < 10 * 60 * 1000) return null;
+  try {
+    await openai().models.list();
+    verifiedAt = Date.now();
+    return null;
+  } catch (error) {
+    return describeError(error).message;
   }
-  return groqClient;
 }
 
 export function textPart(text: string): Part {
@@ -68,18 +77,6 @@ function toResponseContent(parts: Part[]): ResponseInputContent[] {
   );
 }
 
-function toChatContent(parts: Part[]): ChatCompletionContentPart[] {
-  return parts.map((part): ChatCompletionContentPart =>
-    part.type === "text"
-      ? { type: "text", text: part.text }
-      : { type: "image_url", image_url: { url: part.url } },
-  );
-}
-
-function stripThinking(text: string) {
-  return text.replace(/<think>[\s\S]*?<\/think>/g, "").trim();
-}
-
 type Request = {
   model: string;
   instructions: string;
@@ -89,17 +86,6 @@ type Request = {
 };
 
 export async function structured<T>(options: Request): Promise<T> {
-  if (provider() === "groq") {
-    const response = await groq().chat.completions.create({
-      model: options.model,
-      messages: [
-        { role: "system", content: options.instructions },
-        { role: "user", content: toChatContent(options.content) },
-      ],
-      response_format: { type: "json_schema", json_schema: { name: options.name, schema: options.schema, strict: true } },
-    });
-    return JSON.parse(stripThinking(response.choices[0]?.message?.content ?? "")) as T;
-  }
   const response = await openai().responses.create({
     model: options.model,
     instructions: options.instructions,
@@ -110,37 +96,6 @@ export async function structured<T>(options: Request): Promise<T> {
 }
 
 export async function* streamStructured(options: Request): AsyncGenerator<string> {
-  if (provider() === "groq") {
-    const stream = await groq().chat.completions.create({
-      model: options.model,
-      messages: [
-        { role: "system", content: options.instructions },
-        { role: "user", content: toChatContent(options.content) },
-      ],
-      response_format: { type: "json_schema", json_schema: { name: options.name, schema: options.schema, strict: true } },
-      stream: true,
-    });
-    let buffer = "";
-    let started = false;
-    for await (const chunk of stream) {
-      const delta = chunk.choices[0]?.delta?.content ?? "";
-      if (!delta) continue;
-      if (started) {
-        yield delta;
-        continue;
-      }
-      buffer += delta;
-      if (buffer.includes("</think>")) buffer = buffer.slice(buffer.indexOf("</think>") + 8);
-      else if (buffer.includes("<think>")) continue;
-      const open = buffer.indexOf("{");
-      if (open !== -1) {
-        started = true;
-        yield buffer.slice(open);
-        buffer = "";
-      }
-    }
-    return;
-  }
   const stream = await openai().responses.create({
     model: options.model,
     instructions: options.instructions,
@@ -154,10 +109,28 @@ export async function* streamStructured(options: Request): AsyncGenerator<string
   }
 }
 
-export function errorResponse(error: unknown, status = 500) {
-  const message = error instanceof Error ? error.message : "Something went wrong";
-  console.error("[rulette]", message);
-  return Response.json({ error: message }, { status });
+export function describeError(error: unknown): { message: string; status: number } {
+  if (error instanceof ConfigError) return { message: error.message, status: 503 };
+  if (error instanceof OpenAI.AuthenticationError)
+    return { message: "OpenAI rejected the API key. Check OPENAI_API_KEY on the server.", status: 502 };
+  if (error instanceof OpenAI.PermissionDeniedError)
+    return { message: "This OpenAI key isn't allowed to use that model. Check the key's project permissions.", status: 502 };
+  if (error instanceof OpenAI.NotFoundError)
+    return { message: `OpenAI couldn't find that model for this key. Check the TM_*_MODEL settings (npm run models lists what the key can call). ${error.message}`, status: 502 };
+  if (error instanceof OpenAI.RateLimitError)
+    return {
+      message: error.code === "insufficient_quota" ? "The OpenAI account is out of credit. Add billing credit and try again." : "OpenAI is rate limiting us. Wait a few seconds and try again.",
+      status: 502,
+    };
+  if (error instanceof OpenAI.APIConnectionError) return { message: "Couldn't reach OpenAI. Check the internet connection and try again.", status: 502 };
+  if (error instanceof OpenAI.APIError) return { message: `OpenAI error (${error.status ?? "no status"}): ${error.message}`, status: 502 };
+  return { message: error instanceof Error ? error.message : "Something went wrong", status: 500 };
+}
+
+export function errorResponse(error: unknown, status?: number) {
+  const described = describeError(error);
+  console.error("[rulette]", described.message);
+  return Response.json({ error: described.message }, { status: status ?? described.status });
 }
 
 export function wait(ms: number) {

@@ -1,4 +1,4 @@
-import { errorResponse, models, openai, provider } from "@/lib/ai";
+import { errorResponse, isDemo, models, openai } from "@/lib/ai";
 
 export const maxDuration = 30;
 
@@ -6,7 +6,7 @@ export async function POST(request: Request) {
   try {
     const { text } = (await request.json()) as { text?: string };
     if (!text?.trim()) return errorResponse(new Error("Nothing to say"), 400);
-    if (provider() !== "openai") return new Response(null, { status: 204 });
+    if (isDemo()) return new Response(null, { status: 204 });
     const audio = await openai().audio.speech.create({
       model: models().speech,
       voice: models().voice,

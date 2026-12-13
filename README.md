@@ -22,7 +22,9 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open http://localhost:3000. Put a free Groq key in `.env.local` as `GROQ_API_KEY` (console.groq.com, no card needed) or an OpenAI key as `OPENAI_API_KEY`. Without a key the app runs in **demo mode**: it uses three pre-made games and canned referee answers, and shows a "Demo mode" badge. Demo mode is also the offline backup for the showcase.
+Open http://localhost:3000. Put your OpenAI key in `.env.local` as `OPENAI_API_KEY`. Run `npm run models` to check that the key can call every model Rulette uses.
+
+If the key is missing or rejected, the app shows the error on screen; it never switches to demo mode by itself. Set `TM_DEMO=1` to run **demo mode** on purpose: three pre-made games, sample referee answers and the phone's own voice, with a "Demo mode" badge. Demo mode is the offline backup for the showcase.
 
 The microphone and camera need HTTPS on a phone, so test on a Vercel preview deployment rather than your laptop's local IP.
 
@@ -30,22 +32,21 @@ The microphone and camera need HTTPS on a phone, so test on a Vercel preview dep
 
 | Variable | Default | What it does |
 | --- | --- | --- |
-| `TM_PROVIDER` | auto | `groq` or `openai`. Auto picks OpenAI if its key is set, else Groq, else demo mode |
-| `GROQ_API_KEY` | none | Free live AI on Groq. Server only; never commit it. |
-| `OPENAI_API_KEY` | none | Live AI on OpenAI. Server only; never commit it. |
-| `TM_VISION_MODEL` | `qwen/qwen3.8-27b` on Groq, `gpt-6.1-terra` on OpenAI | Reads the table photo and Snap to settle photos |
+| `TM_PROVIDER` | `openai` | Only `openai` is supported; any other value shows an error |
+| `OPENAI_API_KEY` | none | Required unless `TM_DEMO=1`. Server only; never commit it. |
+| `TM_VISION_MODEL` | `gpt-6.1-terra` | Reads the table photo and Snap to settle photos |
 | `TM_GAME_MODEL` | same as above | Invents the game (structured output, streamed) |
 | `TM_REFEREE_MODEL` | same as above | Answers rules questions |
-| `TM_TRANSCRIBE_MODEL` | `whisper-large-v3-turbo` on Groq, `gpt-transcribe` on OpenAI | Speech to text for the mic |
-| `TM_SPEECH_MODEL` | `gpt-4o-mini-tts` | Text to speech, OpenAI only. On Groq the phone's own voice reads the answers |
-| `TM_VOICE` | `marin` | Referee voice, OpenAI only |
-| `TM_DEMO` | `0` | Set to `1` to force demo mode even with a key |
+| `TM_TRANSCRIBE_MODEL` | `gpt-transcribe` | Speech to text for the mic |
+| `TM_SPEECH_MODEL` | `gpt-4o-mini-tts` | Text to speech for the referee's voice. If it fails, the app shows an error |
+| `TM_VOICE` | `marin` | Referee voice |
+| `TM_DEMO` | `0` | Set to `1` for demo mode: no OpenAI calls at all |
 | `NEXT_PUBLIC_SITE_URL` | none | Public URL the game card's QR code points to, e.g. `https://rulette.vercel.app`. Read at build time. On Vercel it falls back to the production domain; on localhost with neither set, the card has no QR code |
 
 ## Deploy
 
-Import the repo in Vercel, add `TM_PROVIDER`, `NEXT_PUBLIC_SITE_URL` and `GROQ_API_KEY` (or `OPENAI_API_KEY`) under Project Settings → Environment Variables, and deploy. If you use OpenAI, set a monthly spending cap on the account first.
+Import the repo in Vercel, add `TM_PROVIDER=openai`, `OPENAI_API_KEY` and `NEXT_PUBLIC_SITE_URL` under Project Settings → Environment Variables, and deploy. Set a monthly spending cap on the OpenAI account first. After deploying, open `/api/status`: it should say `"provider":"openai"` and `"problem":null`.
 
 ## Built with
 
-Next.js, Tailwind CSS, and either Groq (free tier) or the OpenAI API for structured outputs, vision, speech-to-text and text-to-speech. Code written with Codex and Claude.
+Next.js, Tailwind CSS, and the OpenAI API for structured outputs, vision, speech-to-text and text-to-speech. Code written with Codex and Claude.

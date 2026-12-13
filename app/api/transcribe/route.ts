@@ -1,4 +1,4 @@
-import { errorResponse, groq, isDemo, models, openai, provider, wait } from "@/lib/ai";
+import { errorResponse, isDemo, models, openai, wait } from "@/lib/ai";
 import { DEMO_QUESTION } from "@/lib/sampleGames";
 
 export const maxDuration = 30;
@@ -12,8 +12,7 @@ export async function POST(request: Request) {
       await wait(600);
       return Response.json({ text: DEMO_QUESTION, mode: "demo" });
     }
-    const client = provider() === "groq" ? groq() : openai();
-    const result = await client.audio.transcriptions.create({
+    const result = await openai().audio.transcriptions.create({
       file: audio,
       model: models().transcribe,
       prompt: "A player asks a referee a question about a table game.",

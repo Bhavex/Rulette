@@ -3,6 +3,12 @@
 import { useCallback, useRef, useState } from "react";
 
 let player: HTMLAudioElement | null = null;
+let speechErrorHandler: ((message: string) => void) | null = null;
+let speechRequest = 0;
+
+export function onSpeechError(handler: ((message: string) => void) | null) {
+  speechErrorHandler = handler;
+}
 
 function audioElement() {
   if (!player) player = new Audio();
@@ -46,19 +52,37 @@ export function stopSpeaking() {
 
 export async function speak(text: string) {
   stopSpeaking();
+  const request = ++speechRequest;
+  let response: Response;
   try {
-    const response = await fetch("/api/speak", {
+    response = await fetch("/api/speak", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text }),
     });
-    if (response.status !== 200) throw new Error("no audio");
-    const blob = await response.blob();
-    const element = audioElement();
-    element.src = URL.createObjectURL(blob);
-    await element.play();
   } catch {
+    if (request === speechRequest) speechErrorHandler?.("The referee's voice couldn't reach the server. Read the answer on screen.");
+    return;
+  }
+  if (request !== speechRequest) return;
+  if (response.status === 204) {
     speakInBrowser(text);
+    return;
+  }
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    speechErrorHandler?.(`OpenAI speech failed: ${data.error ?? `error ${response.status}`}`);
+    return;
+  }
+  const blob = await response.blob();
+  if (request !== speechRequest) return;
+  const element = audioElement();
+  element.src = URL.createObjectURL(blob);
+  try {
+    await element.play();
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") return;
+    speechErrorHandler?.("The phone blocked the referee's voice. Tap Say it again.");
   }
 }
 

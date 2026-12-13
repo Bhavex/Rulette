@@ -12,13 +12,13 @@ async function postJson<T>(url: string, body: unknown): Promise<T> {
   return data as T;
 }
 
-export async function getMode(): Promise<Mode> {
+export async function getStatus(): Promise<{ mode: Mode; problem: string | null }> {
   try {
     const response = await fetch("/api/status", { cache: "no-store" });
-    const data = (await response.json()) as { mode: Mode };
-    return data.mode;
+    const data = (await response.json()) as { mode: Mode; problem: string | null };
+    return { mode: data.mode, problem: data.problem ?? null };
   } catch {
-    return "demo";
+    return { mode: "live", problem: "Can't reach the Rulette server. Check the connection and reload." };
   }
 }
 

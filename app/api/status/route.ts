@@ -1,7 +1,9 @@
 import { connection } from "next/server";
-import { provider } from "@/lib/ai";
+import { checkOpenAI, isDemo } from "@/lib/ai";
 
 export async function GET() {
   await connection();
-  return Response.json({ mode: provider() === "demo" ? "demo" : "live", provider: provider() });
+  if (isDemo()) return Response.json({ mode: "demo", provider: "demo", problem: null });
+  const problem = await checkOpenAI();
+  return Response.json({ mode: "live", provider: "openai", problem });
 }
