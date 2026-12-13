@@ -75,44 +75,50 @@ function speakInBrowser(text: string) {
 export function useRecorder() {
   const recorder = useRef<MediaRecorder | null>(null);
   const chunks = useRef<Blob[]>([]);
+  const starting = useRef<Promise<void> | null>(null);
   const [recording, setRecording] = useState(false);
 
-  const start = useCallback(async () => {
+  const start = useCallback(() => {
     stopSpeaking();
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    const type = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"].find((candidate) =>
-      MediaRecorder.isTypeSupported(candidate),
-    );
-    const instance = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
-    chunks.current = [];
-    instance.ondataavailable = (event) => {
-      if (event.data.size > 0) chunks.current.push(event.data);
-    };
-    instance.start();
-    recorder.current = instance;
-    setRecording(true);
+    const run = (async () => {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const type = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"].find((candidate) =>
+        MediaRecorder.isTypeSupported(candidate),
+      );
+      const instance = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
+      chunks.current = [];
+      instance.ondataavailable = (event) => {
+        if (event.data.size > 0) chunks.current.push(event.data);
+      };
+      instance.start();
+      recorder.current = instance;
+      setRecording(true);
+    })();
+    starting.current = run;
+    return run.finally(() => {
+      if (starting.current === run) starting.current = null;
+    });
   }, []);
 
-  const stop = useCallback(
-    () =>
-      new Promise<Blob | null>((resolve) => {
-        const instance = recorder.current;
-        if (!instance || instance.state === "inactive") {
-          setRecording(false);
-          resolve(null);
-          return;
-        }
-        instance.onstop = () => {
-          instance.stream.getTracks().forEach((track) => track.stop());
-          setRecording(false);
-          recorder.current = null;
-          const blob = new Blob(chunks.current, { type: instance.mimeType || "audio/webm" });
-          resolve(blob.size > 1500 ? blob : null);
-        };
-        instance.stop();
-      }),
-    [],
-  );
+  const stop = useCallback(async () => {
+    if (starting.current) await starting.current.catch(() => undefined);
+    return new Promise<Blob | null>((resolve) => {
+      const instance = recorder.current;
+      if (!instance || instance.state === "inactive") {
+        setRecording(false);
+        resolve(null);
+        return;
+      }
+      instance.onstop = () => {
+        instance.stream.getTracks().forEach((track) => track.stop());
+        setRecording(false);
+        recorder.current = null;
+        const blob = new Blob(chunks.current, { type: instance.mimeType || "audio/webm" });
+        resolve(blob.size > 1500 ? blob : null);
+      };
+      instance.stop();
+    });
+  }, []);
 
   return { recording, start, stop };
 }

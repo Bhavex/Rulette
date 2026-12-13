@@ -36,6 +36,8 @@ export const gameSchema = {
     "setup",
     "rules",
     "winCondition",
+    "scoreUnit",
+    "lowestWins",
     "judgedBy",
     "objectRoles",
     "twists",
@@ -48,6 +50,8 @@ export const gameSchema = {
     setup: strList,
     rules: strList,
     winCondition: str,
+    scoreUnit: str,
+    lowestWins: { type: "boolean" },
     judgedBy: str,
     objectRoles: {
       type: "array",

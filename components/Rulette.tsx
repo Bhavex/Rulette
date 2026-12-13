@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { askReferee, getMode, scanTable, streamGame, transcribe } from "@/lib/client/api";
 import { fileToDataUrl } from "@/lib/client/image";
 import { winnersOf } from "@/lib/client/gameCard";
 import { speak, stopSpeaking, unlockAudio, useRecorder } from "@/lib/client/voice";
 import { ROUNDS_BY_MINUTES } from "@/lib/prompts";
-import { DEMO_OBJECTS } from "@/lib/sampleGames";
+import { DEMO_OBJECTS, SAMPLE_TABLE_PHOTO } from "@/lib/sampleGames";
 import type { Exchange, Game, Minutes, Mode, Mood, TableObject, Twist } from "@/lib/types";
 import { EndScreen } from "./EndScreen";
 import { PlayScreen } from "./PlayScreen";
@@ -28,6 +28,9 @@ function cleanGame(game: Game): Game {
     setup: game.setup.slice(0, 3),
     rules: game.rules.slice(0, 5),
     twists: game.twists.slice(0, 3),
+    scoreUnit: game.scoreUnit?.trim().toLowerCase() || "points",
+    lowestWins:
+      typeof game.lowestWins === "boolean" ? game.lowestWins : /\b(fewest|lowest|least)\b/i.test(game.winCondition),
   };
 }
 
@@ -54,6 +57,7 @@ export default function Rulette() {
   const [pastGames, setPastGames] = useState<string[]>([]);
   const [scores, setScores] = useState<number[]>([]);
   const [round, setRound] = useState(1);
+  const [turn, setTurn] = useState(0);
   const [twistReveal, setTwistReveal] = useState<Twist | null>(null);
   const [houseRules, setHouseRules] = useState<string[]>([]);
   const [history, setHistory] = useState<Exchange[]>([]);
@@ -62,8 +66,9 @@ export default function Rulette() {
   const [thinking, setThinking] = useState(false);
   const [showRules, setShowRules] = useState(false);
   const recorder = useRecorder();
+  const micBlocked = useRef(false);
 
-  const names = useMemo(() => players.map((player) => player.trim()).filter(Boolean), [players]);
+  const names = useMemo(() => players.map((player, index) => player.trim() || `Player ${index + 1}`), [players]);
   const safeObjects = objects.filter((object) => object.safe);
   const activeTwist = game ? twistFor(game, round) : null;
 
@@ -90,7 +95,7 @@ export default function Rulette() {
 
   function pickSampleTable() {
     setError(null);
-    setPhoto(null);
+    setPhoto(SAMPLE_TABLE_PHOTO);
     setObjects(DEMO_OBJECTS);
     setPhase("pieces");
   }
@@ -106,6 +111,7 @@ export default function Rulette() {
   function resetPlay() {
     setScores(names.map(() => 0));
     setRound(1);
+    setTurn(0);
     setTwistReveal(null);
     setHouseRules([]);
     setHistory([]);
@@ -176,16 +182,21 @@ export default function Rulette() {
 
   async function holdStart() {
     setError(null);
+    micBlocked.current = false;
     try {
       await recorder.start();
     } catch {
+      micBlocked.current = true;
       setError("The mic is blocked. Allow microphone access, or tap Type instead.");
     }
   }
 
   async function holdEnd() {
     const audio = await recorder.stop();
-    if (!audio) return;
+    if (!audio) {
+      if (!micBlocked.current) setError("Keep holding the button while you speak, then let go.");
+      return;
+    }
     setThinking(true);
     try {
       const question = await transcribe(audio);
@@ -217,6 +228,7 @@ export default function Rulette() {
     }
     const next = round + 1;
     setRound(next);
+    setTurn((next - 1) % names.length);
     setExchange(null);
     const twist = twistFor(game, next);
     if (twist) {
@@ -230,7 +242,7 @@ export default function Rulette() {
   function finish() {
     setTwistReveal(null);
     setPhase("end");
-    const winners = winnersOf(names, scores);
+    const winners = game ? winnersOf(names, scores, game.lowestWins) : [];
     speak(winners.length > 1 ? `It's a tie between ${winners.join(" and ")}!` : `Game over. ${winners[0]} wins!`);
   }
 
@@ -255,12 +267,14 @@ export default function Rulette() {
           players={names}
           scores={scores}
           round={round}
+          turn={turn}
           activeTwist={activeTwist}
           twistReveal={twistReveal}
           lastExchange={exchange}
           lastConfident={confident}
           thinking={thinking}
           recording={recorder.recording}
+          demo={demo}
           onScore={(index, delta) =>
             setScores((current) => current.map((score, position) => (position === index ? score + delta : score)))
           }
@@ -268,6 +282,7 @@ export default function Rulette() {
           onHoldEnd={holdEnd}
           onSnap={snap}
           onType={(question) => ask(question, null)}
+          onNextTurn={() => setTurn((current) => (current + 1) % names.length)}
           onNextRound={nextRound}
           onEnd={finish}
           onShowRules={() => setShowRules(true)}
@@ -311,25 +326,25 @@ export default function Rulette() {
   if (phase === "reveal") {
     const writing = !game && !error;
     return (
-      <Screen className="gap-4">
+      <Screen className="gap-3">
         <div className="flex items-center justify-between">
-          <button type="button" onClick={() => setPhase("setup")} className="text-sm font-bold text-cream/70">
+          <button type="button" onClick={() => setPhase("setup")} className="min-h-11 text-sm font-bold text-cream/70">
             ← Back
           </button>
           {demo ? <DemoBadge /> : null}
         </div>
-        <Eyebrow>{writing ? "Inventing your game" : game ? "Your new game" : "Something went wrong"}</Eyebrow>
-        {draftGame || writing ? <RuleCard game={draftGame ?? {}} writing={writing} /> : null}
+        {game ? null : <Eyebrow>{writing ? "Inventing your game" : "Something went wrong"}</Eyebrow>}
+        {draftGame || writing ? <RuleCard game={draftGame ?? {}} writing={writing} compact /> : null}
         {error ? <ErrorNote message={error} /> : null}
-        <div className="mt-auto grid gap-3 pt-2">
+        <div className="mt-auto grid gap-2">
           {game ? (
             <>
               <Button onClick={startPlaying}>Lay the phone face-up and play</Button>
-              <div className="grid grid-cols-2 gap-3">
-                <Button variant="ghost" onClick={() => speak(introText(game))}>
+              <div className="grid grid-cols-2 gap-2">
+                <Button variant="ghost" className="min-h-12 text-base" onClick={() => speak(introText(game))}>
                   Read it again
                 </Button>
-                <Button variant="ghost" onClick={() => invent(pastGames)}>
+                <Button variant="ghost" className="min-h-12 text-base" onClick={() => invent(pastGames)}>
                   Remix
                 </Button>
               </div>
@@ -370,11 +385,11 @@ export default function Rulette() {
               {players.length > 2 ? (
                 <button
                   type="button"
-                  aria-label={`Remove player ${index + 1}`}
+                  aria-label={`Remove ${names[index]}`}
                   onClick={() => setPlayers((current) => current.filter((_, position) => position !== index))}
-                  className="w-13 rounded-2xl border-2 border-cream/20 text-xl"
+                  className="grid w-13 shrink-0 place-items-center rounded-2xl bg-felt-deep/70 text-2xl font-bold text-cream ring-1 ring-cream/25 active:bg-ember"
                 >
-                  ×
+                  ✕
                 </button>
               ) : null}
             </div>
@@ -413,10 +428,12 @@ export default function Rulette() {
           />
         </div>
         <div className="mt-auto">
-          <Button className="w-full" disabled={names.length < 2} onClick={() => invent(pastGames)}>
+          <Button className="w-full" onClick={() => invent(pastGames)}>
             Invent the game
           </Button>
-          {names.length < 2 ? <p className="mt-2 text-center text-sm text-cream/60">Add at least two names.</p> : null}
+          {players.some((player) => !player.trim()) ? (
+            <p className="mt-2 text-center text-sm text-cream/60">Blank names play as Player 1, Player 2 and so on.</p>
+          ) : null}
         </div>
       </Screen>
     );
@@ -431,13 +448,13 @@ export default function Rulette() {
           </button>
           {demo ? <DemoBadge /> : null}
         </div>
-        <div className="flex items-end gap-4">
-          {photo ? <img src={photo} alt="Your table" className="h-20 w-20 rounded-2xl object-cover ring-2 ring-cream/20" /> : null}
-          <div>
-            <Eyebrow>Step 1 of 2</Eyebrow>
-            <h1 className="mt-1 font-display text-4xl font-extrabold leading-none tracking-tight">Here&apos;s what I see</h1>
-          </div>
+        <div>
+          <Eyebrow>Step 1 of 2</Eyebrow>
+          <h1 className="mt-1 font-display text-4xl font-extrabold leading-none tracking-tight">Here&apos;s what I see</h1>
         </div>
+        {photo ? (
+          <img src={photo} alt="Your table" className="aspect-[16/9] w-full rounded-3xl object-cover ring-2 ring-cream/20" />
+        ) : null}
         <p className="text-cream/75">Tap ✕ to remove anything you don&apos;t want in the game.</p>
         <ul className="flex flex-wrap gap-2">
           {objects.map((object, index) => (
@@ -479,7 +496,7 @@ export default function Rulette() {
             Add
           </Button>
         </form>
-        <div className="mt-auto">
+        <div className="pt-1">
           <Button className="w-full" disabled={!safeObjects.length} onClick={() => setPhase("setup")}>
             Looks right
           </Button>

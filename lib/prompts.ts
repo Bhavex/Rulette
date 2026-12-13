@@ -27,6 +27,7 @@ Design rules:
 9. Write exactly 3 twist cards. Each twist changes one rule for one round and must still end in a camera-judgeable state.
 10. judgedBy says in one sentence what Snap to settle should look for in a photo to decide a round.
 11. name is 2 to 4 words and fun to say. hook is one sentence that makes people want to play.
+12. scoreUnit is the one short word the scoreboard counts, matching winCondition: points, coins, debt, cards. lowestWins is true only when the player with the fewest wins; otherwise false.
 
 Mood:
 - competitive: clear scoring, skill, rising tension, a fair winner.

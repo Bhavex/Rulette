@@ -43,6 +43,8 @@ export type Game = {
   setup: string[];
   rules: string[];
   winCondition: string;
+  scoreUnit: string;
+  lowestWins: boolean;
   judgedBy: string;
   objectRoles: ObjectRole[];
   twists: Twist[];

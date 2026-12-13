@@ -40,10 +40,11 @@ The microphone and camera need HTTPS on a phone, so test on a Vercel preview dep
 | `TM_SPEECH_MODEL` | `gpt-4o-mini-tts` | Text to speech, OpenAI only. On Groq the phone's own voice reads the answers |
 | `TM_VOICE` | `marin` | Referee voice, OpenAI only |
 | `TM_DEMO` | `0` | Set to `1` to force demo mode even with a key |
+| `NEXT_PUBLIC_SITE_URL` | none | Public URL the game card's QR code points to, e.g. `https://rulette.vercel.app`. Read at build time. On Vercel it falls back to the production domain; on localhost with neither set, the card has no QR code |
 
 ## Deploy
 
-Import the repo in Vercel, add `TM_PROVIDER` and `GROQ_API_KEY` (or `OPENAI_API_KEY`) under Project Settings → Environment Variables, and deploy. If you use OpenAI, set a monthly spending cap on the account first.
+Import the repo in Vercel, add `TM_PROVIDER`, `NEXT_PUBLIC_SITE_URL` and `GROQ_API_KEY` (or `OPENAI_API_KEY`) under Project Settings → Environment Variables, and deploy. If you use OpenAI, set a monthly spending cap on the account first.
 
 ## Built with
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { renderGameCard, winnersOf } from "@/lib/client/gameCard";
+import { playUrl, rankPlayers, renderGameCard, winnersOf } from "@/lib/client/gameCard";
 import type { Game } from "@/lib/types";
 import { Button, Eyebrow, Screen } from "./ui";
 
@@ -17,15 +17,13 @@ type Props = {
 export function EndScreen({ game, players, scores, photo, onRemix, onNewTable }: Props) {
   const [card, setCard] = useState<{ blob: Blob; url: string } | null>(null);
   const [cardError, setCardError] = useState(false);
-  const winners = winnersOf(players, scores);
-  const ranked = players
-    .map((player, index) => ({ player, score: scores[index] ?? 0 }))
-    .sort((a, b) => b.score - a.score);
+  const winners = winnersOf(players, scores, game.lowestWins);
+  const ranked = rankPlayers(players, scores, game.lowestWins);
 
   useEffect(() => {
     let url = "";
     let cancelled = false;
-    renderGameCard({ game, players, scores, photo, url: window.location.origin })
+    renderGameCard({ game, players, scores, photo, url: playUrl() })
       .then((blob) => {
         if (cancelled) return;
         url = URL.createObjectURL(blob);
@@ -61,6 +59,7 @@ export function EndScreen({ game, players, scores, photo, onRemix, onNewTable }:
           {winners.length > 1 ? "It's a tie!" : `${winners[0]} wins!`}
         </h1>
         {winners.length > 1 ? <p className="mt-2 text-lg">{winners.join(" & ")} share the crown.</p> : null}
+        {game.lowestWins ? <p className="mt-2 text-sm text-cream/70">Fewest {game.scoreUnit} wins.</p> : null}
       </div>
 
       <ol className="space-y-2">
@@ -70,7 +69,9 @@ export function EndScreen({ game, players, scores, photo, onRemix, onNewTable }:
               <span className="mr-3 text-cream/50">{index + 1}</span>
               {entry.player}
             </span>
-            <span className="font-display text-2xl font-extrabold tabular-nums text-gold">{entry.score}</span>
+            <span className="font-display text-2xl font-extrabold tabular-nums text-gold">
+              {entry.score} <span className="text-sm font-bold text-cream/70">{game.scoreUnit}</span>
+            </span>
           </li>
         ))}
       </ol>

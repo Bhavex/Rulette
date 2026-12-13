@@ -1,4 +1,6 @@
-import type { Game, TableObject } from "./types";
+import type { Game, RefereeRequest, Ruling, TableObject } from "./types";
+
+export const SAMPLE_TABLE_PHOTO = "/sample-table.svg";
 
 export const DEMO_OBJECTS: TableObject[] = [
   { name: "coin", count: 4, traits: ["flip", "stack", "slide", "flick", "spin", "hide"], safe: true },
@@ -26,6 +28,8 @@ export const SAMPLE_GAMES: Game[] = [
       "When the pile is empty, the round ends and the tower is rebuilt.",
     ],
     winCondition: "After the last round, the player with the fewest debt items wins.",
+    scoreUnit: "debt",
+    lowestWins: true,
     judgedBy: "Snap to settle checks whether the tower is standing and which items have fallen.",
     objectRoles: [
       { object: "steel cup", role: "The base of the tower" },
@@ -58,6 +62,8 @@ export const SAMPLE_GAMES: Game[] = [
       "The Smuggler role passes to the left.",
     ],
     winCondition: "The player with the most points after the last round wins.",
+    scoreUnit: "points",
+    lowestWins: false,
     judgedBy: "After the reveal, Snap to settle confirms where the coin really is.",
     objectRoles: [
       { object: "coin", role: "The smuggled goods" },
@@ -90,6 +96,8 @@ export const SAMPLE_GAMES: Game[] = [
       "Hands flat again before the next call.",
     ],
     winCondition: "Whoever holds the most coins after the last round wins.",
+    scoreUnit: "coins",
+    lowestWins: false,
     judgedBy: "Snap to settle shows whose hand is on the key.",
     objectRoles: [
       { object: "house key", role: "The prize everyone grabs for" },
@@ -107,11 +115,62 @@ export const SAMPLE_GAMES: Game[] = [
   },
 ];
 
-export const DEMO_RULINGS = [
-  "Fair question. The rule says one hand only, so no, you can't steady the cup. Play on.",
-  "That counts as a fall. Anything that touches the table is debt.",
-  "Yes, you may go again, but only once per round. I've added it as a house rule.",
-  "Too close to call from here. Quick tiebreak: both of you redo the turn.",
-];
+export const DEMO_QUESTION = "Who's winning right now?";
 
-export const DEMO_QUESTION = "Can I use both hands if the tower is wobbling?";
+const STOP_WORDS = new Set(
+  "a about allowed also an and any are at be both but by can could do does for from get go got how i if in is it its just me my of okay on or our should so that the their them then there this to up us use using we what when where which who why will with would you your".split(
+    " ",
+  ),
+);
+
+const SYNONYMS: Record<string, string> = { steady: "touch", hold: "touch", support: "touch", fix: "touch" };
+
+function words(text: string) {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z\s]/g, " ")
+    .split(/\s+/)
+    .filter((word) => word.length > 2 && !STOP_WORDS.has(word))
+    .map((word) => SYNONYMS[word] ?? word.replace(/([^s])s$/, "$1"));
+}
+
+function bestMatch(question: string, lines: string[]) {
+  const asked = new Set(words(question));
+  let best = { line: "", hits: 0 };
+  for (const line of lines) {
+    const hits = new Set(words(line).filter((word) => asked.has(word))).size;
+    if (hits > best.hits) best = { line, hits };
+  }
+  return best.hits ? best.line : "";
+}
+
+function standings({ game, players, scores }: RefereeRequest) {
+  const values = players.map((_, index) => scores[index] ?? 0);
+  if (values.every((value) => value === 0)) return `Nobody has any ${game.scoreUnit} yet. ${game.winCondition}`;
+  const best = game.lowestWins ? Math.min(...values) : Math.max(...values);
+  const leaders = players.filter((_, index) => values[index] === best);
+  const lead = leaders.length > 1 ? `${leaders.join(" and ")} are tied` : `${leaders[0]} is ahead`;
+  return `${lead} with ${best} ${game.scoreUnit}. ${game.lowestWins ? "Fewest wins, so stay careful." : "Keep pushing."}`;
+}
+
+export function demoRuling(request: RefereeRequest): Ruling {
+  const { game, question, activeTwist, round } = request;
+  const text = question.toLowerCase();
+  const has = (pattern: RegExp) => pattern.test(text);
+  const ruling = (answer: string, confident = true, houseRule = ""): Ruling => ({ ruling: answer, confident, houseRule });
+
+  if (request.photo) return ruling(`From the photo I'd check this: ${game.judgedBy} It's too close to call here, so replay the turn.`, false);
+  if (has(/\bwho\b.*\b(winning|leading|ahead|losing)\b|\b(standings?|scoreboard)\b/)) return ruling(standings(request));
+  if (has(/\b(win|wins|winner|won)\b/)) return ruling(`To win: ${game.winCondition}`);
+  if (has(/\btwists?\b/))
+    return ruling(activeTwist ? `The twist this round is ${activeTwist.title}: ${activeTwist.effect}` : "No twist this round. Play it straight.");
+  if (has(/\b(rounds?|left|how long|last)\b/)) return ruling(`This is round ${round} of ${game.rounds}.`);
+  if (has(/\b(set ?up|start|begin)\b/)) return ruling(`Setup: ${game.setup.join(" ")}`);
+  if (has(/\b(again|redo|retry|miss|missed|another go)\b/))
+    return ruling("Yes, you may go again, but only once per round. I've added that as a house rule.", true, "A player who misses may go again once per round.");
+  const rule = bestMatch(question, [...request.houseRules, ...game.rules, ...(activeTwist ? [activeTwist.effect] : [])]);
+  if (rule) return ruling(`The card says: ${rule}`);
+  if (has(/\b(score|scoring|points?)\b/)) return ruling(`Tap ${game.scoreUnit} onto the scoreboard as you go. ${game.winCondition}`);
+  if (has(/\b(fall|fell|fallen|drop|dropped|count|counts|judge|decide|close|tie)\b/)) return ruling(game.judgedBy);
+  return ruling("The card doesn't cover that, so keep it simple: follow the closest rule, and replay the turn if you can't agree.");
+}

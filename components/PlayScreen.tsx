@@ -9,17 +9,20 @@ type Props = {
   players: string[];
   scores: number[];
   round: number;
+  turn: number;
   activeTwist: Twist | null;
   twistReveal: Twist | null;
   lastExchange: Exchange | null;
   lastConfident: boolean;
   thinking: boolean;
   recording: boolean;
+  demo: boolean;
   onScore: (index: number, delta: number) => void;
   onHoldStart: () => void;
   onHoldEnd: () => void;
   onSnap: (file: File) => void;
   onType: (question: string) => void;
+  onNextTurn: () => void;
   onNextRound: () => void;
   onEnd: () => void;
   onShowRules: () => void;
@@ -28,7 +31,7 @@ type Props = {
 };
 
 export function PlayScreen(props: Props) {
-  const { game, players, scores, round } = props;
+  const { game, players, scores, round, turn } = props;
   const [typing, setTyping] = useState(false);
   const [draft, setDraft] = useState("");
   const lastRound = round >= game.rounds;
@@ -80,24 +83,21 @@ export function PlayScreen(props: Props) {
         </button>
       </header>
 
-      {props.activeTwist ? (
-        <div className="rounded-2xl bg-ember px-4 py-3 text-paper">
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em]">Twist: {props.activeTwist.title}</p>
-          <p className="mt-0.5 text-[15px] leading-snug">{props.activeTwist.effect}</p>
-        </div>
-      ) : null}
-
       <section aria-label="Scoreboard" className="grid grid-cols-2 gap-3">
         {players.map((player, index) => (
-          <div key={player + index} className="rounded-3xl bg-felt-light/70 p-3 ring-1 ring-cream/10">
+          <div
+            key={player + index}
+            className={`rounded-3xl bg-felt-light/70 p-3 ${index === turn ? "ring-2 ring-gold" : "ring-1 ring-cream/10"}`}
+          >
             <p className="truncate text-center font-display text-lg font-bold">{player}</p>
             <p className="text-center font-display text-6xl font-extrabold tabular-nums leading-none text-gold">
               {scores[index] ?? 0}
             </p>
+            <p className="text-center text-xs font-bold uppercase tracking-[0.2em] text-cream/70">{game.scoreUnit}</p>
             <div className="mt-2 grid grid-cols-2 gap-2">
               <button
                 type="button"
-                aria-label={`Take a point from ${player}`}
+                aria-label={`Take one ${game.scoreUnit} from ${player}`}
                 onClick={() => props.onScore(index, -1)}
                 className="h-11 rounded-full bg-felt-deep/60 font-display text-2xl font-bold"
               >
@@ -105,7 +105,7 @@ export function PlayScreen(props: Props) {
               </button>
               <button
                 type="button"
-                aria-label={`Give ${player} a point`}
+                aria-label={`Give ${player} one ${game.scoreUnit}`}
                 onClick={() => props.onScore(index, 1)}
                 className="h-11 rounded-full bg-cream font-display text-2xl font-bold text-ink"
               >
@@ -128,7 +128,10 @@ export function PlayScreen(props: Props) {
           <div className="mt-1">
             <p className="text-sm text-ink/60">“{props.lastExchange.q}”</p>
             <p className="mt-1 text-lg font-semibold leading-snug">{props.lastExchange.a}</p>
-            <div className="mt-2 flex items-center gap-3">
+            <div className="mt-2 flex flex-wrap items-center gap-3">
+              {props.demo ? (
+                <span className="rounded-full bg-felt/10 px-2 py-0.5 text-xs font-bold text-felt">Sample answer · demo mode</span>
+              ) : null}
               {!props.lastConfident ? (
                 <span className="rounded-full bg-gold/30 px-2 py-0.5 text-xs font-bold">Too close to call</span>
               ) : null}
@@ -144,7 +147,38 @@ export function PlayScreen(props: Props) {
         )}
       </section>
 
-      <section className="mt-auto grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+      <section aria-label="Turn and twist" className="flex flex-1 flex-col justify-center gap-3 py-2">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-gold">Whose turn</p>
+            <p className="truncate font-display text-4xl font-extrabold leading-tight tracking-tight">
+              {players[turn] ?? players[0]}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={props.onNextTurn}
+            className="min-h-12 shrink-0 rounded-full bg-cream px-5 font-display text-base font-bold text-ink"
+          >
+            Next player →
+          </button>
+        </div>
+        {props.activeTwist ? (
+          <div className="rounded-2xl bg-ember px-4 py-3 text-paper">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em]">Twist this round · {props.activeTwist.title}</p>
+            <p className="mt-0.5 text-[17px] font-semibold leading-snug">{props.activeTwist.effect}</p>
+          </div>
+        ) : (
+          <div className="rounded-2xl border-2 border-dashed border-cream/20 px-4 py-3 text-cream/70">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em]">No twist this round</p>
+            <p className="mt-0.5 text-[15px] leading-snug">
+              {round < game.rounds && game.twists.length >= round ? "A twist card arrives next round." : "Play it straight."}
+            </p>
+          </div>
+        )}
+      </section>
+
+      <section className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
         <label className="flex min-h-14 cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-cream/30 px-2 py-2 text-center text-sm font-bold">
           <span aria-hidden className="text-xl">◎</span>
           Snap to settle

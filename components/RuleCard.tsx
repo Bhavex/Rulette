@@ -1,5 +1,7 @@
-import type { ReactNode } from "react";
-import type { Game } from "@/lib/types";
+"use client";
+
+import { useState, type ReactNode } from "react";
+import type { Game, ObjectRole } from "@/lib/types";
 
 const MECHANIC_LABEL: Record<string, string> = {
   flick_and_aim: "Flick & aim",
@@ -15,16 +17,19 @@ export function RuleCard({
   game,
   writing,
   houseRules = [],
+  compact = false,
 }: {
   game: Partial<Game>;
   writing: boolean;
   houseRules?: string[];
+  compact?: boolean;
 }) {
   const setup = (game.setup ?? []).filter(Boolean);
   const rules = (game.rules ?? []).filter(Boolean);
   const roles = (game.objectRoles ?? []).filter((role) => role?.object && role?.role);
+  const [showSetup, setShowSetup] = useState(false);
   return (
-    <article className="deal card-shadow relative overflow-hidden rounded-[28px] bg-paper p-6 text-ink">
+    <article className={`deal card-shadow relative overflow-hidden rounded-[28px] bg-paper text-ink ${compact ? "p-5" : "p-6"}`}>
       <div className="absolute inset-x-0 top-0 h-2 bg-gold" />
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-felt">
@@ -33,34 +38,49 @@ export function RuleCard({
         {game.rounds ? <p className="text-xs font-bold text-ink/60">{game.rounds} rounds</p> : null}
       </div>
       {game.name ? (
-        <h2 className="mt-2 font-display text-4xl font-extrabold leading-[0.95] tracking-tight">{game.name}</h2>
+        <h2 className={`mt-2 font-display font-extrabold leading-[0.95] tracking-tight ${compact ? "text-3xl" : "text-4xl"}`}>
+          {game.name}
+        </h2>
       ) : (
         <div className="shimmer mt-3 h-9 w-3/4 rounded-lg" />
       )}
-      {game.hook ? <p className="mt-3 text-[17px] leading-snug text-ink/80">{game.hook}</p> : null}
+      {game.hook ? (
+        <p className={`leading-snug text-ink/80 ${compact ? "mt-2 text-[15px]" : "mt-3 text-[17px]"}`}>{game.hook}</p>
+      ) : null}
 
-      {setup.length ? (
+      {compact && (setup.length || roles.length) ? (
+        <div className="mt-3 rounded-2xl bg-ink/5">
+          <button
+            type="button"
+            aria-expanded={showSetup}
+            onClick={() => setShowSetup((value) => !value)}
+            className="flex min-h-11 w-full items-center justify-between px-3 text-left"
+          >
+            <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-ink/60">Setup & pieces</span>
+            <span className="text-sm font-bold text-felt underline underline-offset-4">{showSetup ? "Hide" : "Show"}</span>
+          </button>
+          {showSetup ? (
+            <div className="space-y-3 px-3 pb-3">
+              <SetupList setup={setup} />
+              <PieceList roles={roles} />
+            </div>
+          ) : null}
+        </div>
+      ) : setup.length ? (
         <Section title="Setup">
-          <ol className="space-y-1.5">
-            {setup.map((step, index) => (
-              <li key={index} className="flex gap-3">
-                <span className="font-display font-bold text-felt">{index + 1}</span>
-                <span>{step}</span>
-              </li>
-            ))}
-          </ol>
+          <SetupList setup={setup} />
         </Section>
       ) : null}
 
       {rules.length ? (
-        <Section title="Rules">
-          <ol className="space-y-2">
+        <Section title="Rules" compact={compact}>
+          <ol className={compact ? "space-y-1" : "space-y-2"}>
             {rules.map((rule, index) => (
               <li key={index} className="flex gap-3">
                 <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-felt text-xs font-bold text-cream">
                   {index + 1}
                 </span>
-                <span className="text-[17px] leading-snug">{rule}</span>
+                <span className={`leading-snug ${compact ? "text-[15px]" : "text-[17px]"}`}>{rule}</span>
               </li>
             ))}
           </ol>
@@ -68,7 +88,7 @@ export function RuleCard({
       ) : null}
 
       {houseRules.length ? (
-        <Section title="House rules">
+        <Section title="House rules" compact={compact}>
           <ul className="space-y-1.5">
             {houseRules.map((rule, index) => (
               <li key={index} className="rounded-xl bg-gold/20 px-3 py-2 text-[15px]">
@@ -80,22 +100,15 @@ export function RuleCard({
       ) : null}
 
       {game.winCondition ? (
-        <div className="mt-5 rounded-2xl bg-felt px-4 py-3 text-cream">
+        <div className={`rounded-2xl bg-felt px-4 py-3 text-cream ${compact ? "mt-4" : "mt-5"}`}>
           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-gold">How to win</p>
           <p className="mt-1 text-[16px] leading-snug">{game.winCondition}</p>
         </div>
       ) : null}
 
-      {roles.length ? (
+      {roles.length && !compact ? (
         <Section title="Pieces">
-          <ul className="grid gap-1.5">
-            {roles.map((role, index) => (
-              <li key={index} className="text-[15px] leading-snug">
-                <span className="font-bold capitalize">{role.object}</span>
-                <span className="text-ink/70"> · {role.role}</span>
-              </li>
-            ))}
-          </ul>
+          <PieceList roles={roles} />
         </Section>
       ) : null}
 
@@ -110,9 +123,35 @@ export function RuleCard({
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function SetupList({ setup }: { setup: string[] }) {
   return (
-    <section className="mt-5">
+    <ol className="space-y-1.5">
+      {setup.map((step, index) => (
+        <li key={index} className="flex gap-3">
+          <span className="font-display font-bold text-felt">{index + 1}</span>
+          <span>{step}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function PieceList({ roles }: { roles: ObjectRole[] }) {
+  return (
+    <ul className="grid gap-1.5">
+      {roles.map((role, index) => (
+        <li key={index} className="text-[15px] leading-snug">
+          <span className="font-bold capitalize">{role.object}</span>
+          <span className="text-ink/70"> · {role.role}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Section({ title, compact = false, children }: { title: string; compact?: boolean; children: ReactNode }) {
+  return (
+    <section className={compact ? "mt-4" : "mt-5"}>
       <h3 className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-ink/50">{title}</h3>
       {children}
     </section>

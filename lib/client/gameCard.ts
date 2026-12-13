@@ -18,9 +18,16 @@ type CardInput = {
   url: string;
 };
 
-export function winnersOf(players: string[], scores: number[]) {
-  const best = Math.max(...scores);
-  return players.filter((_, index) => scores[index] === best);
+export function winnersOf(players: string[], scores: number[], lowestWins: boolean) {
+  const values = players.map((_, index) => scores[index] ?? 0);
+  const best = lowestWins ? Math.min(...values) : Math.max(...values);
+  return players.filter((_, index) => values[index] === best);
+}
+
+export function rankPlayers(players: string[], scores: number[], lowestWins: boolean) {
+  return players
+    .map((player, index) => ({ player, score: scores[index] ?? 0 }))
+    .sort((a, b) => (lowestWins ? a.score - b.score : b.score - a.score));
 }
 
 export async function renderGameCard(input: CardInput): Promise<Blob> {
@@ -54,8 +61,8 @@ export async function renderGameCard(input: CardInput): Promise<Blob> {
 
   if (input.photo) {
     const image = await loadImage(input.photo);
-    const boxY = y + 20;
-    const boxHeight = 440;
+    const boxY = y + 24;
+    const boxHeight = input.players.length > 3 ? 320 : 400;
     context.save();
     roundRect(context, 80, boxY, WIDTH - 160, boxHeight, 28);
     context.clip();
@@ -64,55 +71,98 @@ export async function renderGameCard(input: CardInput): Promise<Blob> {
     const drawHeight = image.height * scale;
     context.drawImage(image, 80 + (WIDTH - 160 - drawWidth) / 2, boxY + (boxHeight - drawHeight) / 2, drawWidth, drawHeight);
     context.restore();
-    y = boxY + boxHeight + 30;
+    y = boxY + boxHeight;
   }
 
-  const winners = winnersOf(input.players, input.scores);
-  y += 50;
+  const winners = winnersOf(input.players, input.scores, input.game.lowestWins);
+  y += 80;
   context.fillStyle = GOLD;
-  context.font = `800 60px ${DISPLAY}`;
-  context.fillText(winners.length > 1 ? `Tie: ${winners.join(" & ")}` : `Winner: ${winners[0]}`, 80, y);
+  context.font = `700 30px ${BODY}`;
+  context.fillText(winners.length > 1 ? "IT'S A TIE" : "WINNER", 80, y);
+  y += 112;
+  fitText(context, winners.join(" & "), 800, 112, 60, WIDTH - 160);
+  context.fillText(winners.join(" & "), 80, y);
 
-  y += 56;
-  context.fillStyle = CREAM;
-  context.font = `500 32px ${BODY}`;
-  const line = input.players.map((player, index) => `${player} ${input.scores[index]}`).join("   ·   ");
-  y = wrap(context, line, 80, y, WIDTH - 160, 42, 2);
+  const ranked = rankPlayers(input.players, input.scores, input.game.lowestWins);
+  const columns = ranked.length > 3 ? 2 : 1;
+  const rowHeight = 84;
+  const gap = 16;
+  const columnWidth = (WIDTH - 160 - gap * (columns - 1)) / columns;
+  const scoresTop = y + 44;
+  ranked.forEach((entry, index) => {
+    const column = columns === 2 ? index % 2 : 0;
+    const row = columns === 2 ? Math.floor(index / 2) : index;
+    const left = 80 + column * (columnWidth + gap);
+    const top = scoresTop + row * (rowHeight + 12);
+    const won = winners.includes(entry.player);
+    context.fillStyle = won ? "rgba(244,182,63,0.22)" : "rgba(247,240,225,0.1)";
+    roundRect(context, left, top, columnWidth, rowHeight, 22);
+    context.fill();
+    context.textAlign = "right";
+    context.fillStyle = "rgba(247,240,225,0.75)";
+    context.font = `600 26px ${BODY}`;
+    const unitWidth = context.measureText(input.game.scoreUnit).width;
+    context.fillText(input.game.scoreUnit, left + columnWidth - 24, top + 54);
+    context.fillStyle = GOLD;
+    context.font = `800 56px ${DISPLAY}`;
+    const scoreText = String(entry.score);
+    const scoreWidth = context.measureText(scoreText).width;
+    context.fillText(scoreText, left + columnWidth - 36 - unitWidth, top + 62);
+    context.textAlign = "left";
+    context.fillStyle = CREAM;
+    fitText(context, entry.player, 700, columns === 2 ? 36 : 44, 24, columnWidth - 72 - unitWidth - scoreWidth);
+    context.fillText(entry.player, left + 24, top + 56);
+  });
+  y = scoresTop + Math.ceil(ranked.length / columns) * (rowHeight + 12) - 12;
 
-  const footerTop = HEIGHT - 260;
-  const rulesTop = y + 20;
-  context.fillStyle = "rgba(247,240,225,0.1)";
-  roundRect(context, 80, rulesTop, WIDTH - 160, footerTop - rulesTop - 30, 24);
-  context.fill();
-  context.fillStyle = CREAM;
-  context.fillStyle = GOLD;
-  context.font = `700 24px ${BODY}`;
-  context.fillText("HOW TO PLAY", 112, rulesTop + 52);
-  context.fillStyle = CREAM;
+  const footerTop = HEIGHT - 220;
+  const rulesTop = y + 40;
+  const available = footerTop - rulesTop;
   context.font = `400 31px ${BODY}`;
-  let ruleY = rulesTop + 104;
+  const blocks: string[][] = [];
+  let needed = 104;
   for (const [index, rule] of input.game.rules.entries()) {
-    if (ruleY > footerTop - 90) break;
-    ruleY = wrap(context, `${index + 1}. ${rule}`, 112, ruleY, WIDTH - 224, 42, 3) + 14;
+    const lines = wrapLines(context, `${index + 1}. ${rule}`, WIDTH - 224, 3);
+    const height = lines.length * 42 + 14;
+    if (needed + height > available) break;
+    blocks.push(lines);
+    needed += height;
+  }
+  if (blocks.length) {
+    context.fillStyle = "rgba(247,240,225,0.1)";
+    roundRect(context, 80, rulesTop, WIDTH - 160, needed + 10, 24);
+    context.fill();
+    context.fillStyle = GOLD;
+    context.font = `700 24px ${BODY}`;
+    context.fillText("HOW TO PLAY", 112, rulesTop + 52);
+    context.fillStyle = CREAM;
+    context.font = `400 31px ${BODY}`;
+    let ruleY = rulesTop + 104;
+    for (const lines of blocks) {
+      lines.forEach((line, index) => context.fillText(line, 112, ruleY + index * 42));
+      ruleY += lines.length * 42 + 14;
+    }
   }
 
-  const qr = await QRCode.toDataURL(input.url, { margin: 1, width: 180, color: { dark: "#0d3a2b", light: "#f7f0e1" } });
-  const qrImage = await loadImage(qr);
-  context.drawImage(qrImage, WIDTH - 80 - 180, HEIGHT - 80 - 180, 180, 180);
+  if (input.url) {
+    const qr = await QRCode.toDataURL(input.url, { margin: 1, width: 180, color: { dark: "#0d3a2b", light: "#f7f0e1" } });
+    const qrImage = await loadImage(qr);
+    context.drawImage(qrImage, WIDTH - 80 - 180, HEIGHT - 80 - 180, 180, 180);
+  }
   context.fillStyle = CREAM;
   context.font = `700 36px ${DISPLAY}`;
   context.fillText("Empty your pockets.", 80, HEIGHT - 170);
   context.fillText("Rulette invents the game.", 80, HEIGHT - 122);
   context.fillStyle = "rgba(247,240,225,0.7)";
   context.font = `400 26px ${BODY}`;
-  context.fillText("Scan to play  ·  The Future Fair 2026", 80, HEIGHT - 80);
+  context.fillText(input.url ? "Scan to play  ·  The Future Fair 2026" : "The Future Fair 2026", 80, HEIGHT - 80);
 
   return new Promise((resolve, reject) =>
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Could not draw the card"))), "image/png"),
   );
 }
 
-function wrap(context: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, lineHeight: number, maxLines: number) {
+function wrapLines(context: CanvasRenderingContext2D, text: string, maxWidth: number, maxLines: number) {
   const words = text.split(/\s+/);
   const lines: string[] = [];
   let current = "";
@@ -128,8 +178,31 @@ function wrap(context: CanvasRenderingContext2D, text: string, x: number, y: num
   if (current) lines.push(current);
   const shown = lines.slice(0, maxLines);
   if (lines.length > maxLines) shown[maxLines - 1] = `${shown[maxLines - 1].replace(/\s+\S*$/, "")}…`;
+  return shown;
+}
+
+function wrap(context: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, lineHeight: number, maxLines: number) {
+  const shown = wrapLines(context, text, maxWidth, maxLines);
   shown.forEach((value, index) => context.fillText(value, x, y + index * lineHeight));
   return y + shown.length * lineHeight;
+}
+
+function fitText(context: CanvasRenderingContext2D, text: string, weight: number, size: number, minSize: number, maxWidth: number) {
+  let current = size;
+  context.font = `${weight} ${current}px ${DISPLAY}`;
+  while (current > minSize && context.measureText(text).width > maxWidth) {
+    current -= 4;
+    context.font = `${weight} ${current}px ${DISPLAY}`;
+  }
+}
+
+export function playUrl() {
+  const configured =
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    (process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL}` : "");
+  if (configured) return configured;
+  const local = /^(localhost|127\.|0\.0\.0\.0|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)|\.local$/.test(window.location.hostname);
+  return local ? "" : window.location.origin;
 }
 
 function roundRect(context: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number) {
