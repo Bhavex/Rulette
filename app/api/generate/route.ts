@@ -1,6 +1,6 @@
 import { errorResponse, isDemo, models, streamStructured, textPart, wait } from "@/lib/ai";
 import { GAME_PROMPT, ROUNDS_BY_MINUTES, gameInput } from "@/lib/prompts";
-import { SAMPLE_GAMES } from "@/lib/sampleGames";
+import { demoGame } from "@/lib/sampleGames";
 import { gameSchema } from "@/lib/schemas";
 import type { GameRequest } from "@/lib/types";
 
@@ -43,9 +43,7 @@ async function liveStream(body: GameRequest) {
 }
 
 function demoStream(body: GameRequest) {
-  const used = new Set(body.avoid);
-  const pick = SAMPLE_GAMES.find((game) => !used.has(game.name)) ?? SAMPLE_GAMES[0];
-  const game = { ...pick, rounds: ROUNDS_BY_MINUTES[body.minutes] ?? pick.rounds };
+  const game = demoGame(body.pitch?.name, body.avoid ?? [], ROUNDS_BY_MINUTES[body.minutes] ?? 5);
   const text = JSON.stringify(game);
   const readable = new ReadableStream<Uint8Array>({
     async start(controller) {

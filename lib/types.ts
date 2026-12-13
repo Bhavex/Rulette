@@ -58,12 +58,29 @@ export type Ruling = {
 
 export type Exchange = { q: string; a: string };
 
+export type Pitch = {
+  name: string;
+  hook: string;
+  mechanic: Mechanic;
+  howItPlays: string;
+  objectsUsed: string[];
+};
+
+export type PitchRequest = {
+  objects: TableObject[];
+  players: string[];
+  minutes: Minutes;
+  mood: Mood;
+  avoid: string[];
+};
+
 export type GameRequest = {
   objects: TableObject[];
   players: string[];
   minutes: Minutes;
   mood: Mood;
   avoid: string[];
+  pitch?: Pitch | null;
 };
 
 export type RefereeRequest = {

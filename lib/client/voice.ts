@@ -5,6 +5,11 @@ import { useCallback, useRef, useState } from "react";
 let player: HTMLAudioElement | null = null;
 let speechErrorHandler: ((message: string) => void) | null = null;
 let speechRequest = 0;
+let phoneVoiceOnly = false;
+
+export function setPhoneVoice(value: boolean) {
+  phoneVoiceOnly = value;
+}
 
 export function onSpeechError(handler: ((message: string) => void) | null) {
   speechErrorHandler = handler;
@@ -53,6 +58,10 @@ export function stopSpeaking() {
 export async function speak(text: string) {
   stopSpeaking();
   const request = ++speechRequest;
+  if (phoneVoiceOnly) {
+    speakInBrowser(text);
+    return;
+  }
   let response: Response;
   try {
     response = await fetch("/api/speak", {

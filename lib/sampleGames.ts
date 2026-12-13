@@ -1,4 +1,4 @@
-import type { Game, RefereeRequest, Ruling, TableObject } from "./types";
+import type { Game, Pitch, RefereeRequest, Ruling, TableObject } from "./types";
 
 export const SAMPLE_TABLE_PHOTO = "/sample-table.svg";
 
@@ -114,6 +114,29 @@ export const SAMPLE_GAMES: Game[] = [
     ],
   },
 ];
+
+export function pitchOf(game: Game): Pitch {
+  return {
+    name: game.name,
+    hook: game.hook,
+    mechanic: game.mechanic,
+    howItPlays: game.rules[0] ?? game.hook,
+    objectsUsed: [...new Set(game.objectRoles.map((role) => role.object))],
+  };
+}
+
+export function demoPitches(avoid: string[]): Pitch[] {
+  const fresh = SAMPLE_GAMES.filter((game) => !avoid.includes(game.name));
+  return (fresh.length ? fresh : SAMPLE_GAMES).map(pitchOf);
+}
+
+export function demoGame(pitchName: string | undefined, avoid: string[], rounds: number): Game {
+  const pick =
+    SAMPLE_GAMES.find((game) => game.name === pitchName) ??
+    SAMPLE_GAMES.find((game) => !avoid.includes(game.name)) ??
+    SAMPLE_GAMES[0];
+  return { ...pick, rounds };
+}
 
 export const DEMO_QUESTION = "Who's winning right now?";
 

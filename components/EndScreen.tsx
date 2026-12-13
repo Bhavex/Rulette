@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { playUrl, rankPlayers, renderGameCard, winnersOf } from "@/lib/client/gameCard";
 import type { Game } from "@/lib/types";
 import { Button, Eyebrow, Screen } from "./ui";
@@ -10,11 +10,21 @@ type Props = {
   players: string[];
   scores: number[];
   photo: string | null;
+  menu: ReactNode;
   onRemix: () => void;
   onNewTable: () => void;
 };
 
-export function EndScreen({ game, players, scores, photo, onRemix, onNewTable }: Props) {
+const CONFETTI = Array.from({ length: 28 }, (_, index) => ({
+  left: (index * 37) % 100,
+  drift: ((index * 53) % 120) - 60,
+  delay: ((index * 17) % 10) / 10,
+  fall: 2.4 + ((index * 29) % 14) / 10,
+  color: ["#f4b63f", "#e8553a", "#fffaf0", "#17543f", "#f7f0e1"][index % 5],
+  wide: index % 3 === 0,
+}));
+
+export function EndScreen({ game, players, scores, photo, menu, onRemix, onNewTable }: Props) {
   const [card, setCard] = useState<{ blob: Blob; url: string } | null>(null);
   const [cardError, setCardError] = useState(false);
   const winners = winnersOf(players, scores, game.lowestWins);
@@ -53,9 +63,30 @@ export function EndScreen({ game, players, scores, photo, onRemix, onNewTable }:
 
   return (
     <Screen className="gap-5">
-      <div className="pt-2 text-center">
+      <div aria-hidden className="pointer-events-none fixed inset-0 z-30 overflow-hidden">
+        {CONFETTI.map((piece, index) => (
+          <span
+            key={index}
+            className="confetti absolute top-0 rounded-sm"
+            style={{
+              left: `${piece.left}%`,
+              width: piece.wide ? 12 : 7,
+              height: piece.wide ? 7 : 12,
+              background: piece.color,
+              ["--drift" as string]: `${piece.drift}px`,
+              ["--delay" as string]: `${piece.delay}s`,
+              ["--fall" as string]: `${piece.fall}s`,
+            }}
+          />
+        ))}
+      </div>
+      <div className="flex justify-end">{menu}</div>
+      <div className="text-center">
+        <div aria-hidden className="pop mx-auto mb-2 grid h-20 w-20 place-items-center rounded-full bg-gold/20 text-5xl">
+          🏆
+        </div>
         <Eyebrow>{game.name}</Eyebrow>
-        <h1 className="mt-2 font-display text-5xl font-extrabold leading-none tracking-tight text-gold">
+        <h1 className="pop mt-2 font-display text-5xl font-extrabold leading-none tracking-tight text-gold">
           {winners.length > 1 ? "It's a tie!" : `${winners[0]} wins!`}
         </h1>
         {winners.length > 1 ? <p className="mt-2 text-lg">{winners.join(" & ")} share the crown.</p> : null}
@@ -92,7 +123,7 @@ export function EndScreen({ game, players, scores, photo, onRemix, onNewTable }:
         </Button>
         <div className="grid grid-cols-2 gap-3">
           <Button variant="ghost" onClick={onRemix}>
-            Remix
+            Play another
           </Button>
           <Button variant="ghost" onClick={onNewTable}>
             New table

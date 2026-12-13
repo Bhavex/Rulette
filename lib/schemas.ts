@@ -84,3 +84,26 @@ export const rulingSchema = {
     houseRule: str,
   },
 };
+
+export const pitchSchema = {
+  type: "object",
+  additionalProperties: false,
+  required: ["pitches"],
+  properties: {
+    pitches: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["name", "hook", "mechanic", "howItPlays", "objectsUsed"],
+        properties: {
+          name: str,
+          hook: str,
+          mechanic: { type: "string", enum: [...MECHANICS] },
+          howItPlays: str,
+          objectsUsed: strList,
+        },
+      },
+    },
+  },
+};

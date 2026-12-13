@@ -1,24 +1,64 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { askReferee, getStatus, scanTable, streamGame, transcribe } from "@/lib/client/api";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { OFFLINE_MESSAGE, SLOW_MESSAGE, askReferee, getPitches, getStatus, scanTable, streamGame, transcribe } from "@/lib/client/api";
 import { fileToDataUrl } from "@/lib/client/image";
 import { winnersOf } from "@/lib/client/gameCard";
-import { onSpeechError, speak, stopSpeaking, unlockAudio, useRecorder } from "@/lib/client/voice";
+import { onSpeechError, setPhoneVoice, speak, stopSpeaking, unlockAudio, useRecorder } from "@/lib/client/voice";
 import { ROUNDS_BY_MINUTES } from "@/lib/prompts";
-import { DEMO_OBJECTS, SAMPLE_TABLE_PHOTO } from "@/lib/sampleGames";
-import type { Exchange, Game, Minutes, Mode, Mood, TableObject, Twist } from "@/lib/types";
+import { DEMO_OBJECTS, SAMPLE_TABLE_PHOTO, demoGame, demoPitches, demoRuling } from "@/lib/sampleGames";
+import type { Exchange, Game, Minutes, Mode, Mood, Pitch, RefereeRequest, TableObject, Twist } from "@/lib/types";
 import { EndScreen } from "./EndScreen";
+import { Menu, type MenuItem } from "./Menu";
 import { PlayScreen } from "./PlayScreen";
-import { RuleCard } from "./RuleCard";
-import { Button, DemoBadge, ErrorNote, Eyebrow, Screen, Segmented } from "./ui";
+import { MECHANIC_LABEL, RuleCard } from "./RuleCard";
+import { Button, DemoBadge, ErrorNote, Eyebrow, Screen, Segmented, TopBar } from "./ui";
 
-type Phase = "home" | "scanning" | "pieces" | "setup" | "reveal" | "play" | "end";
+type Phase = "home" | "scanning" | "pieces" | "setup" | "ideas" | "reveal" | "play" | "end";
+
+type Saved = {
+  game: Game;
+  players: string[];
+  scores: number[];
+  round: number;
+  turn: number;
+  houseRules: string[];
+  history: Exchange[];
+  photo: string | null;
+  minutes: Minutes;
+  mood: Mood;
+  objects: TableObject[];
+  pastGames: string[];
+};
 
 const SNAP_QUESTION = "Snap to settle: judge what the photo shows for this round.";
+const SAVE_KEY = "rulette-game";
+const QUICK_ADD = ["coin", "pen", "steel cup", "house key", "bottle cap", "playing card", "eraser"];
 
 function messageOf(error: unknown) {
   return error instanceof Error ? error.message : "Something went wrong. Try again.";
+}
+
+function readSave() {
+  try {
+    return window.localStorage.getItem(SAVE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function clearSave() {
+  try {
+    window.localStorage.removeItem(SAVE_KEY);
+  } catch {}
+}
+
+function subscribeNothing() {
+  return () => {};
+}
+
+function wait(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 function cleanGame(game: Game): Game {
@@ -52,6 +92,9 @@ export default function Rulette() {
   const [players, setPlayers] = useState<string[]>(["", ""]);
   const [minutes, setMinutes] = useState<Minutes>(10);
   const [mood, setMood] = useState<Mood>("competitive");
+  const [pitches, setPitches] = useState<Pitch[] | null>(null);
+  const [seenIdeas, setSeenIdeas] = useState<string[]>([]);
+  const [chosen, setChosen] = useState<Pitch | null>(null);
   const [draftGame, setDraftGame] = useState<Partial<Game> | null>(null);
   const [game, setGame] = useState<Game | null>(null);
   const [pastGames, setPastGames] = useState<string[]>([]);
@@ -69,8 +112,19 @@ export default function Rulette() {
   const micBlocked = useRef(false);
   const narrateOn = useRef(false);
   const [narrate, setNarrate] = useState(false);
+  const offlineOn = useRef(false);
+  const [offline, setOffline] = useState(false);
+  const savedText = useSyncExternalStore(subscribeNothing, readSave, () => null);
 
   const names = useMemo(() => players.map((player, index) => player.trim() || `Player ${index + 1}`), [players]);
+  const saved = useMemo(() => {
+    if (!savedText) return null;
+    try {
+      return JSON.parse(savedText) as Saved;
+    } catch {
+      return null;
+    }
+  }, [savedText]);
   const safeObjects = objects.filter((object) => object.safe);
   const activeTwist = game ? twistFor(game, round) : null;
 
@@ -82,6 +136,18 @@ export default function Rulette() {
     onSpeechError(setError);
     return () => onSpeechError(null);
   }, []);
+
+  useEffect(() => {
+    if (phase !== "play" || !game) return;
+    const state: Saved = { game, players, scores, round, turn, houseRules, history, photo, minutes, mood, objects, pastGames };
+    try {
+      window.localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    } catch {
+      try {
+        window.localStorage.setItem(SAVE_KEY, JSON.stringify({ ...state, photo: null }));
+      } catch {}
+    }
+  }, [phase, game, players, scores, round, turn, houseRules, history, photo, minutes, mood, objects, pastGames]);
 
   function announce(text: string) {
     if (narrateOn.current) speak(text);
@@ -95,12 +161,24 @@ export default function Rulette() {
     else stopSpeaking();
   }
 
+  function setOfflineMode(next: boolean) {
+    offlineOn.current = next;
+    setOffline(next);
+    setPhoneVoice(next);
+    setError(null);
+  }
+
   async function onPhoto(file: File | undefined) {
     if (!file) return;
     setError(null);
     try {
       const dataUrl = await fileToDataUrl(file);
       setPhoto(dataUrl);
+      if (offlineOn.current) {
+        setObjects(DEMO_OBJECTS);
+        setPhase("pieces");
+        return;
+      }
       setPhase("scanning");
       const result = await scanTable(dataUrl);
       setMode(result.mode);
@@ -119,11 +197,19 @@ export default function Rulette() {
     setPhase("pieces");
   }
 
+  function addNamed(name: string) {
+    const clean = name.trim();
+    if (!clean) return;
+    setObjects((current) => {
+      const index = current.findIndex((object) => object.name.toLowerCase() === clean.toLowerCase());
+      if (index === -1) return [...current, { name: clean, count: 1, traits: [], safe: true }];
+      return current.map((object, position) => (position === index ? { ...object, count: object.count + 1 } : object));
+    });
+  }
+
   function addObject(event: FormEvent) {
     event.preventDefault();
-    const name = newObject.trim();
-    if (!name) return;
-    setObjects((current) => [...current, { name, count: 1, traits: [], safe: true }]);
+    addNamed(newObject);
     setNewObject("");
   }
 
@@ -139,18 +225,49 @@ export default function Rulette() {
     setShowRules(false);
   }
 
-  async function invent(avoid: string[]) {
+  async function loadIdeas(avoid: string[]) {
     unlockAudio();
     stopSpeaking();
     setError(null);
+    setPitches(null);
+    setPhase("ideas");
+    try {
+      let fresh: Pitch[];
+      if (offlineOn.current) {
+        await wait(400);
+        fresh = demoPitches(avoid);
+      } else {
+        const result = await getPitches({ objects, players: names, minutes, mood, avoid });
+        setMode(result.mode);
+        fresh = result.pitches;
+      }
+      setPitches(fresh);
+      setSeenIdeas((current) => [...current, ...fresh.map((pitch) => pitch.name)]);
+    } catch (caught) {
+      setError(messageOf(caught));
+    }
+  }
+
+  async function invent(pitch: Pitch | null) {
+    unlockAudio();
+    stopSpeaking();
+    setError(null);
+    setChosen(pitch);
     setGame(null);
     setDraftGame(null);
     resetPlay();
     setPhase("reveal");
     try {
-      const finished = cleanGame(
-        await streamGame({ objects, players: names, minutes, mood, avoid }, (partial) => setDraftGame(partial)),
-      );
+      let built: Game;
+      if (offlineOn.current) {
+        await wait(500);
+        built = demoGame(pitch?.name, pastGames, ROUNDS_BY_MINUTES[minutes]);
+      } else {
+        built = await streamGame({ objects, players: names, minutes, mood, avoid: pastGames, pitch }, (partial) =>
+          setDraftGame(partial),
+        );
+      }
+      const finished = cleanGame(built);
       setGame(finished);
       setDraftGame(finished);
       setPastGames((current) => [...current, finished.name]);
@@ -161,10 +278,33 @@ export default function Rulette() {
   }
 
   function startPlaying() {
+    unlockAudio();
     stopSpeaking();
     resetPlay();
     setPhase("play");
     announce("Lay me face-up in the middle. Round one. Go!");
+  }
+
+  function resume() {
+    if (!saved) return;
+    unlockAudio();
+    setGame(saved.game);
+    setDraftGame(saved.game);
+    setPlayers(saved.players);
+    setScores(saved.scores);
+    setRound(saved.round);
+    setTurn(saved.turn);
+    setHouseRules(saved.houseRules);
+    setHistory(saved.history);
+    setPhoto(saved.photo);
+    setMinutes(saved.minutes);
+    setMood(saved.mood);
+    setObjects(saved.objects);
+    setPastGames(saved.pastGames);
+    setExchange(null);
+    setTwistReveal(null);
+    setError(null);
+    setPhase("play");
   }
 
   async function ask(question: string, snap: string | null) {
@@ -173,18 +313,19 @@ export default function Rulette() {
     setError(null);
     setThinking(true);
     setExchange({ q: shown, a: "" });
+    const request: RefereeRequest = {
+      game,
+      players: names,
+      scores,
+      round,
+      activeTwist,
+      houseRules,
+      history,
+      question,
+      photo: snap,
+    };
     try {
-      const ruling = await askReferee({
-        game,
-        players: names,
-        scores,
-        round,
-        activeTwist,
-        houseRules,
-        history,
-        question,
-        photo: snap,
-      });
+      const ruling = offlineOn.current ? (await wait(500), demoRuling(request)) : await askReferee(request);
       setExchange({ q: shown, a: ruling.ruling });
       setConfident(ruling.confident);
       setHistory((current) => [...current, { q: question, a: ruling.ruling }]);
@@ -202,6 +343,11 @@ export default function Rulette() {
   async function holdStart() {
     setError(null);
     micBlocked.current = false;
+    if (offlineOn.current) {
+      micBlocked.current = true;
+      setError("Voice questions need the internet. In Offline backup, tap Type instead.");
+      return;
+    }
     try {
       await recorder.start();
     } catch {
@@ -261,6 +407,7 @@ export default function Rulette() {
 
   function finish() {
     setTwistReveal(null);
+    clearSave();
     setPhase("end");
     const winners = game ? winnersOf(names, scores, game.lowestWins) : [];
     announce(winners.length > 1 ? `It's a tie between ${winners.join(" and ")}!` : `Game over. ${winners[0]} wins!`);
@@ -268,16 +415,47 @@ export default function Rulette() {
 
   function newTable() {
     stopSpeaking();
+    clearSave();
     setPhoto(null);
     setObjects([]);
     setGame(null);
     setDraftGame(null);
+    setPitches(null);
+    setSeenIdeas([]);
+    setChosen(null);
     setPastGames([]);
     setError(null);
     setPhase("home");
   }
 
   const demo = mode === "demo";
+  const badge = offline ? <DemoBadge label="Offline" /> : demo ? <DemoBadge /> : null;
+  const status = offline ? "Offline backup" : demo ? "Demo mode" : mode === "live" ? "Live AI" : "Connecting…";
+  const networkTrouble = error === OFFLINE_MESSAGE || error === SLOW_MESSAGE;
+  const offerOffline =
+    !offline && !!error && (networkTrouble || phase === "home" || phase === "ideas" || phase === "reveal" || phase === "scanning");
+  const errorAction = offerOffline ? { label: "Use offline backup", onClick: () => setOfflineMode(true) } : undefined;
+
+  const playItems: MenuItem[] =
+    phase === "play" && game
+      ? [
+          { label: "Show the rules", onSelect: () => setShowRules(true) },
+          { label: "Restart this game", hint: "Scores back to zero, round 1", onSelect: () => startPlaying() },
+          { label: "End the game now", hint: "Jump to the winner", onSelect: () => finish() },
+        ]
+      : [];
+  const tableItems: MenuItem[] =
+    phase === "home" ? [] : [{ label: "New table", hint: "Start again with a new photo", onSelect: () => newTable(), danger: true }];
+  const menu = (
+    <Menu
+      status={status}
+      toggles={[
+        { label: "Narration", hint: "Announce rounds, twists and the winner", on: narrate, onToggle: toggleNarrate },
+        { label: "Offline backup", hint: "Ready-made games that work with no internet", on: offline, onToggle: () => setOfflineMode(!offline) },
+      ]}
+      items={[...playItems, ...tableItems]}
+    />
+  );
 
   if (phase === "play" && game) {
     return (
@@ -294,7 +472,8 @@ export default function Rulette() {
           lastConfident={confident}
           thinking={thinking}
           recording={recorder.recording}
-          demo={demo}
+          demo={demo || offline}
+          menu={menu}
           onScore={(index, delta) =>
             setScores((current) => current.map((score, position) => (position === index ? score + delta : score)))
           }
@@ -308,12 +487,10 @@ export default function Rulette() {
           onShowRules={() => setShowRules(true)}
           onDismissTwist={() => setTwistReveal(null)}
           onRepeat={() => exchange?.a && speak(exchange.a)}
-          narrate={narrate}
-          onToggleNarrate={toggleNarrate}
         />
         {error ? (
           <div className="fixed inset-x-4 bottom-28 z-40 mx-auto max-w-md">
-            <ErrorNote message={error} onDismiss={() => setError(null)} floating />
+            <ErrorNote message={error} onDismiss={() => setError(null)} action={errorAction} floating />
           </div>
         ) : null}
         {showRules ? (
@@ -340,7 +517,8 @@ export default function Rulette() {
           players={names}
           scores={scores}
           photo={photo}
-          onRemix={() => invent(pastGames)}
+          menu={menu}
+          onRemix={() => loadIdeas(seenIdeas)}
           onNewTable={newTable}
         />
         {error ? (
@@ -354,43 +532,102 @@ export default function Rulette() {
 
   if (phase === "reveal") {
     const writing = !game && !error;
+    const meta = [`${names.length} players`, `${ROUNDS_BY_MINUTES[minutes]} rounds`, `about ${minutes} min`];
     return (
       <Screen className="gap-3">
-        <div className="flex items-center justify-between">
-          <button type="button" onClick={() => setPhase("setup")} className="min-h-11 text-sm font-bold text-cream/70">
-            ← Back
-          </button>
-          <div className="flex items-center gap-2">
-            {demo ? <DemoBadge /> : null}
-            <button
-              type="button"
-              onClick={toggleNarrate}
-              aria-pressed={narrate}
-              className="min-h-11 rounded-full border-2 border-cream/30 px-4 text-sm font-bold"
-            >
-              Narration {narrate ? "on" : "off"}
-            </button>
-          </div>
-        </div>
-        {game ? null : <Eyebrow>{writing ? "Inventing your game" : "Something went wrong"}</Eyebrow>}
-        {draftGame || writing ? <RuleCard game={draftGame ?? {}} writing={writing} compact /> : null}
-        {error ? <ErrorNote message={error} /> : null}
-        <div className="mt-auto grid gap-2">
+        <TopBar back={{ label: "Ideas", onClick: () => (pitches ? setPhase("ideas") : loadIdeas(seenIdeas)) }} badge={badge} menu={menu} />
+        {game ? null : <Eyebrow>{writing ? "Writing your rules" : "Something went wrong"}</Eyebrow>}
+        {draftGame || writing ? <RuleCard game={draftGame ?? chosen ?? {}} writing={writing} compact meta={game ? meta : undefined} /> : null}
+        {error ? <ErrorNote message={error} action={errorAction} /> : null}
+        <div className="mt-auto grid gap-2 pt-2">
           {game ? (
             <>
               <Button onClick={startPlaying}>Lay the phone face-up and play</Button>
               <div className="grid grid-cols-2 gap-2">
                 <Button variant="ghost" className="min-h-12 text-base" onClick={() => speak(introText(game))}>
-                  Read it again
+                  Read it aloud
                 </Button>
-                <Button variant="ghost" className="min-h-12 text-base" onClick={() => invent(pastGames)}>
-                  Remix
+                <Button variant="ghost" className="min-h-12 text-base" onClick={() => loadIdeas(seenIdeas)}>
+                  Other ideas
                 </Button>
               </div>
             </>
           ) : error ? (
-            <Button onClick={() => invent(pastGames)}>Try again</Button>
+            <Button onClick={() => invent(chosen)}>Try again</Button>
           ) : null}
+        </div>
+      </Screen>
+    );
+  }
+
+  if (phase === "ideas") {
+    return (
+      <Screen className="gap-4">
+        <TopBar back={{ label: "Players", onClick: () => setPhase("setup") }} badge={badge} menu={menu} />
+        <div>
+          <Eyebrow>Pick your game</Eyebrow>
+          <h1 className="mt-1 font-display text-4xl font-extrabold leading-[0.95] tracking-tight">Three ideas for your table</h1>
+        </div>
+        <div className="grid gap-3">
+          {pitches
+            ? pitches.map((pitch, index) => (
+                <button
+                  key={pitch.name + index}
+                  type="button"
+                  onClick={() => invent(pitch)}
+                  style={{ animationDelay: `${index * 90}ms`, ["--tilt" as string]: `${index === 1 ? 0.6 : -0.6}deg` }}
+                  className={`deal card-shadow relative overflow-hidden rounded-[26px] bg-paper p-4 text-left text-ink transition active:scale-[0.98] ${
+                    index === 1 ? "rotate-[0.6deg]" : "rotate-[-0.6deg]"
+                  }`}
+                >
+                  <span className={`absolute inset-y-0 left-0 w-2 ${["bg-gold", "bg-ember", "bg-felt"][index % 3]}`} />
+                  <span className="flex items-center justify-between gap-2 pl-2">
+                    <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-felt">
+                      {MECHANIC_LABEL[pitch.mechanic] ?? pitch.mechanic}
+                    </span>
+                    <span className="rounded-full bg-gold px-3 py-1 font-display text-sm font-extrabold">Play this →</span>
+                  </span>
+                  <span className="mt-1 block pl-2 font-display text-[28px] font-extrabold leading-none tracking-tight">{pitch.name}</span>
+                  <span className="mt-2 block pl-2 text-[15px] leading-snug text-ink/80">{pitch.hook}</span>
+                  <span className="mt-2 block pl-2 text-sm leading-snug text-ink/60">{pitch.howItPlays}</span>
+                  {pitch.objectsUsed.length ? (
+                    <span className="mt-3 flex flex-wrap gap-1.5 pl-2">
+                      {pitch.objectsUsed.slice(0, 5).map((object) => (
+                        <span key={object} className="rounded-full bg-ink/5 px-2.5 py-1 text-xs font-bold capitalize">
+                          {object}
+                        </span>
+                      ))}
+                    </span>
+                  ) : null}
+                </button>
+              ))
+            : !error
+              ? [0, 1, 2].map((index) => (
+                  <div key={index} className="rounded-[26px] bg-paper/90 p-4">
+                    <div className="shimmer h-3 w-24 rounded" />
+                    <div className="shimmer mt-3 h-7 w-2/3 rounded-lg" />
+                    <div className="shimmer mt-3 h-4 w-full rounded" />
+                    <div className="shimmer mt-2 h-4 w-4/5 rounded" />
+                  </div>
+                ))
+              : null}
+        </div>
+        {!pitches && !error ? (
+          <p className="text-center text-sm font-bold uppercase tracking-[0.2em] text-cream/60">Dealing three ideas…</p>
+        ) : null}
+        {error ? <ErrorNote message={error} action={errorAction} /> : null}
+        <div className="mt-auto grid grid-cols-2 gap-2 pt-1">
+          <Button variant="ghost" className="min-h-12 text-base" disabled={!pitches && !error} onClick={() => loadIdeas(seenIdeas)}>
+            ↻ New ideas
+          </Button>
+          <Button
+            variant="ghost"
+            className="min-h-12 text-base"
+            disabled={!pitches?.length}
+            onClick={() => pitches?.length && invent(pitches[Math.floor(Math.random() * pitches.length)])}
+          >
+            Surprise me
+          </Button>
         </div>
       </Screen>
     );
@@ -399,14 +636,9 @@ export default function Rulette() {
   if (phase === "setup") {
     return (
       <Screen className="gap-6">
-        <div className="flex items-center justify-between">
-          <button type="button" onClick={() => setPhase("pieces")} className="text-sm font-bold text-cream/70">
-            ← Pieces
-          </button>
-          {demo ? <DemoBadge /> : null}
-        </div>
+        <TopBar back={{ label: "Pieces", onClick: () => setPhase("pieces") }} badge={badge} menu={menu} />
         <div>
-          <Eyebrow>Step 2 of 2</Eyebrow>
+          <Eyebrow>Step 2 of 3</Eyebrow>
           <h1 className="mt-1 font-display text-4xl font-extrabold tracking-tight">Who&apos;s playing?</h1>
         </div>
         <div className="grid gap-2">
@@ -467,8 +699,8 @@ export default function Rulette() {
           />
         </div>
         <div className="mt-auto">
-          <Button className="w-full" onClick={() => invent(pastGames)}>
-            Invent the game
+          <Button className="w-full" onClick={() => loadIdeas(seenIdeas)}>
+            Show me game ideas
           </Button>
           {players.some((player) => !player.trim()) ? (
             <p className="mt-2 text-center text-sm text-cream/60">Blank names play as Player 1, Player 2 and so on.</p>
@@ -479,22 +711,24 @@ export default function Rulette() {
   }
 
   if (phase === "pieces") {
+    const missing = QUICK_ADD.filter((name) => !objects.some((object) => object.name.toLowerCase() === name));
     return (
       <Screen className="gap-5">
-        <div className="flex items-center justify-between">
-          <button type="button" onClick={newTable} className="text-sm font-bold text-cream/70">
-            ← Retake
-          </button>
-          {demo ? <DemoBadge /> : null}
-        </div>
+        <TopBar back={{ label: "Retake", onClick: newTable }} badge={badge} menu={menu} />
         <div>
-          <Eyebrow>Step 1 of 2</Eyebrow>
+          <Eyebrow>Step 1 of 3</Eyebrow>
           <h1 className="mt-1 font-display text-4xl font-extrabold leading-none tracking-tight">Here&apos;s what I see</h1>
         </div>
         {photo ? (
           <img src={photo} alt="Your table" className="aspect-[16/9] w-full rounded-3xl object-cover ring-2 ring-cream/20" />
         ) : null}
-        <p className="text-cream/75">Tap ✕ to remove anything you don&apos;t want in the game.</p>
+        {offline && photo !== SAMPLE_TABLE_PHOTO ? (
+          <p className="rounded-2xl bg-gold/15 px-4 py-3 text-sm text-cream">
+            Offline backup can&apos;t look at photos, so these are sample pieces. Edit them to match your table.
+          </p>
+        ) : (
+          <p className="text-cream/75">Tap ✕ to remove anything you don&apos;t want in the game.</p>
+        )}
         <ul className="flex flex-wrap gap-2">
           {objects.map((object, index) => (
             <li
@@ -512,7 +746,7 @@ export default function Rulette() {
                 type="button"
                 aria-label={`Remove ${object.name}`}
                 onClick={() => setObjects((current) => current.filter((_, position) => position !== index))}
-                className="grid h-7 w-7 place-items-center rounded-full bg-ink/10 text-sm"
+                className="grid h-8 w-8 place-items-center rounded-full bg-ink/10 text-sm"
               >
                 ✕
               </button>
@@ -523,11 +757,26 @@ export default function Rulette() {
           <p className="text-sm text-cream/60">Crossed-out items stay out of the game for safety.</p>
         ) : null}
         {!objects.length ? <p className="text-cream/75">I couldn&apos;t spot anything. Add items below or retake the photo.</p> : null}
+        <div>
+          <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-cream/60">Missed something? Tap to add</p>
+          <div className="flex flex-wrap gap-2">
+            {missing.slice(0, 6).map((name) => (
+              <button
+                key={name}
+                type="button"
+                onClick={() => addNamed(name)}
+                className="min-h-10 rounded-full border-2 border-dashed border-cream/30 px-3 text-sm font-bold text-cream/85 active:bg-cream/10"
+              >
+                + {name}
+              </button>
+            ))}
+          </div>
+        </div>
         <form onSubmit={addObject} className="flex gap-2">
           <input
             value={newObject}
             onChange={(event) => setNewObject(event.target.value)}
-            placeholder="Add something I missed"
+            placeholder="Or type anything else"
             maxLength={30}
             className="min-h-12 flex-1 rounded-full bg-felt-deep/60 px-4 text-cream outline-none ring-1 ring-cream/20 placeholder:text-cream/40 focus:ring-gold"
           />
@@ -562,40 +811,66 @@ export default function Rulette() {
   }
 
   return (
-    <Screen className="gap-6">
-      <div className="flex min-h-8 items-center justify-end">{demo ? <DemoBadge /> : null}</div>
-      <div className="mt-6">
-        <img src="/icon.svg" alt="" className="mb-6 h-16 w-16 rounded-2xl" />
+    <Screen className="gap-5">
+      <TopBar badge={badge} menu={menu} />
+      <div className="relative mx-auto mt-1 w-full max-w-[340px]">
+        <img
+          src={SAMPLE_TABLE_PHOTO}
+          alt=""
+          className="deal aspect-[16/10] w-full rotate-[-3deg] rounded-[28px] object-cover ring-4 ring-felt-deep/60 card-shadow"
+        />
+        <div
+          className="float absolute -right-2 -top-4 rounded-2xl bg-paper px-3 py-2 text-ink card-shadow"
+          style={{ ["--tilt" as string]: "6deg" }}
+        >
+          <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-felt">Bluff & hide</p>
+          <p className="font-display text-sm font-extrabold leading-tight">The Coin Smuggler</p>
+        </div>
+        <div
+          className="float absolute -bottom-5 -left-2 rounded-2xl bg-gold px-3 py-2 text-ink card-shadow"
+          style={{ ["--tilt" as string]: "-5deg", animationDelay: "1.2s" }}
+        >
+          <p className="text-[9px] font-bold uppercase tracking-[0.2em]">Twist card</p>
+          <p className="font-display text-sm font-extrabold leading-tight">Wrong hand!</p>
+        </div>
+      </div>
+      <div className="mt-4">
         <Eyebrow>Rulette</Eyebrow>
-        <h1 className="mt-2 font-display text-[56px] font-extrabold leading-[0.9] tracking-tight">
+        <h1 className="mt-2 font-display text-[52px] font-extrabold leading-[0.9] tracking-tight">
           Empty your
           <br />
           pockets.
         </h1>
-        <p className="mt-4 text-lg leading-snug text-cream/80">
-          I&apos;ll invent a brand-new game from whatever is on the table, then referee it by watching the table.
+        <p className="mt-3 text-lg leading-snug text-cream/80">
+          Snap the stuff on your table. Pick from three brand-new games. Your phone referees.
         </p>
+        <div className="mt-4 flex flex-wrap gap-2 text-sm font-bold">
+          {["📸 Snap", "🃏 Pick a game", "🎙️ Ask the referee"].map((step) => (
+            <span key={step} className="rounded-full bg-felt-deep/50 px-3 py-1.5 ring-1 ring-cream/10">
+              {step}
+            </span>
+          ))}
+        </div>
       </div>
-      <ol className="grid gap-3 text-[15px]">
-        {[
-          ["Snap the table", "Coins, keys, cups, cards. Anything goes."],
-          ["Get a new game", "Rules in seconds, read aloud."],
-          ["Play with a referee", "Ask out loud. Snap a photo to settle close calls."],
-        ].map(([title, text], index) => (
-          <li key={title} className="flex gap-3 rounded-2xl bg-felt-deep/40 p-3 ring-1 ring-cream/10">
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gold font-display font-extrabold text-ink">
-              {index + 1}
+      {saved && !error ? (
+        <button
+          type="button"
+          onClick={resume}
+          className="deal flex min-h-16 items-center justify-between gap-3 rounded-3xl bg-felt-light/70 px-4 py-3 text-left ring-2 ring-gold/60"
+        >
+          <span className="min-w-0">
+            <span className="block text-[11px] font-bold uppercase tracking-[0.2em] text-gold">Game in progress</span>
+            <span className="block truncate font-display text-lg font-bold">{saved.game.name}</span>
+            <span className="block text-sm text-cream/70">
+              Round {saved.round} of {saved.game.rounds} · {saved.players.filter(Boolean).length || saved.scores.length} players
             </span>
-            <span>
-              <span className="block font-display font-bold">{title}</span>
-              <span className="text-cream/70">{text}</span>
-            </span>
-          </li>
-        ))}
-      </ol>
-      {error ? <ErrorNote message={error} onDismiss={() => setError(null)} /> : null}
+          </span>
+          <span className="shrink-0 rounded-full bg-gold px-4 py-2 font-display font-extrabold text-ink">Resume</span>
+        </button>
+      ) : null}
+      {error ? <ErrorNote message={error} onDismiss={() => setError(null)} action={errorAction} /> : null}
       <div className="mt-auto grid gap-3">
-        <label className="inline-flex min-h-16 cursor-pointer items-center justify-center rounded-full bg-gold px-6 font-display text-xl font-extrabold text-ink shadow-[0_10px_30px_-12px_rgba(244,182,63,0.8)]">
+        <label className="inline-flex min-h-16 cursor-pointer items-center justify-center rounded-full bg-gold px-6 font-display text-xl font-extrabold text-ink shadow-[0_10px_30px_-12px_rgba(244,182,63,0.8)] active:translate-y-px">
           Scan the table
           <input
             type="file"

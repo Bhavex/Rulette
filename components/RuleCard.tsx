@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import type { Game, ObjectRole } from "@/lib/types";
 
-const MECHANIC_LABEL: Record<string, string> = {
+export const MECHANIC_LABEL: Record<string, string> = {
   flick_and_aim: "Flick & aim",
   stack_and_balance: "Stack & balance",
   bluff_and_hide: "Bluff & hide",
@@ -18,16 +18,18 @@ export function RuleCard({
   writing,
   houseRules = [],
   compact = false,
+  meta,
 }: {
   game: Partial<Game>;
   writing: boolean;
   houseRules?: string[];
   compact?: boolean;
+  meta?: string[];
 }) {
   const setup = (game.setup ?? []).filter(Boolean);
   const rules = (game.rules ?? []).filter(Boolean);
   const roles = (game.objectRoles ?? []).filter((role) => role?.object && role?.role);
-  const [showSetup, setShowSetup] = useState(false);
+  const [showPieces, setShowPieces] = useState(false);
   return (
     <article className={`deal card-shadow relative overflow-hidden rounded-[28px] bg-paper text-ink ${compact ? "p-5" : "p-6"}`}>
       <div className="absolute inset-x-0 top-0 h-2 bg-gold" />
@@ -48,32 +50,25 @@ export function RuleCard({
         <p className={`leading-snug text-ink/80 ${compact ? "mt-2 text-[15px]" : "mt-3 text-[17px]"}`}>{game.hook}</p>
       ) : null}
 
-      {compact && (setup.length || roles.length) ? (
-        <div className="mt-3 rounded-2xl bg-ink/5">
-          <button
-            type="button"
-            aria-expanded={showSetup}
-            onClick={() => setShowSetup((value) => !value)}
-            className="flex min-h-11 w-full items-center justify-between px-3 text-left"
-          >
-            <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-ink/60">Setup & pieces</span>
-            <span className="text-sm font-bold text-felt underline underline-offset-4">{showSetup ? "Hide" : "Show"}</span>
-          </button>
-          {showSetup ? (
-            <div className="space-y-3 px-3 pb-3">
-              <SetupList setup={setup} />
-              <PieceList roles={roles} />
-            </div>
-          ) : null}
+      {meta?.length ? (
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {meta.map((item) => (
+            <span key={item} className="rounded-full bg-felt/10 px-2.5 py-1 text-xs font-bold text-felt">
+              {item}
+            </span>
+          ))}
         </div>
-      ) : setup.length ? (
-        <Section title="Setup">
+      ) : null}
+
+      {setup.length ? (
+        <div className={`rounded-2xl bg-gold/20 px-4 py-3 ${compact ? "mt-4" : "mt-5"}`}>
+          <h3 className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-ink/70">First, set up the table</h3>
           <SetupList setup={setup} />
-        </Section>
+        </div>
       ) : null}
 
       {rules.length ? (
-        <Section title="Rules" compact={compact}>
+        <Section title="Then play" compact={compact}>
           <ol className={compact ? "space-y-1" : "space-y-2"}>
             {rules.map((rule, index) => (
               <li key={index} className="flex gap-3">
@@ -106,10 +101,29 @@ export function RuleCard({
         </div>
       ) : null}
 
-      {roles.length && !compact ? (
-        <Section title="Pieces">
-          <PieceList roles={roles} />
-        </Section>
+      {roles.length ? (
+        compact ? (
+          <div className="mt-3 rounded-2xl bg-ink/5">
+            <button
+              type="button"
+              aria-expanded={showPieces}
+              onClick={() => setShowPieces((value) => !value)}
+              className="flex min-h-11 w-full items-center justify-between px-3 text-left"
+            >
+              <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-ink/60">What each piece does</span>
+              <span className="text-sm font-bold text-felt underline underline-offset-4">{showPieces ? "Hide" : "Show"}</span>
+            </button>
+            {showPieces ? (
+              <div className="px-3 pb-3">
+                <PieceList roles={roles} />
+              </div>
+            ) : null}
+          </div>
+        ) : (
+          <Section title="Pieces">
+            <PieceList roles={roles} />
+          </Section>
+        )
       ) : null}
 
       {writing ? (

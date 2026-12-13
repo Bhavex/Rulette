@@ -1,5 +1,5 @@
 import { EXAMPLE_GAMES } from "./examples";
-import type { GameRequest, RefereeRequest, TableObject } from "./types";
+import type { GameRequest, PitchRequest, RefereeRequest, TableObject } from "./types";
 
 export const ROUNDS_BY_MINUTES = { 5: 3, 10: 5, 15: 7 } as const;
 
@@ -30,12 +30,25 @@ Design rules:
 12. name is 2 to 4 words and fun to say. hook is one sentence that makes people want to play.
 13. scoreUnit is the one short word the scoreboard counts, matching winCondition: points, coins, debt, cards. lowestWins is true only when the player with the fewest wins; otherwise false.
 
+If buildThisIdea is given, write the full game for exactly that idea: keep its name, hook and mechanic, and use the objects it lists.
+
 Mood:
 - competitive: clear scoring, skill, rising tension, a fair winner.
 - chaotic: sudden reversals, steal and swap moments, laughter, but still fair and clearly scored.
 
 Example games in the expected format:
 ${EXAMPLE_GAMES.map((game) => JSON.stringify(game)).join("\n")}`;
+
+export const PITCH_PROMPT = `You are Rulette, a game designer who invents physical party games from the objects on a table. A phone lies face-up in the middle and referees by voice.
+
+Pitch exactly 3 different game ideas the players can choose from.
+- Each idea uses a different mechanic family: flick_and_aim, stack_and_balance, bluff_and_hide, memory, speed_and_reaction, trading or push_your_luck.
+- Use only the listed safe objects, with their names exactly as given. objectsUsed lists only the objects that idea really needs.
+- Every idea has one real decision or risk on each turn, and every round ends in a state a camera can judge from one photo.
+- name is 2 to 4 words and fun to say. hook is one sentence that makes people want to play. howItPlays is one plain sentence under 20 words that says what a turn is.
+- Make the three feel clearly different: one calm and clever, one tense, one loud and silly.
+- Never repeat a game named in avoidTheseGames, and avoid the obvious "flick the coin into the cup" game.
+- Safety: no throwing, nothing aimed at people, nothing in mouths, no embarrassing dares.`;
 
 export const REFEREE_PROMPT = `You are the referee of a physical table game. The phone running you lies face-up in the middle of the table, and your answer is read aloud.
 
@@ -60,6 +73,19 @@ export function gameInput(request: GameRequest) {
     safeObjects: safe.map(describe),
     doNotUse: unsafe.map((object) => object.name),
     players: request.players,
+    rounds: ROUNDS_BY_MINUTES[request.minutes],
+    mood: request.mood,
+    avoidTheseGames: request.avoid,
+    buildThisIdea: request.pitch ?? null,
+  });
+}
+
+export function pitchInput(request: PitchRequest) {
+  const safe = request.objects.filter((object) => object.safe);
+  return JSON.stringify({
+    safeObjects: safe.map(describe),
+    doNotUse: request.objects.filter((object) => !object.safe).map((object) => object.name),
+    players: request.players.length,
     rounds: ROUNDS_BY_MINUTES[request.minutes],
     mood: request.mood,
     avoidTheseGames: request.avoid,

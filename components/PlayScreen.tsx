@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent, type PointerEvent } from "react";
+import { useEffect, useState, type FormEvent, type PointerEvent, type ReactNode } from "react";
 import type { Exchange, Game, Twist } from "@/lib/types";
 import { Button, Screen } from "./ui";
 
@@ -28,8 +28,7 @@ type Props = {
   onShowRules: () => void;
   onDismissTwist: () => void;
   onRepeat: () => void;
-  narrate: boolean;
-  onToggleNarrate: () => void;
+  menu: ReactNode;
 };
 
 export function PlayScreen(props: Props) {
@@ -37,6 +36,9 @@ export function PlayScreen(props: Props) {
   const [typing, setTyping] = useState(false);
   const [draft, setDraft] = useState("");
   const lastRound = round >= game.rounds;
+  const few = players.length <= 2;
+  const many = !few;
+  const columns = players.length === 4 ? "grid-cols-2" : few ? "grid-cols-2" : "grid-cols-3";
 
   useEffect(() => {
     let lock: WakeLockSentinel | null = null;
@@ -69,22 +71,14 @@ export function PlayScreen(props: Props) {
 
   return (
     <Screen className="gap-4">
-      <header className="flex items-center justify-between gap-3">
+      <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
             Round {round} of {game.rounds}
           </p>
-          <h1 className="truncate font-display text-2xl font-extrabold tracking-tight">{game.name}</h1>
+          <h1 className="line-clamp-2 font-display text-2xl font-extrabold leading-tight tracking-tight">{game.name}</h1>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            onClick={props.onToggleNarrate}
-            aria-pressed={props.narrate}
-            className="min-h-11 rounded-full border-2 border-cream/30 px-4 text-sm font-bold"
-          >
-            Narrate {props.narrate ? "on" : "off"}
-          </button>
           <button
             type="button"
             onClick={props.onShowRules}
@@ -92,26 +86,31 @@ export function PlayScreen(props: Props) {
           >
             Rules
           </button>
+          {props.menu}
         </div>
       </header>
 
-      <section aria-label="Scoreboard" className="grid grid-cols-2 gap-3">
+      <section aria-label="Scoreboard" className={`grid gap-2 ${columns}`}>
         {players.map((player, index) => (
           <div
             key={player + index}
-            className={`rounded-3xl bg-felt-light/70 p-3 ${index === turn ? "ring-2 ring-gold" : "ring-1 ring-cream/10"}`}
+            className={`rounded-3xl bg-felt-light/70 transition ${few ? "p-3" : "p-2"} ${index === turn ? "ring-2 ring-gold" : "ring-1 ring-cream/10"}`}
           >
-            <p className="truncate text-center font-display text-lg font-bold">{player}</p>
-            <p className="text-center font-display text-6xl font-extrabold tabular-nums leading-none text-gold">
+            <p className={`truncate text-center font-display font-bold ${many ? "text-sm" : "text-lg"}`}>{player}</p>
+            <p
+              className={`text-center font-display font-extrabold tabular-nums leading-none text-gold ${few ? "text-6xl" : many ? "text-4xl" : "text-5xl"}`}
+            >
               {scores[index] ?? 0}
             </p>
-            <p className="text-center text-xs font-bold uppercase tracking-[0.2em] text-cream/70">{game.scoreUnit}</p>
-            <div className="mt-2 grid grid-cols-2 gap-2">
+            {many ? null : (
+              <p className="text-center text-xs font-bold uppercase tracking-[0.2em] text-cream/70">{game.scoreUnit}</p>
+            )}
+            <div className={`grid grid-cols-2 ${many ? "mt-1 gap-1" : "mt-2 gap-2"}`}>
               <button
                 type="button"
                 aria-label={`Take one ${game.scoreUnit} from ${player}`}
                 onClick={() => props.onScore(index, -1)}
-                className="h-11 rounded-full bg-felt-deep/60 font-display text-2xl font-bold"
+                className="h-11 rounded-full bg-felt-deep/60 font-display text-2xl font-bold active:bg-felt-deep"
               >
                 −
               </button>
@@ -119,7 +118,7 @@ export function PlayScreen(props: Props) {
                 type="button"
                 aria-label={`Give ${player} one ${game.scoreUnit}`}
                 onClick={() => props.onScore(index, 1)}
-                className="h-11 rounded-full bg-cream font-display text-2xl font-bold text-ink"
+                className="h-11 rounded-full bg-cream font-display text-2xl font-bold text-ink active:scale-95"
               >
                 +
               </button>
@@ -129,7 +128,9 @@ export function PlayScreen(props: Props) {
       </section>
 
       <section aria-live="polite" className="card-shadow min-h-28 rounded-3xl bg-paper p-4 text-ink">
-        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-felt">Referee</p>
+        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-felt">
+          {props.thinking ? "Referee is thinking…" : "Referee"}
+        </p>
         {props.thinking ? (
           <div className="mt-2 space-y-2">
             {props.lastExchange?.q ? <p className="text-sm text-ink/60">“{props.lastExchange.q}”</p> : null}
@@ -139,7 +140,7 @@ export function PlayScreen(props: Props) {
         ) : props.lastExchange ? (
           <div className="mt-1">
             <p className="text-sm text-ink/60">“{props.lastExchange.q}”</p>
-            <p className="mt-1 text-lg font-semibold leading-snug">{props.lastExchange.a}</p>
+            <p className="mt-1 font-display text-[22px] font-bold leading-snug tracking-tight">{props.lastExchange.a}</p>
             <div className="mt-2 flex flex-wrap items-center gap-3">
               {props.demo ? (
                 <span className="rounded-full bg-felt/10 px-2 py-0.5 text-xs font-bold text-felt">Sample answer · demo mode</span>
@@ -257,6 +258,18 @@ export function PlayScreen(props: Props) {
           End now
         </button>
       </div>
+
+      {props.recording ? (
+        <div className="pointer-events-none fixed inset-0 z-40 flex flex-col items-center justify-center gap-6 bg-felt-deep/85 backdrop-blur-sm">
+          <div className="listening grid h-40 w-40 place-items-center rounded-full bg-gold text-ink">
+            <span aria-hidden className="text-5xl">●</span>
+          </div>
+          <div className="text-center">
+            <p className="font-display text-4xl font-extrabold">Listening…</p>
+            <p className="mt-2 text-lg text-cream/75">Ask your question, then let go to send.</p>
+          </div>
+        </div>
+      ) : null}
 
       {props.twistReveal ? (
         <div className="fixed inset-0 z-50 grid place-items-center bg-felt-deep/85 p-6 backdrop-blur-sm">

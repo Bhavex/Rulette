@@ -74,10 +74,12 @@ export function Segmented<T extends string | number>({
 export function ErrorNote({
   message,
   onDismiss,
+  action,
   floating = false,
 }: {
   message: string;
   onDismiss?: () => void;
+  action?: { label: string; onClick: () => void };
   floating?: boolean;
 }) {
   return (
@@ -88,19 +90,44 @@ export function ErrorNote({
       }`}
     >
       <p>{message}</p>
-      {onDismiss ? (
-        <button type="button" onClick={onDismiss} className="mt-1 font-bold text-gold underline underline-offset-4">
-          Dismiss
-        </button>
-      ) : null}
+      <div className="mt-1 flex flex-wrap gap-4">
+        {action ? (
+          <button type="button" onClick={action.onClick} className="min-h-9 font-bold text-gold underline underline-offset-4">
+            {action.label}
+          </button>
+        ) : null}
+        {onDismiss ? (
+          <button type="button" onClick={onDismiss} className="min-h-9 font-bold text-cream/80 underline underline-offset-4">
+            Dismiss
+          </button>
+        ) : null}
+      </div>
     </div>
   );
 }
 
-export function DemoBadge() {
+export function DemoBadge({ label = "Demo" }: { label?: string }) {
   return (
-    <span className="rounded-full border border-gold/50 bg-gold/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-gold">
-      Demo mode · pre-made games
+    <span className="whitespace-nowrap rounded-full border border-gold/50 bg-gold/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-gold">
+      {label}
     </span>
+  );
+}
+
+export function TopBar({ back, badge, menu }: { back?: { label: string; onClick: () => void }; badge?: ReactNode; menu: ReactNode }) {
+  return (
+    <div className="flex min-h-11 items-center justify-between gap-2">
+      {back ? (
+        <button type="button" onClick={back.onClick} className="min-h-11 pr-2 text-sm font-bold text-cream/70">
+          ← {back.label}
+        </button>
+      ) : (
+        <span />
+      )}
+      <div className="flex items-center gap-2">
+        {badge}
+        {menu}
+      </div>
+    </div>
   );
 }
