@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { OFFLINE_MESSAGE, SLOW_MESSAGE, askReferee, getPitches, getStatus, scanTable, streamGame, transcribe } from "@/lib/client/api";
 import { fileToDataUrl } from "@/lib/client/image";
+import { playSound, setSoundOn } from "@/lib/client/sound";
 import { winnersOf } from "@/lib/client/gameCard";
 import { onSpeechError, setPhoneVoice, speak, stopSpeaking, unlockAudio, useRecorder } from "@/lib/client/voice";
 import { ROUNDS_BY_MINUTES } from "@/lib/prompts";
@@ -114,6 +115,7 @@ export default function Rulette() {
   const [narrate, setNarrate] = useState(false);
   const offlineOn = useRef(false);
   const [offline, setOffline] = useState(false);
+  const [sound, setSound] = useState(true);
   const savedText = useSyncExternalStore(subscribeNothing, readSave, () => null);
 
   const names = useMemo(() => players.map((player, index) => player.trim() || `Player ${index + 1}`), [players]);
@@ -242,6 +244,7 @@ export default function Rulette() {
         fresh = result.pitches;
       }
       setPitches(fresh);
+      playSound("deal");
       setSeenIdeas((current) => [...current, ...fresh.map((pitch) => pitch.name)]);
     } catch (caught) {
       setError(messageOf(caught));
@@ -399,6 +402,7 @@ export default function Rulette() {
     const twist = twistFor(game, next);
     if (twist) {
       setTwistReveal(twist);
+      playSound("twist");
       announce(`Twist card! ${twist.title}. ${twist.effect}`);
     } else {
       announce(`Round ${next}. Go!`);
@@ -409,6 +413,7 @@ export default function Rulette() {
     setTwistReveal(null);
     clearSave();
     setPhase("end");
+    playSound("win");
     const winners = game ? winnersOf(names, scores, game.lowestWins) : [];
     announce(winners.length > 1 ? `It's a tie between ${winners.join(" and ")}!` : `Game over. ${winners[0]} wins!`);
   }
@@ -451,6 +456,15 @@ export default function Rulette() {
       status={status}
       toggles={[
         { label: "Narration", hint: "Announce rounds, twists and the winner", on: narrate, onToggle: toggleNarrate },
+        {
+          label: "Sound effects",
+          hint: "Blips for points, twists and the winner",
+          on: sound,
+          onToggle: () => {
+            setSoundOn(!sound);
+            setSound(!sound);
+          },
+        },
         { label: "Offline backup", hint: "Ready-made games that work with no internet", on: offline, onToggle: () => setOfflineMode(!offline) },
       ]}
       items={[...playItems, ...tableItems]}
@@ -474,9 +488,10 @@ export default function Rulette() {
           recording={recorder.recording}
           demo={demo || offline}
           menu={menu}
-          onScore={(index, delta) =>
-            setScores((current) => current.map((score, position) => (position === index ? score + delta : score)))
-          }
+          onScore={(index, delta) => {
+            playSound(delta > 0 ? "up" : "down");
+            setScores((current) => current.map((score, position) => (position === index ? score + delta : score)));
+          }}
           onHoldStart={holdStart}
           onHoldEnd={holdEnd}
           onSnap={snap}

@@ -2,6 +2,8 @@
 
 **Empty your pockets. Rulette invents the game.**
 
+**Try it on your phone:** https://rulette-steel.vercel.app (no camera? tap "Use a sample table")
+
 Rulette is an AI referee that can see the table. Take one photo of whatever is lying around (coins, keys, a cup, a pen) and it invents a brand-new physical game in seconds. Then the phone lies face-up in the middle of the table and runs the game by voice: it answers rules questions, drops twist cards between rounds, and settles close calls by looking at a photo of the table.
 
 Built by Bhavishya Puri and Adya Mohanka for **The Future Fair** (OpenAI Student Collective × VIT Vellore, December 2026), Future of Creativity & Entertainment track.
@@ -10,9 +12,18 @@ Built by Bhavishya Puri and Adya Mohanka for **The Future Fair** (OpenAI Student
 
 1. **Scan the table.** One photo. The AI lists the objects it can use and leaves out anything unsafe.
 2. **Set up.** Add 2 to 6 players, pick 5, 10 or 15 minutes, and a mood: competitive or chaotic.
-3. **Meet your game.** The rule card streams in and is read aloud: name, setup, up to 5 rules, how to win.
-4. **Play.** Hold the mic to ask the referee anything. Tap **Snap to settle** to photograph a close call. Tap points onto the scoreboard. Twist cards arrive between rounds.
-5. **Crown the winner.** A shareable game card with the table photo, rules, scores and a QR code to play.
+3. **Pick a game.** Rulette deals three different game ideas for your table. Tap one, or shuffle for new ideas.
+4. **Meet your game.** The rule card streams in: how to set up the table first, then up to 5 short rules and how to win.
+5. **Play.** Hold the mic to ask the referee anything. Tap **Snap to settle** to photograph a close call. Tap points onto the scoreboard. Twist cards arrive between rounds.
+6. **Crown the winner.** A shareable game card with the table photo, rules, scores and a QR code to play.
+
+## Built for a noisy room
+
+- **Menu** on every screen: narration on or off, Offline backup, how it works, restart or end the game.
+- **Offline backup** runs ready-made games and built-in referee answers on the phone with no internet.
+- **Resume**: a refresh or a closed tab mid-game keeps the game, scores and round.
+- If the AI takes too long, the app stops waiting and offers Try again or Offline backup.
+- If the referee's voice fails, the phone's own voice reads the answer instead.
 
 ## Run it
 
@@ -38,7 +49,7 @@ The microphone and camera need HTTPS on a phone, so test on a Vercel preview dep
 | `TM_GAME_MODEL` | same as above | Invents the game (structured output, streamed) |
 | `TM_REFEREE_MODEL` | same as above | Answers rules questions |
 | `TM_TRANSCRIBE_MODEL` | `gpt-transcribe` | Speech to text for the mic |
-| `TM_SPEECH_MODEL` | `gpt-4o-mini-tts` | Text to speech for the referee's voice. If it fails, the app shows an error |
+| `TM_SPEECH_MODEL` | `gpt-4o-mini-tts` | Text to speech for the referee's voice. If it fails, the phone's own voice reads the answer |
 | `TM_VOICE` | `marin` | Referee voice |
 | `TM_DEMO` | `0` | Set to `1` for demo mode: no OpenAI calls at all |
 | `NEXT_PUBLIC_SITE_URL` | none | Public URL the game card's QR code points to, e.g. `https://rulette.vercel.app`. Read at build time. On Vercel it falls back to the production domain; on localhost with neither set, the card has no QR code |
