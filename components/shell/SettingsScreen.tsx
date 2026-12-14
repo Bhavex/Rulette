@@ -1,0 +1,216 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState, type ReactNode } from "react";
+import { exportAll, wipeAll } from "@/lib/client/db";
+import { buzz } from "@/lib/client/haptics";
+import { useInstalled } from "@/lib/client/install";
+import { SETTINGS_KEY, resetSettings, setSetting, useSettings, type RefereeStyle, type Settings } from "@/lib/client/settings";
+import { openInstall } from "@/lib/client/shell";
+import { unlockAudio } from "@/lib/client/voice";
+import { Icon } from "../Icon";
+import { THEME } from "./theme";
+
+const STYLES: { value: RefereeStyle; label: string; hint: string; line: string }[] = [
+  { value: "strict", label: "Strict", hint: "By the book", line: "Rule 3: the coin must stay on the table. It rolled off. No point." },
+  { value: "dramatic", label: "Dramatic", hint: "Big calls", line: "The tower FALLS! Aman, that's minus two, and this table will never forget it." },
+  { value: "chill", label: "Chill", hint: "Let it slide", line: "Eh, close enough. Give it to Mira and keep the game moving." },
+];
+
+const TOGGLES: { key: keyof Settings & ("sound" | "vibrate" | "narrate" | "offline" | "bigText"); label: string; hint: string; group: "feel" | "app" }[] = [
+  { key: "sound", label: "Sound effects", hint: "Deals, twists, points and wins", group: "feel" },
+  { key: "vibrate", label: "Vibration", hint: "A buzz on taps, points and rulings", group: "feel" },
+  { key: "narrate", label: "Narration", hint: "Rulo reads rounds, twists and rulings aloud", group: "feel" },
+  { key: "offline", label: "Offline backup", hint: "Ready-made Table games with no internet", group: "app" },
+  { key: "bigText", label: "Big text", hint: "Easier to read across the table", group: "app" },
+];
+
+function Section({ label, accent, children }: { label: string; accent: string; children: ReactNode }) {
+  return (
+    <section className="mt-6">
+      <p className={`text-[11px] font-bold uppercase tracking-[0.22em] ${accent}`}>{label}</p>
+      <div className="mt-2">{children}</div>
+    </section>
+  );
+}
+
+export function SettingsScreen() {
+  const router = useRouter();
+  const settings = useSettings();
+  const installed = useInstalled();
+  const [confirming, setConfirming] = useState(false);
+  const theme = THEME[settings.side];
+  const style = STYLES.find((item) => item.value === settings.referee) ?? STYLES[1];
+
+  function toggle(key: (typeof TOGGLES)[number]["key"]) {
+    const next = !settings[key];
+    setSetting(key, next);
+    if (key === "narrate" && next) unlockAudio();
+    if (key !== "vibrate" || next) buzz("tap");
+  }
+
+  function list(group: "feel" | "app", extra?: ReactNode) {
+    return (
+      <div className={`overflow-hidden rounded-3xl ${theme.card}`}>
+        {TOGGLES.filter((item) => item.group === group).map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            role="switch"
+            aria-checked={settings[item.key]}
+            onClick={() => toggle(item.key)}
+            className={`flex min-h-16 w-full items-center justify-between gap-3 border-b px-4 py-3 text-left last:border-b-0 active:bg-ink/5 ${theme.cardLine}`}
+          >
+            <span>
+              <span className="block text-base font-bold">{item.label}</span>
+              <span className={`block text-sm ${theme.cardSoft}`}>{item.hint}</span>
+            </span>
+            <span className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${settings[item.key] ? theme.switchOn : "bg-ink/20"}`}>
+              <span
+                className={`absolute top-1 h-5 w-5 rounded-full bg-paper shadow transition-all duration-200 ease-[cubic-bezier(0.3,1.4,0.5,1)] ${
+                  settings[item.key] ? "left-6" : "left-1"
+                }`}
+              />
+            </span>
+          </button>
+        ))}
+        {extra}
+      </div>
+    );
+  }
+
+  async function download() {
+    buzz("tap");
+    const data = await exportAll();
+    for (const key of ["rulette-game", "rulette-deck", SETTINGS_KEY]) {
+      try {
+        const raw = window.localStorage.getItem(key);
+        if (raw) data[key] = JSON.parse(raw);
+      } catch {}
+    }
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "rulette-data.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function wipe() {
+    if (!confirming) {
+      buzz("bad");
+      setConfirming(true);
+      return;
+    }
+    try {
+      Object.keys(window.localStorage)
+        .filter((key) => key.startsWith("rulette"))
+        .forEach((key) => window.localStorage.removeItem(key));
+      window.sessionStorage.clear();
+    } catch {}
+    await wipeAll();
+    resetSettings();
+    router.replace("/");
+  }
+
+  return (
+    <main
+      className={`rise-in mx-auto min-h-dvh w-full max-w-md px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))] ${theme.page}`}
+    >
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          aria-label="Back"
+          onClick={() => (window.history.length > 1 ? router.back() : router.push(theme.path))}
+          className={`grid h-11 w-11 place-items-center rounded-full border-2 ${theme.ring} active:bg-white/10`}
+        >
+          <Icon name="left" size={20} />
+        </button>
+        <h1 className={`text-3xl ${theme.display}`}>Settings</h1>
+      </div>
+
+      <Section label="Feel" accent={theme.accent}>
+        {list("feel")}
+      </Section>
+
+      <Section label="Referee style" accent={theme.accent}>
+        <div className="grid grid-cols-3 gap-2">
+          {STYLES.map((item) => {
+            const active = item.value === settings.referee;
+            return (
+              <button
+                key={item.value}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  buzz("tap");
+                  setSetting("referee", item.value);
+                }}
+                className={`min-h-16 rounded-2xl border-2 px-2 py-2 transition ${
+                  active ? `border-transparent ${theme.accentBg} tab-pop` : `${theme.ring} active:bg-white/10`
+                }`}
+              >
+                <span className="block font-bold">{item.label}</span>
+                <span className={`block text-xs ${active ? "opacity-75" : theme.soft}`}>{item.hint}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div key={style.value} className={`fade-up mt-2 rounded-2xl rounded-tl-md px-4 py-3 ${theme.card}`}>
+          <p className={`text-[11px] font-bold uppercase tracking-[0.2em] ${theme.cardSoft}`}>Rulo sounds like</p>
+          <p className="mt-1 text-[15px] leading-snug">{style.line}</p>
+        </div>
+      </Section>
+
+      <Section label="App" accent={theme.accent}>
+        {list(
+          "app",
+          <>
+            <button
+              type="button"
+              onClick={() => {
+                buzz("tap");
+                openInstall();
+              }}
+              className={`flex min-h-14 w-full items-center justify-between border-t px-4 text-left font-bold active:bg-ink/5 ${theme.cardLine}`}
+            >
+              {installed ? "Installed on this phone" : "Install Rulette on this phone"}
+              <Icon name="right" size={18} />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setSetting("tourDone", false);
+                router.push(theme.path);
+              }}
+              className={`flex min-h-14 w-full items-center justify-between border-t px-4 text-left font-bold active:bg-ink/5 ${theme.cardLine}`}
+            >
+              Show the tour again
+              <Icon name="right" size={18} />
+            </button>
+          </>,
+        )}
+      </Section>
+
+      <Section label="Your data" accent={theme.accent}>
+        <div className="grid grid-cols-2 gap-2">
+          <button type="button" onClick={download} className={`flex min-h-12 items-center justify-center gap-2 rounded-2xl border-2 font-bold ${theme.ring}`}>
+            <Icon name="download" size={18} />
+            Export
+          </button>
+          <button
+            type="button"
+            onClick={wipe}
+            onBlur={() => setConfirming(false)}
+            className={`min-h-12 rounded-2xl border-2 font-bold transition ${confirming ? "border-ember bg-ember text-paper" : "border-ember/70 text-[#ffb3a5]"}`}
+          >
+            {confirming ? "Tap again to delete" : "Delete everything"}
+          </button>
+        </div>
+        <p className={`mt-3 text-xs leading-relaxed ${theme.soft}`}>
+          Settings, crews, history and saved games stay on this phone. Table photos are sent to the AI only to read the table.
+        </p>
+      </Section>
+    </main>
+  );
+}

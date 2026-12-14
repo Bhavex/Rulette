@@ -3,20 +3,23 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { OFFLINE_MESSAGE, SLOW_MESSAGE, askReferee, getPitches, getStatus, scanTable, streamGame, transcribe } from "@/lib/client/api";
 import { fileToDataUrl } from "@/lib/client/image";
-import { playSound, setSoundOn } from "@/lib/client/sound";
+import { buzz } from "@/lib/client/haptics";
+import { getSettings, setSetting, useSettings } from "@/lib/client/settings";
+import { playSound } from "@/lib/client/sound";
 import { winnersOf } from "@/lib/client/gameCard";
-import { onSpeechError, setPhoneVoice, speak, stopSpeaking, unlockAudio, useRecorder } from "@/lib/client/voice";
+import { onSpeechError, speak, stopSpeaking, unlockAudio, useRecorder } from "@/lib/client/voice";
 import { ROUNDS_BY_MINUTES } from "@/lib/prompts";
 import { TOO_FEW_OBJECTS, enoughObjects } from "@/lib/objects";
 import { DEMO_OBJECTS, SAMPLE_TABLE_PHOTO, demoGame, demoPitches, demoRuling } from "@/lib/sampleGames";
 import type { Exchange, Game, Minutes, Mode, Mood, Pitch, RefereeRequest, TableObject, Twist } from "@/lib/types";
-import { CoinSwitch } from "./Coin";
+import Link from "next/link";
 import { Icon } from "./Icon";
 import { Tilt } from "./Tilt";
 import { EndScreen } from "./EndScreen";
 import { Menu, type MenuItem } from "./Menu";
 import { PlayScreen } from "./PlayScreen";
 import { MECHANIC_LABEL, RuleCard } from "./RuleCard";
+import { ShowTabs } from "./shell/ShowTabs";
 import { Button, DemoBadge, ErrorNote, Eyebrow, Screen, Segmented, TopBar } from "./ui";
 
 type Phase = "home" | "scanning" | "pieces" | "setup" | "ideas" | "reveal" | "play" | "end";
@@ -132,11 +135,8 @@ export default function Rulette() {
   const [showRules, setShowRules] = useState(false);
   const recorder = useRecorder();
   const micBlocked = useRef(false);
-  const narrateOn = useRef(false);
-  const [narrate, setNarrate] = useState(false);
-  const offlineOn = useRef(false);
-  const [offline, setOffline] = useState(false);
-  const [sound, setSound] = useState(true);
+  const settings = useSettings();
+  const offline = settings.offline;
   const savedText = useSyncExternalStore(subscribeNothing, readSave, () => null);
 
   const names = useMemo(() => players.map((player, index) => player.trim() || `Player ${index + 1}`), [players]);
@@ -172,21 +172,17 @@ export default function Rulette() {
   }, [phase, game, players, scores, round, turn, houseRules, history, photo, minutes, mood, objects, pastGames]);
 
   function announce(text: string) {
-    if (narrateOn.current) speak(text);
+    if (getSettings().narrate) speak(text);
   }
 
   function toggleNarrate() {
-    const next = !narrateOn.current;
-    narrateOn.current = next;
-    setNarrate(next);
+    const next = !getSettings().narrate;
+    setSetting("narrate", next);
     if (next) unlockAudio();
-    else stopSpeaking();
   }
 
   function setOfflineMode(next: boolean) {
-    offlineOn.current = next;
-    setOffline(next);
-    setPhoneVoice(next);
+    setSetting("offline", next);
     setError(null);
   }
 
@@ -196,7 +192,7 @@ export default function Rulette() {
     try {
       const dataUrl = await fileToDataUrl(file);
       setPhoto(dataUrl);
-      if (offlineOn.current) {
+      if (getSettings().offline) {
         setObjects(DEMO_OBJECTS);
         setPhase("pieces");
         return;
@@ -255,7 +251,7 @@ export default function Rulette() {
     setPhase("ideas");
     try {
       let fresh: Pitch[];
-      if (offlineOn.current) {
+      if (getSettings().offline) {
         await wait(400);
         fresh = demoPitches(avoid);
       } else {
@@ -282,7 +278,7 @@ export default function Rulette() {
     setPhase("reveal");
     try {
       let built: Game;
-      if (offlineOn.current) {
+      if (getSettings().offline) {
         await wait(500);
         built = demoGame(pitch?.name, pastGames, ROUNDS_BY_MINUTES[minutes], names);
       } else {
@@ -348,7 +344,7 @@ export default function Rulette() {
       photo: snap,
     };
     try {
-      const ruling = offlineOn.current ? (await wait(500), demoRuling(request)) : await askReferee(request);
+      const ruling = getSettings().offline ? (await wait(500), demoRuling(request)) : await askReferee(request);
       setExchange({ q: shown, a: ruling.ruling });
       setConfident(ruling.confident);
       setHistory((current) => [...current, { q: question, a: ruling.ruling }]);
@@ -366,7 +362,7 @@ export default function Rulette() {
   async function holdStart() {
     setError(null);
     micBlocked.current = false;
-    if (offlineOn.current) {
+    if (getSettings().offline) {
       micBlocked.current = true;
       setError("Voice questions need the internet. In Offline backup, tap Type instead.");
       return;
@@ -475,15 +471,12 @@ export default function Rulette() {
     <Menu
       status={status}
       toggles={[
-        { label: "Narration", hint: "Announce rounds, twists and the winner", on: narrate, onToggle: toggleNarrate },
+        { label: "Narration", hint: "Announce rounds, twists and the winner", on: settings.narrate, onToggle: toggleNarrate },
         {
           label: "Sound effects",
           hint: "Blips for points, twists and the winner",
-          on: sound,
-          onToggle: () => {
-            setSoundOn(!sound);
-            setSound(!sound);
-          },
+          on: settings.sound,
+          onToggle: () => setSetting("sound", !settings.sound),
         },
         { label: "Offline backup", hint: "Ready-made games that work with no internet", on: offline, onToggle: () => setOfflineMode(!offline) },
       ]}
@@ -510,6 +503,7 @@ export default function Rulette() {
           menu={menu}
           onScore={(index, delta) => {
             playSound(delta > 0 ? "up" : "down");
+            buzz(delta > 0 ? "good" : "tap");
             setScores((current) => current.map((score, position) => (position === index ? score + delta : score)));
           }}
           onHoldStart={holdStart}
@@ -887,15 +881,22 @@ export default function Rulette() {
   }
 
   return (
-    <Screen className="gap-5 [@media(max-height:740px)]:gap-3">
+    <Screen tabs className="gap-5 [@media(max-height:820px)]:gap-3">
+      <ShowTabs side="table" />
       <div className="flex min-h-11 items-center justify-between gap-2">
-        <CoinSwitch side="table" />
+        <span className="font-display text-2xl font-extrabold tracking-tight">Rulette</span>
         <div className="flex items-center gap-2">
           {badge}
-          {menu}
+          <Link
+            href="/settings"
+            aria-label="Settings"
+            className="grid h-11 w-11 place-items-center rounded-full border-2 border-cream/30 text-cream active:bg-cream/10"
+          >
+            <Icon name="gear" size={20} />
+          </Link>
         </div>
       </div>
-      <Tilt className="relative mx-auto mt-1 w-full max-w-[340px] [@media(max-height:740px)]:max-w-[240px]" rest={16}>
+      <Tilt className="relative mx-auto mt-1 w-full max-w-[340px] [@media(max-height:900px)]:max-w-[240px]" rest={16}>
         <div className="preserve-3d relative">
         <img
           src={SAMPLE_TABLE_PHOTO}
@@ -919,17 +920,17 @@ export default function Rulette() {
         </div>
       </div>
       </Tilt>
-      <div className="mt-4 [@media(max-height:740px)]:mt-2">
+      <div className="mt-4 [@media(max-height:900px)]:mt-2">
         <Eyebrow>Rulette</Eyebrow>
-        <h1 className="mt-2 font-display text-[52px] font-extrabold leading-[0.9] tracking-tight [@media(max-height:740px)]:mt-1 [@media(max-height:740px)]:text-[42px]">
+        <h1 className="mt-2 font-display text-[52px] font-extrabold leading-[0.9] tracking-tight [@media(max-height:900px)]:mt-1 [@media(max-height:900px)]:text-[42px]">
           Empty your
           <br />
           pockets.
         </h1>
-        <p className="mt-3 text-lg leading-snug text-cream/80 [@media(max-height:740px)]:mt-2 [@media(max-height:740px)]:text-base">
+        <p className="mt-3 text-lg leading-snug text-cream/80 [@media(max-height:900px)]:mt-2 [@media(max-height:900px)]:text-base">
           Snap the stuff on your table. Pick from three brand-new games. Your phone referees.
         </p>
-        <div className="mt-4 flex flex-wrap gap-2 text-sm font-bold [@media(max-height:740px)]:hidden">
+        <div className="mt-4 flex flex-wrap gap-2 text-sm font-bold [@media(max-height:900px)]:hidden">
           {(
             [
               ["camera", "Snap"],

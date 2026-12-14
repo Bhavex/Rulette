@@ -2,7 +2,10 @@
 
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { DECK_GAMES, rankGames, type DeckFilter, type DeckGame, type Vibe } from "@/lib/deck/games";
+import Link from "next/link";
+import { buzz } from "@/lib/client/haptics";
 import { CoinSwitch } from "../Coin";
+import { ShowTabs } from "../shell/ShowTabs";
 import { Tilt } from "../Tilt";
 import { Icon, SUIT_ORDER, Suit, isRed, type SuitName } from "../Icon";
 
@@ -59,10 +62,12 @@ function defaultNames(game: DeckGame, players: number) {
   return Array.from({ length: entities(game, players) }, (_, index) => (game.teams ? `Team ${index + 1}` : `Player ${index + 1}`));
 }
 
-function Velvet({ children, className = "" }: { children: ReactNode; className?: string }) {
+function Velvet({ children, className = "", tabs = false }: { children: ReactNode; className?: string; tabs?: boolean }) {
   return (
     <main
-      className={`velvet mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))] text-ivory ${className}`}
+      className={`velvet mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pt-[max(1.25rem,env(safe-area-inset-top))] text-ivory ${
+        tabs ? "pb-[calc(6.5rem+env(safe-area-inset-bottom))]" : "pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+      } ${className}`}
     >
       {children}
     </main>
@@ -278,7 +283,10 @@ export default function DeckApp() {
                 <button
                   type="button"
                   aria-label={`Take one from ${name}`}
-                  onClick={() => setScores((current) => current.map((value, position) => (position === index ? value - 1 : value)))}
+                  onClick={() => {
+                    buzz("tap");
+                    setScores((current) => current.map((value, position) => (position === index ? value - 1 : value)));
+                  }}
                   className="h-10 rounded-xl bg-ink/10 font-bold"
                 >
                   −
@@ -286,7 +294,10 @@ export default function DeckApp() {
                 <button
                   type="button"
                   aria-label={`Give ${name} one`}
-                  onClick={() => setScores((current) => current.map((value, position) => (position === index ? value + 1 : value)))}
+                  onClick={() => {
+                    buzz("good");
+                    setScores((current) => current.map((value, position) => (position === index ? value + 1 : value)));
+                  }}
                   className="h-10 rounded-xl bg-velvet font-bold text-ivory"
                 >
                   +1
@@ -295,9 +306,10 @@ export default function DeckApp() {
                   <button
                     type="button"
                     aria-label={`Give ${name} ${game.scoreStep}`}
-                    onClick={() =>
-                      setScores((current) => current.map((value, position) => (position === index ? value + game.scoreStep : value)))
-                    }
+                    onClick={() => {
+                      buzz("good");
+                      setScores((current) => current.map((value, position) => (position === index ? value + game.scoreStep : value)));
+                    }}
                     className="h-10 rounded-xl bg-velvet-light font-bold text-ivory"
                   >
                     +{game.scoreStep}
@@ -632,10 +644,17 @@ export default function DeckApp() {
   }
 
   return (
-    <Velvet className="gap-5">
-      <div className="flex items-center justify-between">
-        <span className="font-serif text-lg font-semibold tracking-wide text-ivory/80">Rulette · Deck</span>
-        <CoinSwitch side="deck" />
+    <Velvet tabs className="gap-5">
+      <ShowTabs side="deck" />
+      <div className="flex min-h-11 items-center justify-between">
+        <span className="font-serif text-2xl font-semibold tracking-wide">Rulette · Deck</span>
+        <Link
+          href="/settings"
+          aria-label="Settings"
+          className="grid h-11 w-11 place-items-center rounded-full border-2 border-ivory/25 text-ivory active:bg-ivory/10"
+        >
+          <Icon name="gear" size={20} />
+        </Link>
       </div>
       <Tilt className="mx-auto mt-2 h-36 w-56" rest={18} strength={22}>
         <div className="preserve-3d relative h-36 w-56">

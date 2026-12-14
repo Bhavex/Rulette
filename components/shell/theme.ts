@@ -1,0 +1,36 @@
+import type { Side } from "@/lib/client/settings";
+
+export const THEME = {
+  table: {
+    page: "felt text-cream",
+    bar: "bg-felt-deep/95 border-cream/10",
+    accent: "text-gold",
+    accentBg: "bg-gold text-ink",
+    idle: "text-cream/60",
+    soft: "text-cream/75",
+    ring: "border-cream/25",
+    glow: "bg-gold/15",
+    card: "bg-paper text-ink",
+    cardSoft: "text-ink/60",
+    cardLine: "border-ink/10",
+    switchOn: "bg-felt-light",
+    display: "font-display font-extrabold tracking-tight",
+    path: "/",
+  },
+  deck: {
+    page: "velvet text-ivory",
+    bar: "bg-velvet-deep/95 border-ivory/10",
+    accent: "text-brass",
+    accentBg: "bg-brass text-velvet-deep",
+    idle: "text-ivory/60",
+    soft: "text-ivory/75",
+    ring: "border-ivory/25",
+    glow: "bg-brass/15",
+    card: "bg-ivory text-ink",
+    cardSoft: "text-ink/60",
+    cardLine: "border-ink/10",
+    switchOn: "bg-velvet",
+    display: "font-serif font-semibold",
+    path: "/deck",
+  },
+} satisfies Record<Side, Record<string, string>>;
