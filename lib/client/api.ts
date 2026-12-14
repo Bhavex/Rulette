@@ -43,11 +43,11 @@ export function scanTable(photo: string) {
 }
 
 export function getPitches(request: PitchRequest) {
-  return postJson<{ pitches: Pitch[]; mode: Mode }>("/api/pitch", request);
+  return postJson<{ pitches: Pitch[]; mode: Mode }>("/api/pitch", request, 58000);
 }
 
 export function askReferee(request: RefereeRequest) {
-  return postJson<Ruling & { mode: Mode }>("/api/referee", request);
+  return postJson<Ruling & { mode: Mode }>("/api/referee", request, 58000);
 }
 
 export async function streamGame(request: GameRequest, onPartial: (game: Partial<Game>) => void): Promise<Game> {

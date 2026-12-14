@@ -27,6 +27,7 @@ async function liveStream(body: GameRequest) {
     content: [textPart(gameInput(body))],
     name: "table_game",
     schema: gameSchema,
+    quick: true,
   });
   const first = await stream.next();
   const readable = new ReadableStream<Uint8Array>({

@@ -83,26 +83,52 @@ type Request = {
   content: Part[];
   name: string;
   schema: Record<string, unknown>;
+  quick?: boolean;
 };
 
+function rejectsReasoning(error: unknown) {
+  return error instanceof OpenAI.BadRequestError && /reasoning|effort/i.test(error.message);
+}
+
 export async function structured<T>(options: Request): Promise<T> {
-  const response = await openai().responses.create({
+  const base = {
     model: options.model,
     instructions: options.instructions,
-    input: [{ role: "user", content: toResponseContent(options.content) }],
-    text: { format: { type: "json_schema", name: options.name, schema: options.schema, strict: true } },
-  });
+    input: [{ role: "user" as const, content: toResponseContent(options.content) }],
+    text: { format: { type: "json_schema" as const, name: options.name, schema: options.schema, strict: true } },
+  };
+  if (options.quick) {
+    try {
+      const response = await openai().responses.create({ ...base, reasoning: { effort: "low" } });
+      return JSON.parse(response.output_text) as T;
+    } catch (error) {
+      if (!rejectsReasoning(error)) throw error;
+    }
+  }
+  const response = await openai().responses.create(base);
   return JSON.parse(response.output_text) as T;
 }
 
-export async function* streamStructured(options: Request): AsyncGenerator<string> {
-  const stream = await openai().responses.create({
+async function openStream(options: Request) {
+  const base = {
     model: options.model,
     instructions: options.instructions,
-    input: [{ role: "user", content: toResponseContent(options.content) }],
-    text: { format: { type: "json_schema", name: options.name, schema: options.schema, strict: true } },
-    stream: true,
-  });
+    input: [{ role: "user" as const, content: toResponseContent(options.content) }],
+    text: { format: { type: "json_schema" as const, name: options.name, schema: options.schema, strict: true } },
+    stream: true as const,
+  };
+  if (options.quick) {
+    try {
+      return await openai().responses.create({ ...base, reasoning: { effort: "low" } });
+    } catch (error) {
+      if (!rejectsReasoning(error)) throw error;
+    }
+  }
+  return openai().responses.create(base);
+}
+
+export async function* streamStructured(options: Request): AsyncGenerator<string> {
+  const stream = await openStream(options);
   for await (const event of stream) {
     if (event.type === "response.output_text.delta") yield event.delta;
     if (event.type === "error") throw new Error(event.message);

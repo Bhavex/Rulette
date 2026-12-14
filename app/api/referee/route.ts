@@ -4,7 +4,7 @@ import { demoRuling } from "@/lib/sampleGames";
 import { rulingSchema } from "@/lib/schemas";
 import type { RefereeRequest, Ruling } from "@/lib/types";
 
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 export async function POST(request: Request) {
   try {
@@ -22,6 +22,7 @@ export async function POST(request: Request) {
       content,
       name: "referee_ruling",
       schema: rulingSchema,
+      quick: true,
     });
     return Response.json({ ...ruling, mode: "live" });
   } catch (error) {

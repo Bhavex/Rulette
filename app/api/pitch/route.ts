@@ -5,7 +5,7 @@ import { demoPitches } from "@/lib/sampleGames";
 import { pitchSchema } from "@/lib/schemas";
 import type { Pitch, PitchRequest } from "@/lib/types";
 
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 export async function POST(request: Request) {
   try {
@@ -21,6 +21,7 @@ export async function POST(request: Request) {
       content: [textPart(pitchInput(body))],
       name: "game_pitches",
       schema: pitchSchema,
+      quick: true,
     });
     return Response.json({ pitches: result.pitches.slice(0, 3), mode: "live" });
   } catch (error) {
