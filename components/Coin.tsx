@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { requestFlip } from "./FlipLayer";
+import { Suit } from "./Icon";
 
 export function CoinSwitch({ side }: { side: "table" | "deck" }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -21,7 +22,7 @@ export function CoinSwitch({ side }: { side: "table" | "deck" }) {
           ref={ref}
           className={`coin coin-idle grid h-9 w-9 place-items-center rounded-full font-display text-base font-extrabold ring-2 ring-inset ${face}`}
         >
-          {side === "table" ? "R" : "♠"}
+          {side === "table" ? "R" : <Suit suit="spade" size={16} />}
         </span>
       </span>
       <span className="leading-tight">

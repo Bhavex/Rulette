@@ -11,6 +11,7 @@ import { TOO_FEW_OBJECTS, enoughObjects } from "@/lib/objects";
 import { DEMO_OBJECTS, SAMPLE_TABLE_PHOTO, demoGame, demoPitches, demoRuling } from "@/lib/sampleGames";
 import type { Exchange, Game, Minutes, Mode, Mood, Pitch, RefereeRequest, TableObject, Twist } from "@/lib/types";
 import { CoinSwitch } from "./Coin";
+import { Icon } from "./Icon";
 import { Tilt } from "./Tilt";
 import { EndScreen } from "./EndScreen";
 import { Menu, type MenuItem } from "./Menu";
@@ -527,7 +528,7 @@ export default function Rulette() {
                 onClick={() => setShowRules(false)}
                 className="grid h-12 w-12 place-items-center rounded-2xl bg-felt-deep/70 text-2xl font-bold text-cream ring-1 ring-cream/25 active:bg-ember"
               >
-                ✕
+                <Icon name="x" size={16} />
               </button>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-2 pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
@@ -624,7 +625,7 @@ export default function Rulette() {
                     <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-felt">
                       {MECHANIC_LABEL[pitch.mechanic] ?? pitch.mechanic}
                     </span>
-                    <span className="rounded-full bg-gold px-3 py-1 font-display text-sm font-extrabold">Play this →</span>
+                    <span className="rounded-full bg-gold px-3 py-1 font-display text-sm font-extrabold">Play this</span>
                   </span>
                   <span className="mt-1 block pl-2 font-display text-[28px] font-extrabold leading-none tracking-tight">{pitch.name}</span>
                   <span className="mt-2 block pl-2 text-[15px] leading-snug text-ink/80">{pitch.hook}</span>
@@ -657,7 +658,8 @@ export default function Rulette() {
         {error ? <ErrorNote message={error} action={errorAction} /> : null}
         <div className="mt-auto grid grid-cols-2 gap-2 pt-1">
           <Button variant="ghost" className="min-h-12 text-base" disabled={!pitches && !error} onClick={() => loadIdeas(seenIdeas)}>
-            ↻ New ideas
+            <Icon name="refresh" size={18} className="mr-1.5" />
+            New ideas
           </Button>
           <Button
             variant="ghost"
@@ -699,7 +701,7 @@ export default function Rulette() {
                   onClick={() => setPlayers((current) => current.filter((_, position) => position !== index))}
                   className="grid w-13 shrink-0 place-items-center rounded-2xl bg-felt-deep/70 text-2xl font-bold text-cream ring-1 ring-cream/25 active:bg-ember"
                 >
-                  ✕
+                  <Icon name="x" size={16} />
                 </button>
               ) : null}
             </div>
@@ -766,7 +768,7 @@ export default function Rulette() {
             Offline backup can&apos;t look at photos, so these are sample pieces. Edit them to match your table.
           </p>
         ) : (
-          <p className="text-cream/75">Tap ✕ to remove anything you don&apos;t want in the game.</p>
+          <p className="text-cream/75">Tap the cross to remove anything you don&apos;t want in the game.</p>
         )}
         <ul className="flex flex-wrap gap-2">
           {objects.map((object, index) => (
@@ -787,7 +789,7 @@ export default function Rulette() {
                 onClick={() => setObjects((current) => current.filter((_, position) => position !== index))}
                 className="grid h-8 w-8 place-items-center rounded-full bg-ink/10 text-sm"
               >
-                ✕
+                <Icon name="x" size={16} />
               </button>
             </li>
           ))}
@@ -896,8 +898,15 @@ export default function Rulette() {
           Snap the stuff on your table. Pick from three brand-new games. Your phone referees.
         </p>
         <div className="mt-4 flex flex-wrap gap-2 text-sm font-bold">
-          {["📸 Snap", "🃏 Pick a game", "🎙️ Ask the referee"].map((step) => (
-            <span key={step} className="rounded-full bg-felt-deep/50 px-3 py-1.5 ring-1 ring-cream/10">
+          {(
+            [
+              ["camera", "Snap"],
+              ["cards", "Pick a game"],
+              ["mic", "Ask the referee"],
+            ] as const
+          ).map(([icon, step]) => (
+            <span key={step} className="flex items-center gap-1.5 rounded-full bg-felt-deep/50 px-3 py-1.5 ring-1 ring-cream/10">
+              <Icon name={icon} size={16} className="text-gold" />
               {step}
             </span>
           ))}
