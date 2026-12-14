@@ -13,6 +13,7 @@ type Props = {
   photo: string | null;
   menu: ReactNode;
   extra?: ReactNode;
+  host?: ReactNode;
   onRemix: () => void;
   onNewTable: () => void;
 };
@@ -26,7 +27,7 @@ const CONFETTI = Array.from({ length: 28 }, (_, index) => ({
   wide: index % 3 === 0,
 }));
 
-export function EndScreen({ game, players, scores, photo, menu, extra, onRemix, onNewTable }: Props) {
+export function EndScreen({ game, players, scores, photo, menu, extra, host, onRemix, onNewTable }: Props) {
   const [card, setCard] = useState<{ blob: Blob; url: string } | null>(null);
   const [cardError, setCardError] = useState(false);
   const winners = winnersOf(players, scores, game.lowestWins);
@@ -84,9 +85,11 @@ export function EndScreen({ game, players, scores, photo, menu, extra, onRemix, 
       </div>
       <div className="flex justify-end">{menu}</div>
       <div className="text-center">
-        <div aria-hidden className="spin-y mx-auto mb-2 grid h-20 w-20 place-items-center rounded-full bg-gold/20 text-gold">
-          <Icon name="trophy" size={44} strokeWidth={1.8} />
-        </div>
+        {host ?? (
+          <div aria-hidden className="spin-y mx-auto mb-2 grid h-20 w-20 place-items-center rounded-full bg-gold/20 text-gold">
+            <Icon name="trophy" size={44} strokeWidth={1.8} />
+          </div>
+        )}
         <Eyebrow>{game.name}</Eyebrow>
         <h1 className="pop mt-2 font-display text-5xl font-extrabold leading-none tracking-tight text-gold">
           {winners.length > 1 ? "It's a tie!" : `${winners[0]} wins!`}

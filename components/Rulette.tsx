@@ -7,6 +7,7 @@ import { takeReplay } from "@/lib/client/launch";
 import { recordGame, sameName } from "@/lib/client/records";
 import { getSettings, setSetting, useSettings } from "@/lib/client/settings";
 import { feel } from "@/lib/client/feedback";
+import { joinNames, line } from "@/lib/referee";
 import { winnersOf } from "@/lib/client/gameCard";
 import { onSpeechError, speak, stopSpeaking, unlockAudio, useRecorder } from "@/lib/client/voice";
 import { ROUNDS_BY_MINUTES } from "@/lib/prompts";
@@ -21,6 +22,8 @@ import { Menu, type MenuItem } from "./Menu";
 import { PlayScreen } from "./PlayScreen";
 import { MECHANIC_LABEL, RuleCard } from "./RuleCard";
 import { CrewPicker } from "./crew/CrewPicker";
+import { RefereePicker } from "./RefereePicker";
+import { Rulo } from "./Rulo";
 import { SaveToCrew } from "./crew/SaveToCrew";
 import { ShowTabs } from "./shell/ShowTabs";
 import { Button, DemoBadge, ErrorNote, Eyebrow, Screen, Segmented, TopBar } from "./ui";
@@ -323,7 +326,7 @@ export default function Rulette() {
     stopSpeaking();
     resetPlay();
     setPhase("play");
-    announce("Lay me face-up in the middle. Round one. Go!");
+    if (game) announce(`Lay me face-up in the middle. ${line(settings.referee, "start", { game: game.name, name: names[0] })}`);
   }
 
   function resume() {
@@ -355,6 +358,7 @@ export default function Rulette() {
     setThinking(true);
     setExchange({ q: shown, a: "" });
     const request: RefereeRequest = {
+      style: settings.referee,
       game,
       players: names,
       scores,
@@ -443,11 +447,24 @@ export default function Rulette() {
     if (twist) {
       setTwistReveal(twist);
       feel("twist");
-      announce(`Twist card! ${twist.title}. ${twist.effect}`);
+      announce(line(settings.referee, "twist", { twist: `${twist.title}. ${twist.effect}` }));
     } else {
       feel("round");
-      announce(`Round ${next}. Go!`);
+      const ranked = [...scores].map((score, index) => ({ score, name: names[index] })).sort((a, b) => (game.lowestWins ? a.score - b.score : b.score - a.score));
+      const close = names.length > 1 && ranked[0].score !== 0 && Math.abs(ranked[0].score - ranked[1].score) <= 1;
+      announce(
+        close
+          ? line(settings.referee, "close", { leader: ranked[0].name, chaser: ranked[1].name })
+          : line(settings.referee, "round", { round: next, name: names[(next - 1) % names.length] }),
+      );
     }
+  }
+
+  function endLine(winners: string[]) {
+    const seed = scores.reduce((total, score) => total + Math.abs(score), names.join("").length);
+    return winners.length > 1
+      ? line(settings.referee, "tie", { names: joinNames(winners) }, seed)
+      : line(settings.referee, "win", { name: winners[0] ?? "" }, seed);
   }
 
   function finish() {
@@ -460,7 +477,7 @@ export default function Rulette() {
       const entry = { side: "table" as const, name: game.name, players: names, scores, winners, lowestWins: game.lowestWins, scoreUnit: game.scoreUnit, game, minutes, mood, objects };
       void (photo ? thumbnail(photo) : Promise.resolve(null)).then((small) => recordGame({ ...entry, photo: small }));
     }
-    announce(winners.length > 1 ? `It's a tie between ${winners.join(" and ")}!` : `Game over. ${winners[0]} wins!`);
+    announce(endLine(winners));
   }
 
   function newTable() {
@@ -591,6 +608,14 @@ export default function Rulette() {
           photo={photo}
           menu={menu}
           extra={<SaveToCrew names={names} />}
+          host={
+            <div className="mx-auto mb-3 flex max-w-xs flex-col items-center gap-2">
+              <Rulo mood="celebrating" style={settings.referee} size={104} />
+              <p className="fade-up rounded-2xl bg-paper px-4 py-2 font-display text-base font-bold text-ink">
+                {endLine(winnersOf(names, scores, game.lowestWins))}
+              </p>
+            </div>
+          }
           onRemix={() => loadIdeas(seenIdeas)}
           onNewTable={newTable}
         />
@@ -795,6 +820,7 @@ export default function Rulette() {
             ]}
           />
         </div>
+        <RefereePicker />
         <div className="mt-auto">
           <Button className="w-full" onClick={() => loadIdeas(seenIdeas)}>
             Show me game ideas

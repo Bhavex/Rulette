@@ -11,14 +11,21 @@ import { resetRecords } from "@/lib/client/records";
 import { SETTINGS_KEY, resetSettings, setSetting, useSettings, type RefereeStyle, type Settings } from "@/lib/client/settings";
 import { openInstall } from "@/lib/client/shell";
 import { unlockAudio } from "@/lib/client/voice";
+import { STYLE_LABEL } from "@/lib/referee";
 import { Icon } from "../Icon";
+import { RuloSays } from "../RuloSays";
 import { THEME } from "./theme";
 
-const STYLES: { value: RefereeStyle; label: string; hint: string; line: string }[] = [
-  { value: "strict", label: "Strict", hint: "By the book", line: "Rule 3: the coin must stay on the table. It rolled off. No point." },
-  { value: "dramatic", label: "Dramatic", hint: "Big calls", line: "The tower FALLS! Aman, that's minus two, and this table will never forget it." },
-  { value: "chill", label: "Chill", hint: "Let it slide", line: "Eh, close enough. Give it to Mira and keep the game moving." },
-];
+const STYLES: { value: RefereeStyle; label: string; hint: string; line: string }[] = (Object.keys(STYLE_LABEL) as RefereeStyle[]).map((value) => ({
+  value,
+  ...STYLE_LABEL[value],
+  line:
+    value === "strict"
+      ? "The coin is off the spot. No points. Next player."
+      : value === "dramatic"
+        ? "The tower wobbles... and it HOLDS! Two points to Adya!"
+        : "Close one! It's just off the spot, so no point this time.",
+}));
 
 const TOGGLES: { key: keyof Settings & ("sound" | "vibrate" | "narrate" | "offline" | "bigText"); label: string; hint: string; group: "feel" | "app" }[] = [
   { key: "sound", label: "Sound effects", hint: "Deals, twists, points and wins", group: "feel" },
@@ -161,9 +168,8 @@ export function SettingsScreen() {
             );
           })}
         </div>
-        <div key={style.value} className={`fade-up mt-2 rounded-2xl rounded-tl-md px-4 py-3 ${theme.card}`}>
-          <p className={`text-[11px] font-bold uppercase tracking-[0.2em] ${theme.cardSoft}`}>Rulo sounds like</p>
-          <p className="mt-1 text-[15px] leading-snug">{style.line}</p>
+        <div className="mt-3">
+          <RuloSays text={style.line} tone={settings.side} size={72} />
         </div>
       </Section>
 

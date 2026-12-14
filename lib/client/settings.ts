@@ -1,8 +1,10 @@
+import type { RefereeStyle } from "@/lib/referee";
 import { setSoundOn } from "./sound";
 import { createStore, useStore } from "./store";
-import { setPhoneVoice, stopSpeaking } from "./voice";
+import { setPhoneVoice, setVoiceStyle, stopSpeaking } from "./voice";
 
-export type RefereeStyle = "strict" | "dramatic" | "chill";
+export type { RefereeStyle };
+
 export type Side = "table" | "deck";
 
 export type Settings = {
@@ -32,6 +34,7 @@ const DEFAULTS: Settings = {
 function apply(settings: Settings) {
   setSoundOn(settings.sound);
   setPhoneVoice(settings.offline);
+  setVoiceStyle(settings.referee);
 }
 
 function load(): Settings {

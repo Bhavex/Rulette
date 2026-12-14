@@ -636,3 +636,87 @@ html.big-text {
     animation-duration: 1ms;
   }
 }
+
+@keyframes rulo-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+
+.rulo-blink {
+  animation: rulo-blink 4s ease-in-out infinite;
+}
+
+@keyframes rulo-talk {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.45);
+  }
+}
+
+.rulo-talk {
+  animation: rulo-talk 260ms ease-in-out 6;
+}
+
+@keyframes rulo-bounce {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  30% {
+    transform: translateY(-14%) rotate(-6deg);
+  }
+  60% {
+    transform: translateY(0) rotate(5deg);
+  }
+}
+
+.rulo-bounce {
+  animation: rulo-bounce 900ms cubic-bezier(0.3, 1.4, 0.5, 1) infinite;
+}
+
+@keyframes rulo-tilt {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+.rulo-tilt {
+  animation: rulo-tilt 1.6s ease-in-out infinite;
+}
+
+@keyframes rulo-dot {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.rulo-dot {
+  animation: rulo-dot 1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rulo-blink,
+  .rulo-talk,
+  .rulo-bounce,
+  .rulo-tilt,
+  .rulo-dot {
+    animation: none;
+  }
+}

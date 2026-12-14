@@ -4,6 +4,12 @@ import { useEffect, useEffectEvent, useMemo, useState, useSyncExternalStore, typ
 import { DECK_GAMES, rankGames, type DeckFilter, type DeckGame, type Vibe } from "@/lib/deck/games";
 import Link from "next/link";
 import { feel } from "@/lib/client/feedback";
+import { getSettings, useSettings } from "@/lib/client/settings";
+import { speakLocal } from "@/lib/client/voice";
+import { joinNames, line } from "@/lib/referee";
+import { RefereePicker } from "../RefereePicker";
+import { Rulo } from "../Rulo";
+import { RuloSays } from "../RuloSays";
 import { takeReplay } from "@/lib/client/launch";
 import { isPlaceholder, recordGame, sameName } from "@/lib/client/records";
 import { CrewPicker } from "../crew/CrewPicker";
@@ -158,6 +164,8 @@ export default function DeckApp() {
   const [checking, setChecking] = useState(false);
   const [query, setQuery] = useState("");
   const [crewPicks, setCrewPicks] = useState<string[]>([]);
+  const [rulo, setRulo] = useState("");
+  const referee = useSettings().referee;
   const savedText = useSyncExternalStore(subscribeNothing, readSave, () => null);
 
   const saved = useMemo(() => {
@@ -206,7 +214,9 @@ export default function DeckApp() {
   function start() {
     if (!game) return;
     const fresh = defaultNames(game, filter.players).map((name, index) => (game.teams ? name : (crewPicks[index] ?? name)));
-    setNames((current) => (current.length === fresh.length && current.some((name) => !isPlaceholder(name)) ? current : fresh));
+    const playing = names.length === fresh.length && names.some((name) => !isPlaceholder(name)) ? names : fresh;
+    setNames(playing);
+    narrate(line(getSettings().referee, "start", { game: game.name, name: playing[1 % playing.length] }));
     setScores(fresh.map(() => 0));
     setHand(1);
     setDealer(0);
@@ -214,8 +224,14 @@ export default function DeckApp() {
     window.scrollTo({ top: 0 });
   }
 
+  function narrate(text: string) {
+    setRulo(text);
+    if (getSettings().narrate) speakLocal(text);
+  }
+
   function resume() {
     if (!saved) return;
+    setRulo("");
     setGame(saved.game);
     setFilter(saved.filter);
     setVariations(saved.variations);
@@ -231,6 +247,14 @@ export default function DeckApp() {
     setCrewPicks(next);
     setNames([]);
     if (next.length >= 2) update("players", next.length);
+  }
+
+  function winLine() {
+    if (!game) return "";
+    const best = game.lowestWins ? Math.min(...scores) : Math.max(...scores);
+    const winners = names.filter((_, index) => scores[index] === best);
+    const seed = scores.reduce((total, score) => total + Math.abs(score), names.join("").length);
+    return winners.length > 1 ? line(referee, "tie", { names: joinNames(winners) }, seed) : line(referee, "win", { name: winners[0] ?? "" }, seed);
   }
 
   function finish() {
@@ -253,6 +277,7 @@ export default function DeckApp() {
     setChecking(false);
     setPhase("end");
     feel("win");
+    if (game && getSettings().narrate) speakLocal(winLine());
   }
 
   if (phase === "play" && game) {
@@ -284,6 +309,8 @@ export default function DeckApp() {
             End game
           </button>
         </header>
+
+        {rulo ? <RuloSays text={rulo} tone="deck" size={58} /> : null}
 
         {active.length ? (
           <div className="flex flex-wrap gap-1.5">
@@ -385,8 +412,18 @@ export default function DeckApp() {
           <BigButton
             onClick={() => {
               feel("round");
+              const ranked = names
+                .map((name, index) => ({ name, score: scores[index] ?? 0 }))
+                .sort((a, b) => (game.lowestWins ? a.score - b.score : b.score - a.score));
+              const close = names.length > 1 && ranked[0].score !== 0 && Math.abs(ranked[0].score - ranked[1].score) <= 1;
+              const nextDealer = (dealer + 1) % Math.max(1, names.length);
+              narrate(
+                close
+                  ? line(referee, "close", { leader: ranked[0].name, chaser: ranked[1].name })
+                  : line(referee, "round", { round: hand + 1, unit: "hand", name: names[(nextDealer + 1) % names.length] }),
+              );
               setHand((value) => value + 1);
-              setDealer((value) => (value + 1) % Math.max(1, names.length));
+              setDealer(nextDealer);
               window.scrollTo({ top: 0 });
             }}
           >
@@ -464,6 +501,10 @@ export default function DeckApp() {
             {winners.length > 1 ? "It's a tie!" : `${winners[0]} wins!`}
           </h1>
           {winners.length > 1 ? <p className="mt-2 text-lg text-ivory/80">{winners.join(" & ")} share it.</p> : null}
+        </div>
+        <div className="flex flex-col items-center gap-2">
+          <Rulo mood="celebrating" style={referee} size={92} />
+          <p className="fade-up rounded-2xl bg-ivory px-4 py-2 text-center font-serif text-base font-semibold text-ink">{winLine()}</p>
         </div>
         <ol className="grid gap-2">
           {order.map((entry, index) => (
@@ -744,6 +785,7 @@ export default function DeckApp() {
       ) : null}
       <section className="grid gap-4">
         <CrewPicker selected={crewPicks} onToggle={toggleCrew} tone="deck" />
+        <RefereePicker tone="deck" />
         <div>
           <Label>Players</Label>
           <div className="mt-2 flex items-center gap-3">

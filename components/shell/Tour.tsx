@@ -5,7 +5,8 @@ import { buzz } from "@/lib/client/haptics";
 import { isStandalone } from "@/lib/client/install";
 import { setSetting } from "@/lib/client/settings";
 import { openInstall } from "@/lib/client/shell";
-import { Icon, Suit } from "../Icon";
+import { Suit } from "../Icon";
+import { Rulo } from "../Rulo";
 
 type Slide = { eyebrow: string; title: string; body: string; bg: string; accent: string; ink: string; serif?: boolean };
 
@@ -89,8 +90,8 @@ function RefereeArt() {
         <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-felt">Rulo rules</p>
         <p className="mt-1 text-[15px] leading-snug">Elbows are part of the player. Tower falls, Aman pays: minus 2.</p>
       </div>
-      <span className="mic-pulse mt-3 grid h-[72px] w-[72px] place-items-center self-center rounded-full bg-gold text-ink">
-        <Icon name="mic" size={30} />
+      <span className="type-in mt-2 self-center" style={{ animationDelay: "1500ms" }}>
+        <Rulo mood="celebrating" style="dramatic" size={96} />
       </span>
     </div>
   );

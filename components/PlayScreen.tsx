@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent, type ReactNode } from "react";
 import type { Exchange, Game, Twist } from "@/lib/types";
 import { Button, Screen } from "./ui";
+import { useSettings } from "@/lib/client/settings";
 import { Icon } from "./Icon";
+import { Rulo } from "./Rulo";
 
 type Props = {
   game: Game;
@@ -33,6 +35,7 @@ type Props = {
 };
 
 export function PlayScreen(props: Props) {
+  const referee = useSettings().referee;
   const { game, players, scores, round, turn } = props;
   const [typing, setTyping] = useState(false);
   const [draft, setDraft] = useState("");
@@ -159,9 +162,17 @@ export function PlayScreen(props: Props) {
         })}
       </section>
 
-      <section aria-live="polite" className="card-shadow min-h-28 rounded-3xl bg-paper p-4 text-ink">
+      <section aria-live="polite" className="card-shadow relative min-h-28 rounded-3xl bg-paper p-4 pr-20 text-ink">
+        <span className="absolute -top-3 right-2">
+          <Rulo
+            key={props.thinking ? "thinking" : props.lastExchange?.a ?? "idle"}
+            mood={props.thinking ? "thinking" : props.lastExchange?.a ? "ruling" : "idle"}
+            style={referee}
+            size={68}
+          />
+        </span>
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-felt">
-          {props.thinking ? "Referee is thinking…" : "Referee"}
+          {props.thinking ? "Rulo is thinking…" : "Rulo, your referee"}
         </p>
         {props.thinking ? (
           <div className="mt-2 space-y-2">
@@ -307,9 +318,7 @@ export function PlayScreen(props: Props) {
 
       {props.recording ? (
         <div className="pointer-events-none fixed inset-0 z-40 flex flex-col items-center justify-center gap-6 bg-felt-deep/85 backdrop-blur-sm">
-          <div className="listening grid h-40 w-40 place-items-center rounded-full bg-gold text-ink">
-            <Icon name="mic" size={56} />
-          </div>
+          <Rulo mood="listening" style={referee} size={170} />
           <div className="text-center">
             <p className="font-display text-4xl font-extrabold">Listening…</p>
             <p className="mt-2 text-lg text-cream/75">Ask your question, then let go to send.</p>

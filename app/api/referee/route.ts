@@ -1,5 +1,6 @@
 import { errorResponse, imagePart, isDemo, models, structured, textPart, wait } from "@/lib/ai";
 import { REFEREE_PROMPT, refereeInput } from "@/lib/prompts";
+import { STYLE_RULE } from "@/lib/referee";
 import { demoRuling } from "@/lib/sampleGames";
 import { rulingSchema } from "@/lib/schemas";
 import type { RefereeRequest, Ruling } from "@/lib/types";
@@ -18,7 +19,7 @@ export async function POST(request: Request) {
     if (body.photo) content.push(imagePart(body.photo, "high"));
     const ruling = await structured<Ruling>({
       model: models().referee,
-      instructions: REFEREE_PROMPT,
+      instructions: body.style && body.style in STYLE_RULE ? `${REFEREE_PROMPT}\n\n${STYLE_RULE[body.style]}` : REFEREE_PROMPT,
       content,
       name: "referee_ruling",
       schema: rulingSchema,

@@ -1,3 +1,5 @@
+import type { RefereeStyle } from "./referee";
+
 export const TRAITS = [
   "roll",
   "flip",
@@ -84,6 +86,7 @@ export type GameRequest = {
 };
 
 export type RefereeRequest = {
+  style?: RefereeStyle;
   game: Game;
   players: string[];
   scores: number[];

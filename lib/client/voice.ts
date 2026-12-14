@@ -7,6 +7,14 @@ let speechErrorHandler: ((message: string) => void) | null = null;
 let speechRequest = 0;
 let phoneVoiceOnly = false;
 
+import { STYLE_VOICE, type RefereeStyle } from "@/lib/referee";
+
+let voiceStyle: RefereeStyle = "dramatic";
+
+export function setVoiceStyle(style: RefereeStyle) {
+  voiceStyle = style;
+}
+
 export function setPhoneVoice(value: boolean) {
   phoneVoiceOnly = value;
 }
@@ -55,6 +63,12 @@ export function stopSpeaking() {
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
 }
 
+export function speakLocal(text: string) {
+  stopSpeaking();
+  speechRequest += 1;
+  speakInBrowser(text);
+}
+
 export async function speak(text: string) {
   stopSpeaking();
   const request = ++speechRequest;
@@ -67,7 +81,7 @@ export async function speak(text: string) {
     response = await fetch("/api/speak", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text }),
+      body: JSON.stringify({ text, style: voiceStyle }),
     });
   } catch {
     if (request !== speechRequest) return;
@@ -104,7 +118,8 @@ function speakInBrowser(text: string) {
   const voices = window.speechSynthesis.getVoices();
   const voice = voices.find((item) => item.lang === "en-IN") ?? voices.find((item) => item.lang.startsWith("en"));
   if (voice) utterance.voice = voice;
-  utterance.rate = 1.02;
+  utterance.rate = STYLE_VOICE[voiceStyle].rate;
+  utterance.pitch = STYLE_VOICE[voiceStyle].pitch;
   window.speechSynthesis.speak(utterance);
 }
 
