@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { OFFLINE_MESSAGE, SLOW_MESSAGE, askReferee, getPitches, getStatus, scanTable, streamGame, transcribe } from "@/lib/client/api";
-import { fileToDataUrl } from "@/lib/client/image";
+import { fileToDataUrl, thumbnail } from "@/lib/client/image";
+import { takeReplay } from "@/lib/client/launch";
+import { recordGame, sameName } from "@/lib/client/records";
 import { buzz } from "@/lib/client/haptics";
 import { getSettings, setSetting, useSettings } from "@/lib/client/settings";
 import { playSound } from "@/lib/client/sound";
@@ -19,6 +21,8 @@ import { EndScreen } from "./EndScreen";
 import { Menu, type MenuItem } from "./Menu";
 import { PlayScreen } from "./PlayScreen";
 import { MECHANIC_LABEL, RuleCard } from "./RuleCard";
+import { CrewPicker } from "./crew/CrewPicker";
+import { SaveToCrew } from "./crew/SaveToCrew";
 import { ShowTabs } from "./shell/ShowTabs";
 import { Button, DemoBadge, ErrorNote, Eyebrow, Screen, Segmented, TopBar } from "./ui";
 
@@ -159,6 +163,14 @@ export default function Rulette() {
     return () => onSpeechError(null);
   }, []);
 
+  const replayNow = useEffectEvent(() => resume());
+
+  useEffect(() => {
+    if (!takeReplay("table")) return;
+    const timer = window.setTimeout(replayNow, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   useEffect(() => {
     if (phase !== "play" || !game) return;
     const state: Saved = { game, players, scores, round, turn, houseRules, history, photo, minutes, mood, objects, pastGames };
@@ -296,6 +308,16 @@ export default function Rulette() {
     }
   }
 
+  function toggleCrew(name: string) {
+    setPlayers((current) => {
+      const at = current.findIndex((player) => sameName(player, name));
+      if (at >= 0) return current.length > 2 ? current.filter((_, position) => position !== at) : current.map((player, position) => (position === at ? "" : player));
+      const blank = current.findIndex((player) => !player.trim());
+      if (blank >= 0) return current.map((player, position) => (position === blank ? name : player));
+      return current.length < 6 ? [...current, name] : current;
+    });
+  }
+
   function startPlaying() {
     unlockAudio();
     stopSpeaking();
@@ -431,6 +453,10 @@ export default function Rulette() {
     setPhase("end");
     playSound("win");
     const winners = game ? winnersOf(names, scores, game.lowestWins) : [];
+    if (game && scores.some((score) => score !== 0)) {
+      const entry = { side: "table" as const, name: game.name, players: names, scores, winners, lowestWins: game.lowestWins, scoreUnit: game.scoreUnit, game, minutes, mood, objects };
+      void (photo ? thumbnail(photo) : Promise.resolve(null)).then((small) => recordGame({ ...entry, photo: small }));
+    }
     announce(winners.length > 1 ? `It's a tie between ${winners.join(" and ")}!` : `Game over. ${winners[0]} wins!`);
   }
 
@@ -562,6 +588,7 @@ export default function Rulette() {
           scores={scores}
           photo={photo}
           menu={menu}
+          extra={<SaveToCrew names={names} />}
           onRemix={() => loadIdeas(seenIdeas)}
           onNewTable={newTable}
         />
@@ -708,6 +735,7 @@ export default function Rulette() {
           <Eyebrow>Step 2 of 3</Eyebrow>
           <h1 className="mt-1 font-display text-4xl font-extrabold tracking-tight">Who&apos;s playing?</h1>
         </div>
+        <CrewPicker selected={players} onToggle={toggleCrew} />
         <div className="grid gap-2">
           {players.map((player, index) => (
             <div key={index} className="flex gap-2">

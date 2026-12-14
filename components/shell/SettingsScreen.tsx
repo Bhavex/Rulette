@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 import { exportAll, wipeAll } from "@/lib/client/db";
 import { buzz } from "@/lib/client/haptics";
 import { useInstalled } from "@/lib/client/install";
+import { resetRecords } from "@/lib/client/records";
 import { SETTINGS_KEY, resetSettings, setSetting, useSettings, type RefereeStyle, type Settings } from "@/lib/client/settings";
 import { openInstall } from "@/lib/client/shell";
 import { unlockAudio } from "@/lib/client/voice";
@@ -109,6 +110,7 @@ export function SettingsScreen() {
       window.sessionStorage.clear();
     } catch {}
     await wipeAll();
+    resetRecords();
     resetSettings();
     router.replace("/");
   }

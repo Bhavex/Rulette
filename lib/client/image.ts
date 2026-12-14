@@ -32,3 +32,19 @@ export function loadImage(src: string): Promise<HTMLImageElement> {
     image.src = src;
   });
 }
+
+export async function thumbnail(src: string, maxSide = 320, quality = 0.7) {
+  try {
+    const image = await loadImage(src);
+    const scale = Math.min(1, maxSide / Math.max(image.naturalWidth || maxSide, image.naturalHeight || maxSide));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round((image.naturalWidth || maxSide) * scale));
+    canvas.height = Math.max(1, Math.round((image.naturalHeight || maxSide * 0.625) * scale));
+    const context = canvas.getContext("2d");
+    if (!context) return null;
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/jpeg", quality);
+  } catch {
+    return null;
+  }
+}

@@ -12,6 +12,7 @@ type Props = {
   scores: number[];
   photo: string | null;
   menu: ReactNode;
+  extra?: ReactNode;
   onRemix: () => void;
   onNewTable: () => void;
 };
@@ -25,7 +26,7 @@ const CONFETTI = Array.from({ length: 28 }, (_, index) => ({
   wide: index % 3 === 0,
 }));
 
-export function EndScreen({ game, players, scores, photo, menu, onRemix, onNewTable }: Props) {
+export function EndScreen({ game, players, scores, photo, menu, extra, onRemix, onNewTable }: Props) {
   const [card, setCard] = useState<{ blob: Blob; url: string } | null>(null);
   const [cardError, setCardError] = useState(false);
   const winners = winnersOf(players, scores, game.lowestWins);
@@ -107,6 +108,8 @@ export function EndScreen({ game, players, scores, photo, menu, onRemix, onNewTa
           </li>
         ))}
       </ol>
+
+      {extra}
 
       <div className="card-shadow overflow-hidden rounded-3xl bg-felt-deep">
         {card ? (

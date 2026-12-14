@@ -1,9 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { DECK_GAMES, rankGames, type DeckFilter, type DeckGame, type Vibe } from "@/lib/deck/games";
 import Link from "next/link";
 import { buzz } from "@/lib/client/haptics";
+import { takeReplay } from "@/lib/client/launch";
+import { isPlaceholder, recordGame, sameName } from "@/lib/client/records";
+import { CrewPicker } from "../crew/CrewPicker";
+import { SaveToCrew } from "../crew/SaveToCrew";
 import { CoinSwitch } from "../Coin";
 import { ShowTabs } from "../shell/ShowTabs";
 import { Tilt } from "../Tilt";
@@ -153,6 +157,7 @@ export default function DeckApp() {
   const [dealer, setDealer] = useState(0);
   const [checking, setChecking] = useState(false);
   const [query, setQuery] = useState("");
+  const [crewPicks, setCrewPicks] = useState<string[]>([]);
   const savedText = useSyncExternalStore(subscribeNothing, readSave, () => null);
 
   const saved = useMemo(() => {
@@ -168,6 +173,14 @@ export default function DeckApp() {
 
   const ranked = useMemo(() => rankGames(filter), [filter]);
   const dealt = ranked.length ? Array.from({ length: Math.min(3, ranked.length) }, (_, index) => ranked[(offset + index) % ranked.length]) : [];
+
+  const replayNow = useEffectEvent(() => resume());
+
+  useEffect(() => {
+    if (!takeReplay("deck")) return;
+    const timer = window.setTimeout(replayNow, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     if (phase !== "play" || !game) return;
@@ -191,8 +204,8 @@ export default function DeckApp() {
 
   function start() {
     if (!game) return;
-    const fresh = defaultNames(game, filter.players);
-    setNames((current) => (current.length === fresh.length ? current : fresh));
+    const fresh = defaultNames(game, filter.players).map((name, index) => (game.teams ? name : (crewPicks[index] ?? name)));
+    setNames((current) => (current.length === fresh.length && current.some((name) => !isPlaceholder(name)) ? current : fresh));
     setScores(fresh.map(() => 0));
     setHand(1);
     setDealer(0);
@@ -212,7 +225,29 @@ export default function DeckApp() {
     setPhase("play");
   }
 
+  function toggleCrew(name: string) {
+    const next = crewPicks.some((pick) => sameName(pick, name)) ? crewPicks.filter((pick) => !sameName(pick, name)) : [...crewPicks, name].slice(0, 10);
+    setCrewPicks(next);
+    setNames([]);
+    if (next.length >= 2) update("players", next.length);
+  }
+
   function finish() {
+    if (game && scores.some((score) => score !== 0)) {
+      const best = game.lowestWins ? Math.min(...scores) : Math.max(...scores);
+      void recordGame({
+        side: "deck",
+        name: game.name,
+        gameId: game.id,
+        players: names,
+        scores,
+        winners: names.filter((_, index) => scores[index] === best),
+        lowestWins: game.lowestWins,
+        scoreUnit: game.scoreUnit,
+        variations,
+        filter,
+      });
+    }
     clearSave();
     setChecking(false);
     setPhase("end");
@@ -440,6 +475,7 @@ export default function DeckApp() {
             </li>
           ))}
         </ol>
+        <SaveToCrew names={names} tone="deck" />
         <div className="mt-auto grid gap-2">
           <BigButton onClick={start}>Play {game.name} again</BigButton>
           <BigButton ghost onClick={() => setPhase("picks")}>
@@ -692,6 +728,7 @@ export default function DeckApp() {
         </button>
       ) : null}
       <section className="grid gap-4">
+        <CrewPicker selected={crewPicks} onToggle={toggleCrew} tone="deck" />
         <div>
           <Label>Players</Label>
           <div className="mt-2 flex items-center gap-3">
