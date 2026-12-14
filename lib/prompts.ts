@@ -65,7 +65,7 @@ Pitch exactly 3 different game ideas the players can choose from.
 - The table decides every result. Each round ends in a state one photo can judge: standing or fallen, face up or down, who holds what. Never pitch a game won by a spoken guess, a question, a vote or a secret only one player knows. A guess counts only if it is placed on the table, such as a coin set on your pick.
 - Each idea uses a different mechanic family. Prefer stack_and_balance, push_your_luck and trading, and use at least two of them whenever the objects allow. Use bluff_and_hide only if an object can truly cover another, and only if the table still decides the result.
 - Never pitch flicking, sliding or tossing any object into a cup, bag, box or any other container.
-- Use only the listed safe objects, with their names exactly as given. objectsUsed lists only the objects that idea really needs.
+- Use only the listed safe objects, with their names exactly as given. objectsUsed lists only the objects that idea really needs, as plain names exactly as given, with no counts or traits. When the table has three or more safe objects, the three ideas must not all use the same objects: each idea features at least one object the others don't.
 - Every idea has one real decision or risk on each turn.
 - name is 2 to 4 words and fun to say. hook is one sentence that makes people want to play. howItPlays is one plain sentence under 20 words that says what a turn is.
 - Make the three feel clearly different: one calm and clever, one tense, one loud and silly.

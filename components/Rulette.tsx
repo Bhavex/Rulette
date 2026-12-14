@@ -59,6 +59,13 @@ function subscribeNothing() {
   return () => {};
 }
 
+function plainName(object: string) {
+  return object
+    .replace(/\s*\(.*?\)\s*/g, " ")
+    .replace(/^\s*\d+\s*[x×]\s*/i, "")
+    .trim();
+}
+
 function wait(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -607,7 +614,7 @@ export default function Rulette() {
                   <span className="mt-2 block pl-2 text-sm leading-snug text-ink/60">{pitch.howItPlays}</span>
                   {pitch.objectsUsed.length ? (
                     <span className="mt-3 flex flex-wrap gap-1.5 pl-2">
-                      {pitch.objectsUsed.slice(0, 5).map((object) => (
+                      {[...new Set(pitch.objectsUsed.map(plainName))].slice(0, 5).map((object) => (
                         <span key={object} className="rounded-full bg-ink/5 px-2.5 py-1 text-xs font-bold capitalize">
                           {object}
                         </span>
