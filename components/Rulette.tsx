@@ -10,6 +10,7 @@ import { ROUNDS_BY_MINUTES } from "@/lib/prompts";
 import { TOO_FEW_OBJECTS, enoughObjects } from "@/lib/objects";
 import { DEMO_OBJECTS, SAMPLE_TABLE_PHOTO, demoGame, demoPitches, demoRuling } from "@/lib/sampleGames";
 import type { Exchange, Game, Minutes, Mode, Mood, Pitch, RefereeRequest, TableObject, Twist } from "@/lib/types";
+import { CoinSwitch } from "./Coin";
 import { EndScreen } from "./EndScreen";
 import { Menu, type MenuItem } from "./Menu";
 import { PlayScreen } from "./PlayScreen";
@@ -837,7 +838,13 @@ export default function Rulette() {
 
   return (
     <Screen className="gap-5">
-      <TopBar badge={badge} menu={menu} />
+      <div className="flex min-h-11 items-center justify-between gap-2">
+        <CoinSwitch side="table" />
+        <div className="flex items-center gap-2">
+          {badge}
+          {menu}
+        </div>
+      </div>
       <div className="relative mx-auto mt-1 w-full max-w-[340px]">
         <img
           src={SAMPLE_TABLE_PHOTO}
