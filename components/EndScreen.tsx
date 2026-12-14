@@ -82,7 +82,7 @@ export function EndScreen({ game, players, scores, photo, menu, onRemix, onNewTa
       </div>
       <div className="flex justify-end">{menu}</div>
       <div className="text-center">
-        <div aria-hidden className="pop mx-auto mb-2 grid h-20 w-20 place-items-center rounded-full bg-gold/20 text-5xl">
+        <div aria-hidden className="spin-y mx-auto mb-2 grid h-20 w-20 place-items-center rounded-full bg-gold/20 text-5xl">
           🏆
         </div>
         <Eyebrow>{game.name}</Eyebrow>

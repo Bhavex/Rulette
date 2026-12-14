@@ -31,7 +31,7 @@ export function RuleCard({
   const roles = (game.objectRoles ?? []).filter((role) => role?.object && role?.role);
   const [showPieces, setShowPieces] = useState(false);
   return (
-    <article className={`deal card-shadow relative overflow-hidden rounded-[28px] bg-paper text-ink ${compact ? "p-5" : "p-6"}`}>
+    <article className={`swing-in card-shadow relative overflow-hidden rounded-[28px] bg-paper text-ink ${compact ? "p-5" : "p-6"}`}>
       <div className="absolute inset-x-0 top-0 h-2 bg-gold" />
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-felt">

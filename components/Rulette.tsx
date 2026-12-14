@@ -11,6 +11,7 @@ import { TOO_FEW_OBJECTS, enoughObjects } from "@/lib/objects";
 import { DEMO_OBJECTS, SAMPLE_TABLE_PHOTO, demoGame, demoPitches, demoRuling } from "@/lib/sampleGames";
 import type { Exchange, Game, Minutes, Mode, Mood, Pitch, RefereeRequest, TableObject, Twist } from "@/lib/types";
 import { CoinSwitch } from "./Coin";
+import { Tilt } from "./Tilt";
 import { EndScreen } from "./EndScreen";
 import { Menu, type MenuItem } from "./Menu";
 import { PlayScreen } from "./PlayScreen";
@@ -599,7 +600,7 @@ export default function Rulette() {
                   type="button"
                   onClick={() => invent(pitch)}
                   style={{ animationDelay: `${index * 90}ms`, ["--tilt" as string]: `${index === 1 ? 0.6 : -0.6}deg` }}
-                  className={`deal card-shadow relative overflow-hidden rounded-[26px] bg-paper p-4 text-left text-ink transition active:scale-[0.98] ${
+                  className={`flip-in card-shadow relative overflow-hidden rounded-[26px] bg-paper p-4 text-left text-ink transition active:scale-[0.98] ${
                     index === 1 ? "rotate-[0.6deg]" : "rotate-[-0.6deg]"
                   }`}
                 >
@@ -845,27 +846,30 @@ export default function Rulette() {
           {menu}
         </div>
       </div>
-      <div className="relative mx-auto mt-1 w-full max-w-[340px]">
+      <Tilt className="relative mx-auto mt-1 w-full max-w-[340px]" rest={16}>
+        <div className="preserve-3d relative">
         <img
           src={SAMPLE_TABLE_PHOTO}
           alt=""
           className="deal aspect-[16/10] w-full rotate-[-3deg] rounded-[28px] object-cover ring-4 ring-felt-deep/60 card-shadow"
+          style={{ transform: "translateZ(0px)" }}
         />
         <div
-          className="float absolute -right-2 -top-4 rounded-2xl bg-paper px-3 py-2 text-ink card-shadow"
-          style={{ ["--tilt" as string]: "6deg" }}
+          className="absolute -right-2 -top-4 rounded-2xl bg-paper px-3 py-2 text-ink card-shadow"
+          style={{ transform: "translateZ(60px) rotate(6deg)" }}
         >
           <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-felt">Trading</p>
           <p className="font-display text-sm font-extrabold leading-tight">Swap Shop</p>
         </div>
         <div
-          className="float absolute -bottom-5 -left-2 rounded-2xl bg-gold px-3 py-2 text-ink card-shadow"
-          style={{ ["--tilt" as string]: "-5deg", animationDelay: "1.2s" }}
+          className="absolute -bottom-5 -left-2 rounded-2xl bg-gold px-3 py-2 text-ink card-shadow"
+          style={{ transform: "translateZ(90px) rotate(-5deg)" }}
         >
           <p className="text-[9px] font-bold uppercase tracking-[0.2em]">Twist card</p>
           <p className="font-display text-sm font-extrabold leading-tight">Wrong hand!</p>
         </div>
       </div>
+      </Tilt>
       <div className="mt-4">
         <Eyebrow>Rulette</Eyebrow>
         <h1 className="mt-2 font-display text-[52px] font-extrabold leading-[0.9] tracking-tight">

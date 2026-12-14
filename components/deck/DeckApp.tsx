@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { DECK_GAMES, rankGames, type DeckFilter, type DeckGame, type Vibe } from "@/lib/deck/games";
 import { CoinSwitch } from "../Coin";
+import { Tilt } from "../Tilt";
 
 type Phase = "setup" | "picks" | "rules" | "play" | "end" | "library";
 
@@ -402,7 +403,7 @@ export default function DeckApp() {
           <CoinSwitch side="deck" />
         </div>
         <div className="pt-2 text-center">
-          <div className="relative mx-auto mb-6 h-28 w-40">
+          <div className="spin-y relative mx-auto mb-6 h-28 w-40">
             {["♠", "♥", "♦"].map((suit, index) => (
               <div
                 key={suit}
@@ -451,7 +452,7 @@ export default function DeckApp() {
           </button>
           <CoinSwitch side="deck" />
         </div>
-        <article className="playing-card relative rounded-[26px] p-5 pt-10">
+        <article className="swing-in playing-card relative rounded-[26px] p-5 pt-10">
           <span className="absolute left-4 top-3">
             <Corner suit="♠" small />
           </span>
@@ -593,7 +594,7 @@ export default function DeckApp() {
                 type="button"
                 onClick={() => open(item)}
                 style={{ animationDelay: `${index * 110}ms` }}
-                className={`fan-card playing-card relative rounded-[24px] p-4 pl-12 text-left transition active:scale-[0.98] ${index === 1 ? "rotate-[0.8deg]" : "rotate-[-0.8deg]"}`}
+                className={`flip-in playing-card relative rounded-[24px] p-4 pl-12 text-left transition active:scale-[0.98] ${index === 1 ? "rotate-[0.8deg]" : "rotate-[-0.8deg]"}`}
               >
                 <span className="absolute left-4 top-4 flex flex-col items-center">
                   <span className="font-serif text-xl font-bold leading-none">{item.name.charAt(0)}</span>
@@ -637,12 +638,13 @@ export default function DeckApp() {
         <span className="font-serif text-lg font-semibold tracking-wide text-ivory/80">Rulette · Deck</span>
         <CoinSwitch side="deck" />
       </div>
-      <div className="relative mx-auto mt-2 h-36 w-56">
+      <Tilt className="mx-auto mt-2 h-36 w-56" rest={18} strength={22}>
+        <div className="preserve-3d relative h-36 w-56">
         {["♣", "♠", "♥", "♦"].map((suit, index) => (
           <div
             key={suit}
             className="fan-card playing-card absolute left-1/2 top-0 grid h-32 w-24 place-items-center rounded-2xl"
-            style={{ transform: `translateX(-50%) rotate(${(index - 1.5) * 13}deg)`, transformOrigin: "50% 130%", animationDelay: `${index * 80}ms` }}
+            style={{ transform: `translateX(-50%) translateZ(${index * 14}px) rotate(${(index - 1.5) * 13}deg)`, transformOrigin: "50% 130%", animationDelay: `${index * 80}ms` }}
           >
             <span className="absolute left-2 top-1.5">
               <Corner suit={suit} small />
@@ -650,7 +652,8 @@ export default function DeckApp() {
             <Corner suit={suit} />
           </div>
         ))}
-      </div>
+        </div>
+      </Tilt>
       <div>
         <h1 className="font-serif text-[44px] font-semibold leading-[0.95]">
           Got a deck?

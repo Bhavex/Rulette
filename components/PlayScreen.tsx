@@ -273,7 +273,7 @@ export function PlayScreen(props: Props) {
 
       {props.twistReveal ? (
         <div className="fixed inset-0 z-50 grid place-items-center bg-felt-deep/85 p-6 backdrop-blur-sm">
-          <div className="deal card-shadow w-full max-w-sm rotate-[-2deg] rounded-[28px] bg-ember p-6 text-paper">
+          <div className="twist-flip card-shadow w-full max-w-sm rounded-[28px] bg-ember p-6 text-paper">
             <p className="text-xs font-bold uppercase tracking-[0.25em]">Twist card · Round {round}</p>
             <h2 className="mt-2 font-display text-4xl font-extrabold leading-none">{props.twistReveal.title}</h2>
             <p className="mt-3 text-lg leading-snug">{props.twistReveal.effect}</p>
