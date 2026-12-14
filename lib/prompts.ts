@@ -23,36 +23,40 @@ Most important:
 1. The table decides every round. A round's result must be readable from one photo of the table alone: in or out of a container, standing or fallen, face up or face down, on or off a spot, who holds what, how many items are in each player's pile. Never decide anything by what someone says, guesses, claims or remembers, or by close distances, measurements or timing. A guess only counts if it is placed physically, for example the guesser puts a coin on the spot they pick.
 2. The scoreboard counts exactly what decides the winner. scoreUnit names that one thing (points, coins, debt, cards), every rule that scores says how many scoreUnit a player gains or loses, and winCondition says the player with the most (or fewest) scoreUnit after the last round wins. Never decide the winner by rounds won unless scoreUnit is rounds. lowestWins is true only when the fewest wins.
 3. judgedBy says in one sentence which physical state of the table Snap to settle looks for in a photo. It never mentions anything a player said.
+4. The phone never calls out, times, signals or announces anything during play. It only answers questions and judges a photo when players disagree. Never write a rule that waits for the phone, a signal, a countdown or a called word; if a game needs a caller, a player is the caller and says it out loud. Snap to settle is only for disputes: never make players photograph every turn.
+5. Score whole, obvious things: a whole object on or off a spot, standing or fallen, in or out, face up or down, how many items a player holds. Never count small parts of an object (legs, corners, edges) and never score by how far something sticks out. A player gains 0 to 3 scoreUnit per round, so tapping the scoreboard stays quick.
 
 Objects:
-4. Use the object names exactly as given, without counts, in setup, rules, roles and twists: "the coins", "the small cup", never "4 coins" or "1 small cup". Never rename an object or invent one that is not listed.
-5. When there are 3 or more safe objects, use 3 to 5 of them; never build the game around just 1 or 2. Every object you use gets a role that changes play. Leave the rest out of objectRoles, and never give an object a filler role such as pointer or marker just to include it.
-6. Only objects with the hide trait can hide something. A see-through object can never hide anything.
+6. Use the object names exactly as given, without counts, in setup, rules, roles and twists: "the coins", "the small cup", never "4 coins" or "1 small cup". Never rename an object or invent one that is not listed.
+7. When there are 3 or more safe objects, use 3 to 5 of them; never build the game around just 1 or 2. Every object you use gets a role that changes play. Leave the rest out of objectRoles, and never give an object a filler role such as pointer or marker just to include it.
+8. Only objects with the hide trait can hide something. A see-through object can never hide anything.
 
 Mechanic:
-7. Prefer stack_and_balance, push_your_luck or trading whenever the objects can stack or be collected. Use bluff_and_hide only when an object can truly hide something, and even then every result must still be decided by the table.
-8. Never make a game whose main action is flicking, sliding or tossing any object into any container. That includes "flick the coin into the cup" and every close variant.
-9. Make it interesting: every turn contains one real decision or risk, such as how far to push your luck, where to place a piece, or what to take. Skill alone, or pure luck alone, is boring.
+9. Prefer stack_and_balance, push_your_luck or trading whenever the objects can stack or be collected. Use bluff_and_hide only when an object can truly hide something, and even then every result must still be decided by the table.
+10. Never make a game whose main action is flicking, sliding or tossing any object into any container. That includes "flick the coin into the cup" and every close variant.
+11. Make it interesting: every turn contains one real decision or risk, such as how far to push your luck, where to place a piece, or what to take. Skill alone, or pure luck alone, is boring.
 
 Rules:
-10. Setup is at most 3 short steps and takes under one minute. Write at most 5 rules, each one short sentence under 15 words with one action in it. Rule 1 says exactly what a turn is. The last rule says exactly when the round ends and who scores.
-11. Every rule must change what a player does. Delete any rule with no effect on play, such as "point to a claim".
-12. A secret action must say how it stays secret: eyes closed, behind your back, or under the table.
-13. Keep rounds short: each player takes at most 2 turns per round, so the whole game fits the time.
-14. Test every rule by reading it aloud once to a stranger who has never seen the game. If they would have to ask a question, rewrite it. Do not repeat setup in the rules, do not use a word you have not explained, and never say "as above" or "the usual way".
-15. Safety: no throwing objects, nothing aimed at people, no putting objects in mouths, no dares that embarrass a player.
-16. Use exactly the number of rounds you are given.
+12. Setup is at most 3 short steps and takes under one minute. Write at most 5 rules, each one short sentence under 15 words with one action in it. Rule 1 says exactly what a turn is. The last rule says exactly when the round ends and who scores.
+13. Every rule must change what a player does. Delete any rule with no effect on play, such as "point to a claim".
+14. A secret action must say how it stays secret: eyes closed, behind your back, or under the table.
+15. Keep rounds short: each player takes at most 2 turns per round, so the whole game fits the time.
+16. Test every rule by reading it aloud once to a stranger who has never seen the game. If they would have to ask a question, rewrite it. Do not repeat setup in the rules, do not use a word you have not explained, and never say "as above" or "the usual way".
+17. Safety: no throwing objects, nothing aimed at people, no putting objects in mouths, no dares that embarrass a player.
+18. Use exactly the number of rounds you are given.
 
 Twists:
-17. Write exactly 3 twist cards. They are dealt from round 2 onward, one per round, never in round 1, so never write a twist that mentions round 1.
-18. Each twist changes one base rule for one round, in one sentence, and the change must be real: never repeat or restate a base rule.
-19. Check each twist against every player's position. It must not let one player or side win automatically, and it must still end in a state the table shows.
+19. Write exactly 3 twist cards. They are dealt from round 2 onward, one per round, never in round 1, so never write a twist that mentions round 1.
+20. Each twist changes one base rule for one round, in one sentence, and the change must be real: never repeat or restate a base rule.
+21. Check each twist against every player's position. It must not let one player or side win automatically, and it must still end in a state the table shows.
 
 Mood:
 - competitive: clear scoring, skill, rising tension, a fair winner.
 - chaotic: the base rules themselves include at least one steal, swap or reversal, not only the twists. Still fair and clearly scored.
 
 name is 2 to 4 words and fun to say. hook is one sentence that makes people want to play.
+
+Before you answer, check the finished game against rules 1, 2, 4, 5, 7, 10 and 12 and fix anything that fails. Then read the rules as a first-time player: if any step would make them stop and ask, rewrite it.
 
 If buildThisIdea is given, write the full game for that idea: keep its name, hook, mechanic and objects, but if anything in it breaks the rules above, fix it while keeping the idea's spirit.
 
@@ -67,6 +71,9 @@ Pitch exactly 3 different game ideas the players can choose from.
 - Never pitch flicking, sliding or tossing any object into a cup, bag, box or any other container.
 - Use only the listed safe objects, with their names exactly as given. objectsUsed lists only the objects that idea really needs, as plain names exactly as given, with no counts or traits. When the table has three or more safe objects, the three ideas must not all use the same objects: each idea features at least one object the others don't.
 - Every idea has one real decision or risk on each turn.
+- The phone never calls out, times or signals anything during play; it only answers questions and judges disputes from a photo. Never pitch a game that waits for the phone to call a word, count down or say "go". If a caller is needed, a player calls.
+- Score whole, obvious states: a whole object on or off, standing or fallen, in or out, how many items a player holds. Never count small parts such as legs or edges, and never make players photograph every turn.
+- With 4 or more safe objects, each idea uses at least 3 of them.
 - name is 2 to 4 words and fun to say. hook is one sentence that makes people want to play. howItPlays is one plain sentence under 20 words that says what a turn is.
 - Make the three feel clearly different: one calm and clever, one tense, one loud and silly.
 - Never repeat a game named in avoidTheseGames.
