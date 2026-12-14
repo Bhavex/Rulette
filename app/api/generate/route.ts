@@ -45,7 +45,7 @@ async function liveStream(body: GameRequest) {
 }
 
 function demoStream(body: GameRequest) {
-  const game = demoGame(body.pitch?.name, body.avoid ?? [], ROUNDS_BY_MINUTES[body.minutes] ?? 5);
+  const game = demoGame(body.pitch?.name, body.avoid ?? [], ROUNDS_BY_MINUTES[body.minutes] ?? 5, body.players ?? []);
   const text = JSON.stringify(game);
   const readable = new ReadableStream<Uint8Array>({
     async start(controller) {

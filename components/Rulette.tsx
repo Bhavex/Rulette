@@ -273,7 +273,7 @@ export default function Rulette() {
       let built: Game;
       if (offlineOn.current) {
         await wait(500);
-        built = demoGame(pitch?.name, pastGames, ROUNDS_BY_MINUTES[minutes]);
+        built = demoGame(pitch?.name, pastGames, ROUNDS_BY_MINUTES[minutes], names);
       } else {
         built = await streamGame({ objects, players: names, minutes, mood, avoid: pastGames, pitch }, (partial) =>
           setDraftGame(partial),
@@ -518,14 +518,29 @@ export default function Rulette() {
           </div>
         ) : null}
         {showRules ? (
-          <div className="fixed inset-0 z-50 overflow-y-auto bg-felt-deep/90 p-4 backdrop-blur-sm">
-            <div className="mx-auto max-w-md pb-24">
-              <RuleCard game={game} writing={false} houseRules={houseRules} />
+          <div role="dialog" aria-modal="true" aria-label="Rules" className="fixed inset-0 z-50 flex flex-col bg-felt-deep">
+            <div className="mx-auto flex w-full max-w-md shrink-0 items-center justify-between px-4 pb-2 pt-[max(1rem,env(safe-area-inset-top))]">
+              <p className="font-display text-xl font-extrabold">Rules</p>
+              <button
+                type="button"
+                aria-label="Close rules"
+                onClick={() => setShowRules(false)}
+                className="grid h-12 w-12 place-items-center rounded-2xl bg-felt-deep/70 text-2xl font-bold text-cream ring-1 ring-cream/25 active:bg-ember"
+              >
+                ✕
+              </button>
             </div>
-            <div className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] mx-auto max-w-md">
-              <Button variant="paper" className="w-full" onClick={() => setShowRules(false)}>
-                Back to the game
-              </Button>
+            <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-2 pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
+              <div className="mx-auto max-w-md">
+                <RuleCard game={game} writing={false} houseRules={houseRules} />
+              </div>
+            </div>
+            <div className="fixed inset-x-0 bottom-0 border-t border-cream/15 bg-felt-deep px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+              <div className="mx-auto max-w-md">
+                <Button variant="paper" className="w-full" onClick={() => setShowRules(false)}>
+                  Back to the game
+                </Button>
+              </div>
             </div>
           </div>
         ) : null}

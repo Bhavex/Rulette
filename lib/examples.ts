@@ -6,7 +6,7 @@ const STACK_EXAMPLE: Game = {
   mechanic: "stack_and_balance",
   rounds: 5,
   setup: [
-    "Each player puts a coin in front of them as the base of their tower.",
+    "Sit in this order going round the table: Asha, Ravi. Each of you puts a coin in front of you as your tower's base.",
     "Pile the other coins, the bottle caps and the eraser in the middle.",
   ],
   rules: [
@@ -37,7 +37,11 @@ const PUSH_YOUR_LUCK_EXAMPLE: Game = {
   hook: "Keep flipping the bottle cap to grow the pot, but one bad landing wipes it out.",
   mechanic: "push_your_luck",
   rounds: 5,
-  setup: ["Put the coins in a bank in the middle of the table.", "Put the eraser next to the bank as the pot."],
+  setup: [
+    "Sit in this order going round the table: Asha, Ravi. The flipper keeps the eraser in front of them.",
+    "Put the coins in a bank in the middle of the table.",
+    "Put the eraser next to the bank as the pot.",
+  ],
   rules: [
     "On your turn, flip the bottle cap by flicking its edge on the table.",
     "Open side up: move a coin from the bank onto the eraser.",

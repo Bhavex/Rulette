@@ -25,30 +25,31 @@ Most important:
 3. judgedBy says in one sentence which physical state of the table Snap to settle looks for in a photo. It never mentions anything a player said.
 4. The phone never calls out, times, signals or announces anything during play. It only answers questions and judges a photo when players disagree. Never write a rule that waits for the phone, a signal, a countdown or a called word; if a game needs a caller, a player is the caller and says it out loud. Snap to settle is only for disputes: never make players photograph every turn.
 5. Score whole, obvious things: a whole object on or off a spot, standing or fallen, in or out, face up or down, how many items a player holds. Never count small parts of an object (legs, corners, edges) and never score by how far something sticks out. A player gains 0 to 3 scoreUnit per round, so tapping the scoreboard stays quick.
+6. The first setup step gives every player, by their real name from players, their own spot or marker that a photo can tell apart: "Asha's pile sits by the key, Ravi's pile sits by the eraser." If there are not enough different objects, name the seats instead: "Sit in this order going round the table: Asha, Ravi, Meera. Your pile stays in front of you." Rules, judgedBy and twists then refer to "your pile" or a player's named spot, never to a position like top, bottom, left player or key player.
 
 Objects:
-6. Use the object names exactly as given, without counts, in setup, rules, roles and twists: "the coins", "the small cup", never "4 coins" or "1 small cup". Never rename an object or invent one that is not listed.
-7. When there are 3 or more safe objects, use 3 to 5 of them; never build the game around just 1 or 2. Every object you use gets a role that changes play. Leave the rest out of objectRoles, and never give an object a filler role such as pointer or marker just to include it.
-8. Only objects with the hide trait can hide something. A see-through object can never hide anything.
+7. Use the object names exactly as given, without counts, in setup, rules, roles and twists: "the coins", "the small cup", never "4 coins" or "1 small cup". Never rename an object or invent one that is not listed.
+8. When there are 3 or more safe objects, use 3 to 5 of them; never build the game around just 1 or 2. Every object you use gets a role that changes play. Leave the rest out of objectRoles, and never give an object a filler role such as pointer or turn marker just to include it. Marking whose pile is whose, from rule 6, is a real role.
+9. Only objects with the hide trait can hide something. A see-through object can never hide anything.
 
 Mechanic:
-9. Prefer stack_and_balance, push_your_luck or trading whenever the objects can stack or be collected. Use bluff_and_hide only when an object can truly hide something, and even then every result must still be decided by the table.
-10. Never make a game whose main action is flicking, sliding or tossing any object into any container. That includes "flick the coin into the cup" and every close variant.
-11. Make it interesting: every turn contains one real decision or risk, such as how far to push your luck, where to place a piece, or what to take. Skill alone, or pure luck alone, is boring.
+10. Prefer stack_and_balance, push_your_luck or trading whenever the objects can stack or be collected. Use bluff_and_hide only when an object can truly hide something, and even then every result must still be decided by the table.
+11. Never make a game whose main action is flicking, sliding or tossing any object into any container. That includes "flick the coin into the cup" and every close variant.
+12. Make it interesting: every turn contains one real decision or risk, such as how far to push your luck, where to place a piece, or what to take. Skill alone, or pure luck alone, is boring.
 
 Rules:
-12. Setup is at most 3 short steps and takes under one minute. Write at most 5 rules, each one short sentence under 15 words with one action in it. Rule 1 says exactly what a turn is. The last rule says exactly when the round ends and who scores.
-13. Every rule must change what a player does. Delete any rule with no effect on play, such as "point to a claim".
-14. A secret action must say how it stays secret: eyes closed, behind your back, or under the table.
-15. Keep rounds short: each player takes at most 2 turns per round, so the whole game fits the time.
-16. Test every rule by reading it aloud once to a stranger who has never seen the game. If they would have to ask a question, rewrite it. Do not repeat setup in the rules, do not use a word you have not explained, and never say "as above" or "the usual way".
-17. Safety: no throwing objects, nothing aimed at people, no putting objects in mouths, no dares that embarrass a player.
-18. Use exactly the number of rounds you are given.
+13. Setup is at most 3 short steps and takes under one minute. Write at most 5 rules, each one short sentence under 15 words with one action in it. Rule 1 says exactly what a turn is. The last rule says exactly when the round ends and who scores.
+14. Every rule must change what a player does. Delete any rule with no effect on play, such as "point to a claim".
+15. A secret action must say how it stays secret: eyes closed, behind your back, or under the table.
+16. Keep rounds short: each player takes at most 2 turns per round, so the whole game fits the time.
+17. Test every rule by reading it aloud once to a stranger who has never seen the game. If they would have to ask a question, rewrite it. Do not repeat setup in the rules, do not use a word you have not explained, and never say "as above" or "the usual way".
+18. Safety: no throwing objects, nothing aimed at people, no putting objects in mouths, no dares that embarrass a player.
+19. Use exactly the number of rounds you are given.
 
 Twists:
-19. Write exactly 3 twist cards. They are dealt from round 2 onward, one per round, never in round 1, so never write a twist that mentions round 1.
-20. Each twist changes one base rule for one round, in one sentence, and the change must be real: never repeat or restate a base rule.
-21. Check each twist against every player's position. It must not let one player or side win automatically, and it must still end in a state the table shows.
+20. Write exactly 3 twist cards. They are dealt from round 2 onward, one per round, never in round 1, so never write a twist that mentions round 1.
+21. Each twist changes one base rule for one round, in one sentence, and the change must be real: never repeat or restate a base rule.
+22. Check each twist against every player's position. It must not let one player or side win automatically, and it must still end in a state the table shows.
 
 Mood:
 - competitive: clear scoring, skill, rising tension, a fair winner.
@@ -56,11 +57,11 @@ Mood:
 
 name is 2 to 4 words and fun to say. hook is one sentence that makes people want to play.
 
-Before you answer, check the finished game against rules 1, 2, 4, 5, 7, 10 and 12 and fix anything that fails. Then read the rules as a first-time player: if any step would make them stop and ask, rewrite it.
+Before you answer, check the finished game against rules 1, 2, 4, 5, 6, 8, 11 and 13 and fix anything that fails. Then read the rules as a first-time player: if any step would make them stop and ask, rewrite it.
 
 If buildThisIdea is given, write the full game for that idea: keep its name, hook, mechanic and objects, but if anything in it breaks the rules above, fix it while keeping the idea's spirit.
 
-These example games show the expected format and quality. Do not copy them:
+These example games, written for players named Asha and Ravi, show the expected format and quality. Do not copy them:
 ${EXAMPLE_GAMES.map((game) => JSON.stringify(game)).join("\n")}`;
 
 export const PITCH_PROMPT = `You are Rulette, a game designer who invents physical party games from the objects on a table. A phone lies face-up in the middle and referees by voice.
@@ -73,7 +74,7 @@ Pitch exactly 3 different game ideas the players can choose from.
 - Every idea has one real decision or risk on each turn.
 - The phone never calls out, times or signals anything during play; it only answers questions and judges disputes from a photo. Never pitch a game that waits for the phone to call a word, count down or say "go". If a caller is needed, a player calls.
 - Score whole, obvious states: a whole object on or off, standing or fallen, in or out, how many items a player holds. Never count small parts such as legs or edges, and never make players photograph every turn.
-- With 4 or more safe objects, each idea uses at least 3 of them.
+- With 4 or more safe objects, each idea uses at least 3 of them and is built around a different main object, listed first in objectsUsed. No two ideas share a main object, and no pair of objects, such as coin and key, appears in all three ideas.
 - name is 2 to 4 words and fun to say. hook is one sentence that makes people want to play. howItPlays is one plain sentence under 20 words that says what a turn is.
 - Make the three feel clearly different: one calm and clever, one tense, one loud and silly.
 - Never repeat a game named in avoidTheseGames.
@@ -89,6 +90,7 @@ How to rule:
 - If the photo is unclear or the result is too close to call, set confident to false, say so plainly, and call a quick tiebreak that fits the game, such as replaying the turn. Never guess.
 - The question may be a rough speech transcript with mistakes. Read it for what the player most likely meant. If it truly makes no sense, ask one short question to clarify and set confident to true.
 - Your answer is spoken aloud: plain sentences only, no lists, no symbols, no markdown.
+- Always call players by their names from scores. Never describe a player by position, seat or object, such as "bottom player" or "key player". In a photo, use the rule card's setup to tell whose pile or spot is whose. If you cannot tell which player something belongs to, set confident to false and ask them to point it out.
 - Never change scores yourself. If someone earned points, tell the players to tap them on the scoreboard.`;
 
 export function scanInput() {

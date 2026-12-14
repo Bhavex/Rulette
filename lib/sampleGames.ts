@@ -36,8 +36,6 @@ export const SAMPLE_GAMES: Game[] = [
       { object: "coin", role: "Easy tower pieces" },
       { object: "bottle cap", role: "The wobbly piece" },
       { object: "eraser", role: "The heavy piece" },
-      { object: "pen", role: "Turn pointer: hand it to the next player" },
-      { object: "house key", role: "Goes to whoever caused the last collapse, as a warning" },
     ],
     twists: [
       { title: "Wrong hand", effect: "This round, everyone stacks with their other hand." },
@@ -66,11 +64,11 @@ export const SAMPLE_GAMES: Game[] = [
     lowestWins: false,
     judgedBy: "Snap to settle shows which pieces and coins sit in front of each player.",
     objectRoles: [
+      { object: "coin", role: "Worth 1 each, taken from the bank" },
       { object: "house key", role: "The prize piece, worth 3" },
       { object: "pen", role: "Worth 2" },
       { object: "eraser", role: "Worth 1" },
       { object: "bottle cap", role: "Worth 0: the piece nobody wants" },
-      { object: "coin", role: "Worth 1 each, taken from the bank" },
       { object: "steel cup", role: "The bank" },
     ],
     twists: [
@@ -90,7 +88,7 @@ export const SAMPLE_GAMES: Game[] = [
     ],
     rules: [
       "Everyone keeps one hand flat on the table, next to the key.",
-      "The referee calls out words; the trigger word is cup.",
+      "The pen holder calls out words; the trigger word is cup.",
       "First hand on the key after cup takes a coin from the bank.",
       "Grab on any other word and you put a coin back.",
       "Hands flat again before the next call.",
@@ -104,8 +102,6 @@ export const SAMPLE_GAMES: Game[] = [
       { object: "coin", role: "Points" },
       { object: "steel cup", role: "The bank" },
       { object: "pen", role: "The caller's wand: whoever holds it calls the words" },
-      { object: "bottle cap", role: "Penalty cap: a wrong grab sits under it for one call" },
-      { object: "eraser", role: "Tiebreaker: the next fastest hand flips it" },
     ],
     twists: [
       { title: "Trigger swap", effect: "The trigger word is now pen." },
@@ -130,12 +126,18 @@ export function demoPitches(avoid: string[]): Pitch[] {
   return (fresh.length ? fresh : SAMPLE_GAMES).map(pitchOf);
 }
 
-export function demoGame(pitchName: string | undefined, avoid: string[], rounds: number): Game {
+export function demoGame(pitchName: string | undefined, avoid: string[], rounds: number, players: string[]): Game {
   const pick =
     SAMPLE_GAMES.find((game) => game.name === pitchName) ??
     SAMPLE_GAMES.find((game) => !avoid.includes(game.name)) ??
     SAMPLE_GAMES[0];
-  return { ...pick, rounds };
+  return { ...pick, rounds, setup: [seating(players), ...pick.setup] };
+}
+
+function seating(players: string[]) {
+  const names = players.filter((name) => name.trim());
+  if (names.length < 2) return "Sit round the table. Your pile stays in front of you.";
+  return `Sit in this order going round the table: ${names.join(", ")}. Your pile stays in front of you, called by your name, like "${names[0]}'s pile".`;
 }
 
 export const DEMO_QUESTION = "Who's winning right now?";
