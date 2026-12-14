@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type PointerEvent, type ReactNode } from "react";
 import type { Exchange, Game, Twist } from "@/lib/types";
 import { Button, Screen } from "./ui";
 import { Icon } from "./Icon";
@@ -39,7 +39,17 @@ export function PlayScreen(props: Props) {
   const lastRound = round >= game.rounds;
   const few = players.length <= 2;
   const wide = players.length <= 2 || players.length === 4;
-  const columns = wide ? "grid-cols-2" : "grid-cols-3";
+  const columns = wide ? "grid-cols-2 gap-2" : "grid-cols-3 gap-1";
+  const bar = useRef<HTMLDivElement>(null);
+  const [barHeight, setBarHeight] = useState(180);
+
+  useEffect(() => {
+    const element = bar.current;
+    if (!element) return;
+    const observer = new ResizeObserver(() => setBarHeight(element.offsetHeight));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     let lock: WakeLockSentinel | null = null;
@@ -91,14 +101,14 @@ export function PlayScreen(props: Props) {
         </div>
       </header>
 
-      <section aria-label="Scoreboard" className={`grid gap-2 ${columns}`}>
+      <section aria-label="Scoreboard" className={`grid ${columns}`}>
         {players.map((player, index) => {
           const minus = (
             <button
               type="button"
               aria-label={`Take one ${game.scoreUnit} from ${player}`}
               onClick={() => props.onScore(index, -1)}
-              className="h-11 min-w-11 shrink-0 rounded-full bg-felt-deep/70 font-display text-2xl font-bold active:bg-felt-deep"
+              className="h-11 w-full min-w-0 rounded-full bg-felt-deep/70 font-display text-2xl font-bold active:bg-felt-deep"
             >
               −
             </button>
@@ -108,15 +118,15 @@ export function PlayScreen(props: Props) {
               type="button"
               aria-label={`Give ${player} one ${game.scoreUnit}`}
               onClick={() => props.onScore(index, 1)}
-              className="h-11 min-w-11 shrink-0 rounded-full bg-cream font-display text-2xl font-bold text-ink active:scale-95"
+              className="h-11 w-full min-w-0 rounded-full bg-cream font-display text-2xl font-bold text-ink active:scale-95"
             >
               +
             </button>
           );
           const score = (
             <p
-              className={`min-w-0 text-center font-display font-extrabold tabular-nums leading-none text-gold ${
-                few ? "text-7xl" : wide ? "text-6xl" : "text-5xl"
+              className={`mt-1 text-center font-display font-extrabold tabular-nums leading-none text-gold ${
+                few ? "text-6xl" : wide ? "text-5xl" : "text-4xl"
               }`}
             >
               {scores[index] ?? 0}
@@ -125,7 +135,7 @@ export function PlayScreen(props: Props) {
           return (
             <div
               key={player + index}
-              className={`rounded-3xl p-2.5 transition ${
+              className={`min-w-0 rounded-3xl transition ${wide ? "p-2.5" : "p-1.5"} ${
                 index === turn ? "bg-gold/15 ring-[3px] ring-gold" : "bg-felt-light/70 ring-1 ring-cream/10"
               }`}
             >
@@ -136,21 +146,11 @@ export function PlayScreen(props: Props) {
               >
                 {player}
               </p>
-              {wide ? (
-                <div className="mt-1 flex items-center justify-between gap-1">
-                  {minus}
-                  {score}
-                  {plus}
-                </div>
-              ) : (
-                <>
-                  <div className="mt-1">{score}</div>
-                  <div className="mt-2 grid grid-cols-2 gap-1">
-                    {minus}
-                    {plus}
-                  </div>
-                </>
-              )}
+              {score}
+              <div className={`mt-2 grid grid-cols-2 ${wide ? "gap-2" : "gap-1"}`}>
+                {minus}
+                {plus}
+              </div>
               {few ? (
                 <p className="mt-1 text-center text-xs font-bold uppercase tracking-[0.2em] text-cream/80">{game.scoreUnit}</p>
               ) : null}
@@ -237,12 +237,18 @@ export function PlayScreen(props: Props) {
         </button>
       </div>
 
-      <div className="sticky bottom-0 z-20 -mx-5 -mb-[max(1.5rem,env(safe-area-inset-bottom))] grid gap-3 border-t border-cream/10 bg-felt-deep/95 px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur">
-        <section className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-          <label className="flex min-h-16 cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-cream/40 px-2 py-2 text-center text-base font-bold leading-tight">
+      <div aria-hidden className="shrink-0" style={{ height: barHeight }} />
+
+      <div
+        ref={bar}
+        className="fixed inset-x-0 bottom-0 z-20 mx-auto grid w-full max-w-md gap-3 border-t border-cream/10 bg-felt-deep/95 px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur"
+      >
+        <section className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
+          <label className="flex min-h-16 cursor-pointer flex-col items-center justify-center gap-1 whitespace-nowrap rounded-3xl border-2 border-cream/40 px-2 py-2 text-center text-base font-bold leading-tight">
             <Icon name="scan" size={22} />
-            Snap to settle
+            Snap
             <input
+              aria-label="Snap to settle"
               type="file"
               accept="image/*"
               capture="environment"
@@ -275,10 +281,11 @@ export function PlayScreen(props: Props) {
           <button
             type="button"
             onClick={() => setTyping((value) => !value)}
-            className="flex min-h-16 flex-col items-center justify-center rounded-3xl border-2 border-cream/40 px-2 py-2 text-base font-bold leading-tight"
+            aria-label="Type instead"
+            className="flex min-h-16 flex-col items-center justify-center gap-1 whitespace-nowrap rounded-3xl border-2 border-cream/40 px-2 py-2 text-base font-bold leading-tight"
           >
             <Icon name="keyboard" size={22} />
-            Type instead
+            Type
           </button>
         </section>
 
