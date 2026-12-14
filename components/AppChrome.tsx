@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { useSettings } from "@/lib/client/settings";
+import { unlockSound } from "@/lib/client/sound";
 import { useInstallOpen, useTabsVisible } from "@/lib/client/shell";
 import { InstallSheet } from "./shell/InstallSheet";
 import { Splash } from "./shell/Splash";
@@ -18,6 +19,15 @@ export function AppChrome() {
   useEffect(() => {
     document.documentElement.classList.toggle("big-text", settings.bigText);
   }, [settings.bigText]);
+
+  useEffect(() => {
+    window.addEventListener("pointerdown", unlockSound, { once: true, capture: true });
+    window.addEventListener("keydown", unlockSound, { once: true, capture: true });
+    return () => {
+      window.removeEventListener("pointerdown", unlockSound, { capture: true });
+      window.removeEventListener("keydown", unlockSound, { capture: true });
+    };
+  }, []);
 
   useEffect(() => {
     if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;

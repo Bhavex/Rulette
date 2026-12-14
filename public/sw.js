@@ -1,5 +1,5 @@
-const VERSION = "rulette-v1";
-const SHELL = ["/", "/deck", "/settings", "/crew", "/history", "/party", "/manifest.webmanifest", "/icon.svg", "/sample-table.svg", "/icons/icon-192.png", "/icons/icon-512.png"];
+const VERSION = "rulette-v2";
+const SHELL = ["/", "/deck", "/settings", "/crew", "/history", "/party", "/manifest.webmanifest", "/icon.svg", "/sample-table.svg", "/icons/icon-192.png", "/icons/icon-512.png", "/sounds/shuffle.mp3", "/sounds/flick1.mp3", "/sounds/flick2.mp3", "/sounds/flick3.mp3", "/sounds/place.mp3", "/sounds/fan.mp3", "/sounds/chip-up.mp3", "/sounds/chip-down.mp3", "/sounds/coin.mp3", "/sounds/knock.mp3", "/sounds/pop.mp3", "/sounds/hit.mp3", "/sounds/sting.mp3", "/sounds/fanfare.mp3"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -49,7 +49,7 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || /\.(woff2?|svg|png)$/.test(url.pathname)) {
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || url.pathname.startsWith("/sounds/") || /\.(woff2?|svg|png)$/.test(url.pathname)) {
     event.respondWith(cacheFirst(request));
     return;
   }

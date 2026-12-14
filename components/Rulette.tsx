@@ -5,9 +5,8 @@ import { OFFLINE_MESSAGE, SLOW_MESSAGE, askReferee, getPitches, getStatus, scanT
 import { fileToDataUrl, thumbnail } from "@/lib/client/image";
 import { takeReplay } from "@/lib/client/launch";
 import { recordGame, sameName } from "@/lib/client/records";
-import { buzz } from "@/lib/client/haptics";
 import { getSettings, setSetting, useSettings } from "@/lib/client/settings";
-import { playSound } from "@/lib/client/sound";
+import { feel } from "@/lib/client/feedback";
 import { winnersOf } from "@/lib/client/gameCard";
 import { onSpeechError, speak, stopSpeaking, unlockAudio, useRecorder } from "@/lib/client/voice";
 import { ROUNDS_BY_MINUTES } from "@/lib/prompts";
@@ -272,7 +271,7 @@ export default function Rulette() {
         fresh = result.pitches;
       }
       setPitches(fresh);
-      playSound("deal");
+      feel("deal");
       setSeenIdeas((current) => [...current, ...fresh.map((pitch) => pitch.name)]);
     } catch (caught) {
       setError(messageOf(caught));
@@ -300,6 +299,7 @@ export default function Rulette() {
       }
       const finished = cleanGame(built);
       setGame(finished);
+      feel("place");
       setDraftGame(finished);
       setPastGames((current) => [...current, finished.name]);
       announce(introText(finished));
@@ -367,6 +367,7 @@ export default function Rulette() {
     };
     try {
       const ruling = getSettings().offline ? (await wait(500), demoRuling(request)) : await askReferee(request);
+      feel("ruling");
       setExchange({ q: shown, a: ruling.ruling });
       setConfident(ruling.confident);
       setHistory((current) => [...current, { q: question, a: ruling.ruling }]);
@@ -420,6 +421,7 @@ export default function Rulette() {
 
   async function snap(file: File) {
     try {
+      feel("snap");
       const dataUrl = await fileToDataUrl(file, 1280, 0.85);
       await ask(SNAP_QUESTION, dataUrl);
     } catch (caught) {
@@ -440,9 +442,10 @@ export default function Rulette() {
     const twist = twistFor(game, next);
     if (twist) {
       setTwistReveal(twist);
-      playSound("twist");
+      feel("twist");
       announce(`Twist card! ${twist.title}. ${twist.effect}`);
     } else {
+      feel("round");
       announce(`Round ${next}. Go!`);
     }
   }
@@ -451,7 +454,7 @@ export default function Rulette() {
     setTwistReveal(null);
     clearSave();
     setPhase("end");
-    playSound("win");
+    feel("win");
     const winners = game ? winnersOf(names, scores, game.lowestWins) : [];
     if (game && scores.some((score) => score !== 0)) {
       const entry = { side: "table" as const, name: game.name, players: names, scores, winners, lowestWins: game.lowestWins, scoreUnit: game.scoreUnit, game, minutes, mood, objects };
@@ -528,8 +531,7 @@ export default function Rulette() {
           demo={demo || offline}
           menu={menu}
           onScore={(index, delta) => {
-            playSound(delta > 0 ? "up" : "down");
-            buzz(delta > 0 ? "good" : "tap");
+            feel(delta > 0 ? "up" : "down");
             setScores((current) => current.map((score, position) => (position === index ? score + delta : score)));
           }}
           onHoldStart={holdStart}

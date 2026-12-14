@@ -60,7 +60,6 @@ export function TabBar() {
           type="button"
           aria-label={`Flip to the ${other === "deck" ? "Deck" : "Table"} side`}
           onClick={() => {
-            buzz("good");
             requestFlip(other, coin.current?.getBoundingClientRect() ?? null);
           }}
           className={`relative -mt-7 flex flex-col items-center gap-1 text-[11px] font-bold ${theme.soft}`}

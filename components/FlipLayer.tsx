@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { feel } from "@/lib/client/feedback";
 import { Suit } from "./Icon";
 
 type Side = "table" | "deck";
@@ -72,10 +73,12 @@ export function FlipLayer() {
     function onFlip(event: Event) {
       const detail = (event as CustomEvent<{ to: Side; sx: number; sy: number }>).detail;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        feel("land");
         router.push(PATH[detail.to]);
         return;
       }
       router.prefetch(PATH[detail.to]);
+      feel("spin");
       setFlip({ ...detail, phase: "toss" });
     }
     window.addEventListener("rulette:flip", onFlip);
@@ -116,6 +119,7 @@ export function FlipLayer() {
           style={{ ["--sx" as string]: `${flip.sx}px`, ["--sy" as string]: `${flip.sy}px` }}
           onAnimationEnd={(event) => {
             if (event.target !== event.currentTarget) return;
+            feel("land");
             setFlip((current) => (current ? { ...current, phase: "cover" } : current));
             router.push(PATH[flip.to]);
           }}

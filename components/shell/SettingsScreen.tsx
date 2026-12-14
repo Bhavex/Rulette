@@ -3,7 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { exportAll, wipeAll } from "@/lib/client/db";
+import { feel } from "@/lib/client/feedback";
 import { buzz } from "@/lib/client/haptics";
+import { playSound } from "@/lib/client/sound";
 import { useInstalled } from "@/lib/client/install";
 import { resetRecords } from "@/lib/client/records";
 import { SETTINGS_KEY, resetSettings, setSetting, useSettings, type RefereeStyle, type Settings } from "@/lib/client/settings";
@@ -47,6 +49,7 @@ export function SettingsScreen() {
     const next = !settings[key];
     setSetting(key, next);
     if (key === "narrate" && next) unlockAudio();
+    if (key === "sound" && next) playSound("coin");
     if (key !== "vibrate" || next) buzz("tap");
   }
 
@@ -145,8 +148,8 @@ export function SettingsScreen() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => {
-                  buzz("tap");
                   setSetting("referee", item.value);
+                  feel("ruling");
                 }}
                 className={`min-h-16 rounded-2xl border-2 px-2 py-2 transition ${
                   active ? `border-transparent ${theme.accentBg} tab-pop` : `${theme.ring} active:bg-white/10`
@@ -211,6 +214,13 @@ export function SettingsScreen() {
         </div>
         <p className={`mt-3 text-xs leading-relaxed ${theme.soft}`}>
           Settings, crews, history and saved games stay on this phone. Table photos are sent to the AI only to read the table.
+        </p>
+        <p className={`mt-2 text-xs leading-relaxed ${theme.soft}`}>
+          Card, chip and jingle sounds by{" "}
+          <a href="https://kenney.nl" target="_blank" rel="noreferrer" className="underline underline-offset-2">
+            Kenney
+          </a>
+          , free to use (CC0).
         </p>
       </Section>
     </main>

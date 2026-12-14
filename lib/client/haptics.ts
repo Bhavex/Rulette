@@ -1,6 +1,14 @@
 import { getSettings } from "./settings";
 
-const PATTERNS = { tap: 8, good: [12, 40, 18], bad: [30, 30, 30], win: [20, 60, 20, 60, 40] } as const;
+const PATTERNS = {
+  tap: 8,
+  tick: 12,
+  good: [12, 40, 18],
+  bad: [30, 30, 30],
+  deal: [8, 70, 8, 70, 8],
+  twist: [24, 70, 24],
+  win: [40, 60, 40, 60, 120],
+} as const;
 
 export function buzz(kind: keyof typeof PATTERNS = "tap") {
   if (typeof navigator === "undefined" || !("vibrate" in navigator)) return;

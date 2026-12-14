@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { DECK_GAMES, rankGames, type DeckFilter, type DeckGame, type Vibe } from "@/lib/deck/games";
 import Link from "next/link";
-import { buzz } from "@/lib/client/haptics";
+import { feel } from "@/lib/client/feedback";
 import { takeReplay } from "@/lib/client/launch";
 import { isPlaceholder, recordGame, sameName } from "@/lib/client/records";
 import { CrewPicker } from "../crew/CrewPicker";
@@ -196,6 +196,7 @@ export default function DeckApp() {
   }
 
   function open(chosen: DeckGame) {
+    feel("place");
     setGame(chosen);
     setVariations([]);
     setPhase("rules");
@@ -251,6 +252,7 @@ export default function DeckApp() {
     clearSave();
     setChecking(false);
     setPhase("end");
+    feel("win");
   }
 
   if (phase === "play" && game) {
@@ -319,7 +321,7 @@ export default function DeckApp() {
                   type="button"
                   aria-label={`Take one from ${name}`}
                   onClick={() => {
-                    buzz("tap");
+                    feel("down");
                     setScores((current) => current.map((value, position) => (position === index ? value - 1 : value)));
                   }}
                   className="h-10 rounded-xl bg-ink/10 font-bold"
@@ -330,7 +332,7 @@ export default function DeckApp() {
                   type="button"
                   aria-label={`Give ${name} one`}
                   onClick={() => {
-                    buzz("good");
+                    feel("up");
                     setScores((current) => current.map((value, position) => (position === index ? value + 1 : value)));
                   }}
                   className="h-10 rounded-xl bg-velvet font-bold text-ivory"
@@ -342,7 +344,7 @@ export default function DeckApp() {
                     type="button"
                     aria-label={`Give ${name} ${game.scoreStep}`}
                     onClick={() => {
-                      buzz("good");
+                      feel("up");
                       setScores((current) => current.map((value, position) => (position === index ? value + game.scoreStep : value)));
                     }}
                     className="h-10 rounded-xl bg-velvet-light font-bold text-ivory"
@@ -382,6 +384,7 @@ export default function DeckApp() {
         <div className="mt-auto">
           <BigButton
             onClick={() => {
+              feel("round");
               setHand((value) => value + 1);
               setDealer((value) => (value + 1) % Math.max(1, names.length));
               window.scrollTo({ top: 0 });
@@ -478,7 +481,13 @@ export default function DeckApp() {
         <SaveToCrew names={names} tone="deck" />
         <div className="mt-auto grid gap-2">
           <BigButton onClick={start}>Play {game.name} again</BigButton>
-          <BigButton ghost onClick={() => setPhase("picks")}>
+          <BigButton
+            ghost
+            onClick={() => {
+              feel("deal");
+              setPhase("picks");
+            }}
+          >
             Pick another game
           </BigButton>
         </div>
@@ -666,7 +675,13 @@ export default function DeckApp() {
           </p>
         )}
         <div className="mt-auto grid grid-cols-2 gap-2 pt-2">
-          <BigButton ghost onClick={() => setOffset((value) => value + 3)}>
+          <BigButton
+            ghost
+            onClick={() => {
+              feel("deal");
+              setOffset((value) => value + 3);
+            }}
+          >
             <Icon name="refresh" size={18} className="mr-1.5 -mt-1" />
             Deal again
           </BigButton>
@@ -796,7 +811,14 @@ export default function DeckApp() {
         </div>
       </section>
       <div className="mt-auto grid gap-2 pt-2">
-        <BigButton onClick={() => setPhase("picks")}>Deal me three games</BigButton>
+        <BigButton
+          onClick={() => {
+            feel("deal");
+            setPhase("picks");
+          }}
+        >
+          Deal me three games
+        </BigButton>
         <button type="button" onClick={() => setPhase("library")} className="min-h-11 text-sm font-bold text-ivory/70 underline underline-offset-4">
           Browse all {DECK_GAMES.length} games
         </button>
