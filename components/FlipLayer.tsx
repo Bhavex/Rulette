@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Suit } from "./Icon";
 
 type Side = "table" | "deck";
 type Flip = { to: Side; sx: number; sy: number; phase: "toss" | "cover" };
@@ -32,12 +33,13 @@ function Face({ side, back = false }: { side: Side; back?: boolean }) {
         className="grid h-[72%] w-[72%] place-items-center rounded-full"
         style={{ background: BG[side], boxShadow: "inset 0 6px 18px rgba(0,0,0,0.45)" }}
       >
-        <span
-          className={table ? "font-display text-7xl font-extrabold" : "font-serif text-7xl font-semibold"}
-          style={{ color: table ? "#f4b63f" : "#fbf5e6" }}
-        >
-          {table ? "R" : "♠"}
-        </span>
+        {table ? (
+          <span className="font-display text-7xl font-extrabold" style={{ color: "#f4b63f" }}>
+            R
+          </span>
+        ) : (
+          <Suit suit="spade" size={72} className="text-ivory" />
+        )}
       </div>
     </div>
   );

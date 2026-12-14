@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { playUrl, rankPlayers, renderGameCard, winnersOf } from "@/lib/client/gameCard";
 import type { Game } from "@/lib/types";
 import { Button, Eyebrow, Screen } from "./ui";
+import { Icon } from "./Icon";
 
 type Props = {
   game: Game;
@@ -82,8 +83,8 @@ export function EndScreen({ game, players, scores, photo, menu, onRemix, onNewTa
       </div>
       <div className="flex justify-end">{menu}</div>
       <div className="text-center">
-        <div aria-hidden className="spin-y mx-auto mb-2 grid h-20 w-20 place-items-center rounded-full bg-gold/20 text-5xl">
-          🏆
+        <div aria-hidden className="spin-y mx-auto mb-2 grid h-20 w-20 place-items-center rounded-full bg-gold/20 text-gold">
+          <Icon name="trophy" size={44} strokeWidth={1.8} />
         </div>
         <Eyebrow>{game.name}</Eyebrow>
         <h1 className="pop mt-2 font-display text-5xl font-extrabold leading-none tracking-tight text-gold">

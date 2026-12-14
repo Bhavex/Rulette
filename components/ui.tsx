@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { Icon } from "./Icon";
 
 type Variant = "primary" | "ghost" | "paper" | "danger";
 
@@ -119,7 +120,8 @@ export function TopBar({ back, badge, menu }: { back?: { label: string; onClick:
     <div className="flex min-h-11 items-center justify-between gap-2">
       {back ? (
         <button type="button" onClick={back.onClick} className="min-h-11 pr-2 text-sm font-bold text-cream/70">
-          ← {back.label}
+          <Icon name="left" size={16} className="mr-1 -mt-0.5" />
+          {back.label}
         </button>
       ) : (
         <span />

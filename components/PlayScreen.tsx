@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent, type PointerEvent, type ReactNode } from "react";
 import type { Exchange, Game, Twist } from "@/lib/types";
 import { Button, Screen } from "./ui";
+import { Icon } from "./Icon";
 
 type Props = {
   game: Game;
@@ -209,7 +210,7 @@ export function PlayScreen(props: Props) {
             aria-label="Next player"
             className="min-h-12 shrink-0 rounded-full bg-cream px-5 font-display text-lg font-bold text-ink"
           >
-            Next →
+            Next <Icon name="right" size={18} className="ml-1" />
           </button>
         </div>
         {props.activeTwist ? (
@@ -239,7 +240,7 @@ export function PlayScreen(props: Props) {
       <div className="sticky bottom-0 z-20 -mx-5 -mb-[max(1.5rem,env(safe-area-inset-bottom))] grid gap-3 border-t border-cream/10 bg-felt-deep/95 px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur">
         <section className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
           <label className="flex min-h-16 cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-cream/40 px-2 py-2 text-center text-base font-bold leading-tight">
-            <span aria-hidden className="text-xl">◎</span>
+            <Icon name="scan" size={22} />
             Snap to settle
             <input
               type="file"
@@ -267,7 +268,7 @@ export function PlayScreen(props: Props) {
             }`}
           >
             <span className="pointer-events-none flex flex-col items-center gap-1">
-              <span aria-hidden className="text-3xl leading-none">●</span>
+              <Icon name="mic" size={28} />
               {props.recording ? "Listening" : "Hold to ask"}
             </span>
           </button>
@@ -276,7 +277,7 @@ export function PlayScreen(props: Props) {
             onClick={() => setTyping((value) => !value)}
             className="flex min-h-16 flex-col items-center justify-center rounded-3xl border-2 border-cream/40 px-2 py-2 text-base font-bold leading-tight"
           >
-            <span aria-hidden className="text-xl">⌨</span>
+            <Icon name="keyboard" size={22} />
             Type instead
           </button>
         </section>
@@ -300,7 +301,7 @@ export function PlayScreen(props: Props) {
       {props.recording ? (
         <div className="pointer-events-none fixed inset-0 z-40 flex flex-col items-center justify-center gap-6 bg-felt-deep/85 backdrop-blur-sm">
           <div className="listening grid h-40 w-40 place-items-center rounded-full bg-gold text-ink">
-            <span aria-hidden className="text-5xl">●</span>
+            <Icon name="mic" size={56} />
           </div>
           <div className="text-center">
             <p className="font-display text-4xl font-extrabold">Listening…</p>

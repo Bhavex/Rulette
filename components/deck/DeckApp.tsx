@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } fr
 import { DECK_GAMES, rankGames, type DeckFilter, type DeckGame, type Vibe } from "@/lib/deck/games";
 import { CoinSwitch } from "../Coin";
 import { Tilt } from "../Tilt";
+import { Icon, SUIT_ORDER, Suit, isRed, type SuitName } from "../Icon";
 
 type Phase = "setup" | "picks" | "rules" | "play" | "end" | "library";
 
@@ -18,8 +19,6 @@ type Saved = {
 };
 
 const SAVE_KEY = "rulette-deck";
-const SUITS = ["♠", "♥", "♦", "♣"];
-const RED = new Set(["♥", "♦"]);
 
 function readSave() {
   try {
@@ -48,8 +47,8 @@ function say(text: string) {
   } catch {}
 }
 
-function suitFor(index: number) {
-  return SUITS[index % SUITS.length];
+function suitFor(index: number): SuitName {
+  return SUIT_ORDER[index % SUIT_ORDER.length];
 }
 
 function entities(game: DeckGame, players: number) {
@@ -116,12 +115,8 @@ function BigButton({ children, onClick, ghost = false }: { children: ReactNode; 
   );
 }
 
-function Corner({ suit, small = false }: { suit: string; small?: boolean }) {
-  return (
-    <span className={`font-serif font-bold leading-none ${RED.has(suit) ? "text-suit-red" : "text-ink"} ${small ? "text-base" : "text-2xl"}`}>
-      {suit}
-    </span>
-  );
+function Corner({ suit, small = false }: { suit: SuitName; small?: boolean }) {
+  return <Suit suit={suit} size={small ? 16 : 26} className={isRed(suit) ? "text-suit-red" : "text-ink"} />;
 }
 
 function Chips({ items }: { items: string[] }) {
@@ -345,7 +340,7 @@ export default function DeckApp() {
               window.scrollTo({ top: 0 });
             }}
           >
-            Next hand →
+            Next hand <Icon name="right" size={20} className="ml-1 -mt-1" />
           </BigButton>
         </div>
 
@@ -404,7 +399,7 @@ export default function DeckApp() {
         </div>
         <div className="pt-2 text-center">
           <div className="spin-y relative mx-auto mb-6 h-28 w-40">
-            {["♠", "♥", "♦"].map((suit, index) => (
+            {(["spade", "heart", "diamond"] as SuitName[]).map((suit, index) => (
               <div
                 key={suit}
                 className="fan-card playing-card absolute left-1/2 top-0 grid h-28 w-20 place-items-center rounded-xl"
@@ -448,16 +443,17 @@ export default function DeckApp() {
       <Velvet className="gap-4">
         <div className="flex items-center justify-between">
           <button type="button" onClick={() => setPhase("picks")} className="min-h-11 text-sm font-bold text-ivory/70">
-            ← Games
+            <Icon name="left" size={16} className="mr-1 -mt-0.5" />
+            Games
           </button>
           <CoinSwitch side="deck" />
         </div>
         <article className="swing-in playing-card relative rounded-[26px] p-5 pt-10">
           <span className="absolute left-4 top-3">
-            <Corner suit="♠" small />
+            <Corner suit="spade" small />
           </span>
           <span className="absolute bottom-3 right-4 rotate-180">
-            <Corner suit="♥" small />
+            <Corner suit="heart" small />
           </span>
           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-velvet">{game.aka ?? game.style}</p>
           <h1 className="mt-1 font-serif text-4xl font-semibold leading-none">{game.name}</h1>
@@ -543,7 +539,8 @@ export default function DeckApp() {
       <Velvet className="gap-4">
         <div className="flex items-center justify-between">
           <button type="button" onClick={() => setPhase(game ? "picks" : "setup")} className="min-h-11 text-sm font-bold text-ivory/70">
-            ← Back
+            <Icon name="left" size={16} className="mr-1 -mt-0.5" />
+            Back
           </button>
           <CoinSwitch side="deck" />
         </div>
@@ -562,7 +559,7 @@ export default function DeckApp() {
                     {item.players.min === item.players.max ? item.players.min : `${item.players.min}–${item.players.max}`} players · {item.style}
                   </span>
                 </span>
-                <span className="text-sm font-bold text-velvet">→</span>
+                <Icon name="right" size={18} className="text-velvet" />
               </button>
             </li>
           ))}
@@ -576,7 +573,8 @@ export default function DeckApp() {
       <Velvet className="gap-4">
         <div className="flex items-center justify-between">
           <button type="button" onClick={() => setPhase("setup")} className="min-h-11 text-sm font-bold text-ivory/70">
-            ← Change table
+            <Icon name="left" size={16} className="mr-1 -mt-0.5" />
+            Change table
           </button>
           <CoinSwitch side="deck" />
         </div>
@@ -621,7 +619,8 @@ export default function DeckApp() {
         )}
         <div className="mt-auto grid grid-cols-2 gap-2 pt-2">
           <BigButton ghost onClick={() => setOffset((value) => value + 3)}>
-            ↻ Deal again
+            <Icon name="refresh" size={18} className="mr-1.5 -mt-1" />
+            Deal again
           </BigButton>
           <BigButton ghost onClick={() => setPhase("library")}>
             All {DECK_GAMES.length}
@@ -640,7 +639,7 @@ export default function DeckApp() {
       </div>
       <Tilt className="mx-auto mt-2 h-36 w-56" rest={18} strength={22}>
         <div className="preserve-3d relative h-36 w-56">
-        {["♣", "♠", "♥", "♦"].map((suit, index) => (
+        {(["club", "spade", "heart", "diamond"] as SuitName[]).map((suit, index) => (
           <div
             key={suit}
             className="fan-card playing-card absolute left-1/2 top-0 grid h-32 w-24 place-items-center rounded-2xl"

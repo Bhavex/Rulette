@@ -11,6 +11,7 @@ import { TOO_FEW_OBJECTS, enoughObjects } from "@/lib/objects";
 import { DEMO_OBJECTS, SAMPLE_TABLE_PHOTO, demoGame, demoPitches, demoRuling } from "@/lib/sampleGames";
 import type { Exchange, Game, Minutes, Mode, Mood, Pitch, RefereeRequest, TableObject, Twist } from "@/lib/types";
 import { CoinSwitch } from "./Coin";
+import { Icon } from "./Icon";
 import { Tilt } from "./Tilt";
 import { EndScreen } from "./EndScreen";
 import { Menu, type MenuItem } from "./Menu";
@@ -61,14 +62,14 @@ function subscribeNothing() {
   return () => {};
 }
 
-const MECHANIC_STYLE: Record<string, { icon: string; band: string; tint: string; label: string; chip: string }> = {
-  stack_and_balance: { icon: "🧱", band: "bg-gold", tint: "bg-[#fff3d6]", label: "text-[#8a5a00]", chip: "bg-gold text-ink" },
-  push_your_luck: { icon: "🎲", band: "bg-ember", tint: "bg-[#ffe8e0]", label: "text-[#b2361d]", chip: "bg-ember text-paper" },
-  trading: { icon: "🔄", band: "bg-felt-light", tint: "bg-[#e3f3ea]", label: "text-felt-light", chip: "bg-felt-light text-paper" },
-  speed_and_reaction: { icon: "⚡", band: "bg-velvet-light", tint: "bg-[#fbe6ea]", label: "text-velvet-light", chip: "bg-velvet-light text-paper" },
-  bluff_and_hide: { icon: "🎭", band: "bg-[#5b3c8c]", tint: "bg-[#efe8f8]", label: "text-[#5b3c8c]", chip: "bg-[#5b3c8c] text-paper" },
-  flick_and_aim: { icon: "🎯", band: "bg-[#2a64c4]", tint: "bg-[#e4edfb]", label: "text-[#2a64c4]", chip: "bg-[#2a64c4] text-paper" },
-  memory: { icon: "🧠", band: "bg-[#0f6f78]", tint: "bg-[#e0f2f3]", label: "text-[#0f6f78]", chip: "bg-[#0f6f78] text-paper" },
+const MECHANIC_STYLE: Record<string, { band: string; tint: string; label: string; chip: string }> = {
+  stack_and_balance: { band: "bg-gold", tint: "bg-[#fff3d6]", label: "text-[#8a5a00]", chip: "bg-gold text-ink" },
+  push_your_luck: { band: "bg-ember", tint: "bg-[#ffe8e0]", label: "text-[#b2361d]", chip: "bg-ember text-paper" },
+  trading: { band: "bg-felt-light", tint: "bg-[#e3f3ea]", label: "text-felt-light", chip: "bg-felt-light text-paper" },
+  speed_and_reaction: { band: "bg-velvet-light", tint: "bg-[#fbe6ea]", label: "text-velvet-light", chip: "bg-velvet-light text-paper" },
+  bluff_and_hide: { band: "bg-[#5b3c8c]", tint: "bg-[#efe8f8]", label: "text-[#5b3c8c]", chip: "bg-[#5b3c8c] text-paper" },
+  flick_and_aim: { band: "bg-[#2a64c4]", tint: "bg-[#e4edfb]", label: "text-[#2a64c4]", chip: "bg-[#2a64c4] text-paper" },
+  memory: { band: "bg-[#0f6f78]", tint: "bg-[#e0f2f3]", label: "text-[#0f6f78]", chip: "bg-[#0f6f78] text-paper" },
 };
 
 function plainName(object: string) {
@@ -537,7 +538,7 @@ export default function Rulette() {
                 onClick={() => setShowRules(false)}
                 className="grid h-12 w-12 place-items-center rounded-2xl bg-felt-deep/70 text-2xl font-bold text-cream ring-1 ring-cream/25 active:bg-ember"
               >
-                ✕
+                <Icon name="x" size={16} />
               </button>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-2 pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
@@ -638,13 +639,11 @@ export default function Rulette() {
                           look.label
                         }`}
                       >
-                        <span aria-hidden className="text-base leading-none">
-                          {look.icon}
-                        </span>
+                        <Icon name="dot" size={12} />
                         <span className="truncate">{MECHANIC_LABEL[pitch.mechanic] ?? pitch.mechanic}</span>
                       </span>
                       <span className="shrink-0 whitespace-nowrap rounded-full bg-ink px-3 py-1.5 font-display text-sm font-extrabold text-paper">
-                        Play this →
+                        Play this
                       </span>
                     </span>
                     <span className="mt-2 block font-display text-[28px] font-extrabold leading-none tracking-tight">{pitch.name}</span>
@@ -690,8 +689,9 @@ export default function Rulette() {
         ) : null}
         {error ? <ErrorNote message={error} action={errorAction} /> : null}
         <div className="mt-auto grid grid-cols-2 gap-2 pt-1">
-          <Button variant="ghost" className="min-h-12 text-base" disabled={!pitches && !error} onClick={() => loadIdeas(seenIdeas)}>
-            ↻ New ideas
+          <Button variant="ghost" className="min-h-12 whitespace-nowrap px-4 text-base" disabled={!pitches && !error} onClick={() => loadIdeas(seenIdeas)}>
+            <Icon name="refresh" size={18} />
+            New ideas
           </Button>
           <Button
             variant="ghost"
@@ -733,7 +733,7 @@ export default function Rulette() {
                   onClick={() => setPlayers((current) => current.filter((_, position) => position !== index))}
                   className="grid w-13 shrink-0 place-items-center rounded-2xl bg-felt-deep/70 text-2xl font-bold text-cream ring-1 ring-cream/25 active:bg-ember"
                 >
-                  ✕
+                  <Icon name="x" size={16} />
                 </button>
               ) : null}
             </div>
@@ -800,7 +800,7 @@ export default function Rulette() {
             Offline backup can&apos;t look at photos, so these are sample pieces. Edit them to match your table.
           </p>
         ) : (
-          <p className="text-cream/75">Tap ✕ to remove anything you don&apos;t want in the game.</p>
+          <p className="text-cream/75">Tap the cross to remove anything you don&apos;t want in the game.</p>
         )}
         <ul className="flex flex-wrap gap-2">
           {objects.map((object, index) => (
@@ -821,7 +821,7 @@ export default function Rulette() {
                 onClick={() => setObjects((current) => current.filter((_, position) => position !== index))}
                 className="grid h-8 w-8 place-items-center rounded-full bg-ink/10 text-sm"
               >
-                ✕
+                <Icon name="x" size={16} />
               </button>
             </li>
           ))}
@@ -930,8 +930,15 @@ export default function Rulette() {
           Snap the stuff on your table. Pick from three brand-new games. Your phone referees.
         </p>
         <div className="mt-4 flex flex-wrap gap-2 text-sm font-bold [@media(max-height:740px)]:hidden">
-          {["📸 Snap", "🃏 Pick a game", "🎙️ Ask the referee"].map((step) => (
-            <span key={step} className="rounded-full bg-felt-deep/50 px-3 py-1.5 ring-1 ring-cream/10">
+          {(
+            [
+              ["camera", "Snap"],
+              ["cards", "Pick a game"],
+              ["mic", "Ask the referee"],
+            ] as const
+          ).map(([icon, step]) => (
+            <span key={step} className="flex items-center gap-1.5 rounded-full bg-felt-deep/50 px-3 py-1.5 ring-1 ring-cream/10">
+              <Icon name={icon} size={16} className="text-gold" />
               {step}
             </span>
           ))}
