@@ -6,6 +6,7 @@ import { fileToDataUrl } from "@/lib/client/image";
 import { winnersOf } from "@/lib/client/gameCard";
 import { onSpeechError, setPhoneVoice, speak, stopSpeaking, unlockAudio, useRecorder } from "@/lib/client/voice";
 import { ROUNDS_BY_MINUTES } from "@/lib/prompts";
+import { TOO_FEW_OBJECTS, enoughObjects } from "@/lib/objects";
 import { DEMO_OBJECTS, SAMPLE_TABLE_PHOTO, demoGame, demoPitches, demoRuling } from "@/lib/sampleGames";
 import type { Exchange, Game, Minutes, Mode, Mood, Pitch, RefereeRequest, TableObject, Twist } from "@/lib/types";
 import { EndScreen } from "./EndScreen";
@@ -125,7 +126,6 @@ export default function Rulette() {
       return null;
     }
   }, [savedText]);
-  const safeObjects = objects.filter((object) => object.safe);
   const activeTwist = game ? twistFor(game, round) : null;
 
   useEffect(() => {
@@ -785,9 +785,12 @@ export default function Rulette() {
           </Button>
         </form>
         <div className="pt-1">
-          <Button className="w-full" disabled={!safeObjects.length} onClick={() => setPhase("setup")}>
+          <Button className="w-full" disabled={!enoughObjects(objects)} onClick={() => setPhase("setup")}>
             Looks right
           </Button>
+          {objects.length && !enoughObjects(objects) ? (
+            <p className="mt-2 text-center text-sm text-cream/70">{TOO_FEW_OBJECTS}</p>
+          ) : null}
         </div>
       </Screen>
     );
@@ -823,8 +826,8 @@ export default function Rulette() {
           className="float absolute -right-2 -top-4 rounded-2xl bg-paper px-3 py-2 text-ink card-shadow"
           style={{ ["--tilt" as string]: "6deg" }}
         >
-          <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-felt">Bluff & hide</p>
-          <p className="font-display text-sm font-extrabold leading-tight">The Coin Smuggler</p>
+          <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-felt">Trading</p>
+          <p className="font-display text-sm font-extrabold leading-tight">Swap Shop</p>
         </div>
         <div
           className="float absolute -bottom-5 -left-2 rounded-2xl bg-gold px-3 py-2 text-ink card-shadow"

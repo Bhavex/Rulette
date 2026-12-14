@@ -1,5 +1,6 @@
 import { errorResponse, isDemo, models, streamStructured, textPart, wait } from "@/lib/ai";
 import { GAME_PROMPT, ROUNDS_BY_MINUTES, gameInput } from "@/lib/prompts";
+import { TOO_FEW_OBJECTS, enoughObjects } from "@/lib/objects";
 import { demoGame } from "@/lib/sampleGames";
 import { gameSchema } from "@/lib/schemas";
 import type { GameRequest } from "@/lib/types";
@@ -11,7 +12,7 @@ const encoder = new TextEncoder();
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as GameRequest;
-    if (!body.objects?.length) return errorResponse(new Error("Add at least one object"), 400);
+    if (!enoughObjects(body.objects ?? [])) return errorResponse(new Error(TOO_FEW_OBJECTS), 400);
     if (!body.players?.length) return errorResponse(new Error("Add at least two players"), 400);
     return isDemo() ? demoStream(body) : await liveStream(body);
   } catch (error) {

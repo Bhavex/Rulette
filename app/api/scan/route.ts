@@ -1,4 +1,5 @@
 import { errorResponse, imagePart, isDemo, models, structured, textPart, wait } from "@/lib/ai";
+import { cleanObjects } from "@/lib/objects";
 import { DEMO_OBJECTS } from "@/lib/sampleGames";
 import { SCAN_PROMPT, scanInput } from "@/lib/prompts";
 import { scanSchema } from "@/lib/schemas";
@@ -21,9 +22,7 @@ export async function POST(request: Request) {
       name: "table_objects",
       schema: scanSchema,
     });
-    const objects = result.objects
-      .filter((object) => object.name.trim() && object.count > 0)
-      .map((object) => ({ ...object, count: Math.min(object.count, 20) }));
+    const objects = cleanObjects(result.objects.filter((object) => object.name.trim() && object.count > 0));
     return Response.json({ objects, mode: "live" });
   } catch (error) {
     return errorResponse(error);
