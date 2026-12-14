@@ -61,6 +61,16 @@ function subscribeNothing() {
   return () => {};
 }
 
+const MECHANIC_STYLE: Record<string, { icon: string; band: string; tint: string; label: string; chip: string }> = {
+  stack_and_balance: { icon: "🧱", band: "bg-gold", tint: "bg-[#fff3d6]", label: "text-[#8a5a00]", chip: "bg-gold text-ink" },
+  push_your_luck: { icon: "🎲", band: "bg-ember", tint: "bg-[#ffe8e0]", label: "text-[#b2361d]", chip: "bg-ember text-paper" },
+  trading: { icon: "🔄", band: "bg-felt-light", tint: "bg-[#e3f3ea]", label: "text-felt-light", chip: "bg-felt-light text-paper" },
+  speed_and_reaction: { icon: "⚡", band: "bg-velvet-light", tint: "bg-[#fbe6ea]", label: "text-velvet-light", chip: "bg-velvet-light text-paper" },
+  bluff_and_hide: { icon: "🎭", band: "bg-[#5b3c8c]", tint: "bg-[#efe8f8]", label: "text-[#5b3c8c]", chip: "bg-[#5b3c8c] text-paper" },
+  flick_and_aim: { icon: "🎯", band: "bg-[#2a64c4]", tint: "bg-[#e4edfb]", label: "text-[#2a64c4]", chip: "bg-[#2a64c4] text-paper" },
+  memory: { icon: "🧠", band: "bg-[#0f6f78]", tint: "bg-[#e0f2f3]", label: "text-[#0f6f78]", chip: "bg-[#0f6f78] text-paper" },
+};
+
 function plainName(object: string) {
   return object
     .replace(/\s*\(.*?\)\s*/g, " ")
@@ -609,37 +619,61 @@ export default function Rulette() {
         </div>
         <div className="grid gap-3">
           {pitches
-            ? pitches.map((pitch, index) => (
-                <button
-                  key={pitch.name + index}
-                  type="button"
-                  onClick={() => invent(pitch)}
-                  style={{ animationDelay: `${index * 90}ms`, ["--tilt" as string]: `${index === 1 ? 0.6 : -0.6}deg` }}
-                  className={`flip-in card-shadow relative overflow-hidden rounded-[26px] bg-paper p-4 text-left text-ink transition active:scale-[0.98] ${
-                    index === 1 ? "rotate-[0.6deg]" : "rotate-[-0.6deg]"
-                  }`}
-                >
-                  <span className={`absolute inset-y-0 left-0 w-2 ${["bg-gold", "bg-ember", "bg-felt"][index % 3]}`} />
-                  <span className="flex items-center justify-between gap-2 pl-2">
-                    <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-felt">
-                      {MECHANIC_LABEL[pitch.mechanic] ?? pitch.mechanic}
-                    </span>
-                    <span className="rounded-full bg-gold px-3 py-1 font-display text-sm font-extrabold">Play this →</span>
-                  </span>
-                  <span className="mt-1 block pl-2 font-display text-[28px] font-extrabold leading-none tracking-tight">{pitch.name}</span>
-                  <span className="mt-2 block pl-2 text-[15px] leading-snug text-ink/80">{pitch.hook}</span>
-                  <span className="mt-2 block pl-2 text-sm leading-snug text-ink/60">{pitch.howItPlays}</span>
-                  {pitch.objectsUsed.length ? (
-                    <span className="mt-3 flex flex-wrap gap-1.5 pl-2">
-                      {[...new Set(pitch.objectsUsed.map(plainName))].slice(0, 5).map((object) => (
-                        <span key={object} className="rounded-full bg-ink/5 px-2.5 py-1 text-xs font-bold capitalize">
-                          {object}
+            ? pitches.map((pitch, index) => {
+                const look = MECHANIC_STYLE[pitch.mechanic] ?? MECHANIC_STYLE.trading;
+                return (
+                  <button
+                    key={pitch.name + index}
+                    type="button"
+                    onClick={() => invent(pitch)}
+                    style={{ animationDelay: `${index * 90}ms`, ["--tilt" as string]: `${index === 1 ? 0.6 : -0.6}deg` }}
+                    className={`flip-in card-shadow relative overflow-hidden rounded-[26px] p-4 pt-5 text-left text-ink transition active:scale-[0.98] ${
+                      look.tint
+                    } ${index === 1 ? "rotate-[0.6deg]" : "rotate-[-0.6deg]"}`}
+                  >
+                    <span className={`absolute inset-x-0 top-0 h-2 ${look.band}`} />
+                    <span className="flex items-center justify-between gap-2">
+                      <span
+                        className={`flex min-w-0 items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] ${
+                          look.label
+                        }`}
+                      >
+                        <span aria-hidden className="text-base leading-none">
+                          {look.icon}
                         </span>
-                      ))}
+                        <span className="truncate">{MECHANIC_LABEL[pitch.mechanic] ?? pitch.mechanic}</span>
+                      </span>
+                      <span className="shrink-0 whitespace-nowrap rounded-full bg-ink px-3 py-1.5 font-display text-sm font-extrabold text-paper">
+                        Play this →
+                      </span>
                     </span>
-                  ) : null}
-                </button>
-              ))
+                    <span className="mt-2 block font-display text-[28px] font-extrabold leading-none tracking-tight">{pitch.name}</span>
+                    <span className="mt-2 block text-[15px] leading-snug text-ink/80">{pitch.hook}</span>
+                    <span className="mt-2 block text-sm leading-snug text-ink/65">{pitch.howItPlays}</span>
+                    {pitch.objectsUsed.length ? (
+                      <span className="mt-3 flex flex-wrap items-center gap-1.5">
+                        {[...new Set(pitch.objectsUsed.map(plainName))].slice(0, 5).map((object, position) =>
+                          position === 0 ? (
+                            <span
+                              key={object}
+                              className={`rounded-full px-2.5 py-1 text-xs font-extrabold capitalize ${
+                                look.chip
+                              }`}
+                            >
+                              <span className="normal-case opacity-80">Main · </span>
+                              {object}
+                            </span>
+                          ) : (
+                            <span key={object} className="rounded-full bg-ink/[0.07] px-2.5 py-1 text-xs font-bold capitalize">
+                              {object}
+                            </span>
+                          ),
+                        )}
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })
             : !error
               ? [0, 1, 2].map((index) => (
                   <div key={index} className="rounded-[26px] bg-paper/90 p-4">
@@ -853,7 +887,7 @@ export default function Rulette() {
   }
 
   return (
-    <Screen className="gap-5">
+    <Screen className="gap-5 [@media(max-height:740px)]:gap-3">
       <div className="flex min-h-11 items-center justify-between gap-2">
         <CoinSwitch side="table" />
         <div className="flex items-center gap-2">
@@ -861,7 +895,7 @@ export default function Rulette() {
           {menu}
         </div>
       </div>
-      <Tilt className="relative mx-auto mt-1 w-full max-w-[340px]" rest={16}>
+      <Tilt className="relative mx-auto mt-1 w-full max-w-[340px] [@media(max-height:740px)]:max-w-[240px]" rest={16}>
         <div className="preserve-3d relative">
         <img
           src={SAMPLE_TABLE_PHOTO}
@@ -885,17 +919,17 @@ export default function Rulette() {
         </div>
       </div>
       </Tilt>
-      <div className="mt-4">
+      <div className="mt-4 [@media(max-height:740px)]:mt-2">
         <Eyebrow>Rulette</Eyebrow>
-        <h1 className="mt-2 font-display text-[52px] font-extrabold leading-[0.9] tracking-tight">
+        <h1 className="mt-2 font-display text-[52px] font-extrabold leading-[0.9] tracking-tight [@media(max-height:740px)]:mt-1 [@media(max-height:740px)]:text-[42px]">
           Empty your
           <br />
           pockets.
         </h1>
-        <p className="mt-3 text-lg leading-snug text-cream/80">
+        <p className="mt-3 text-lg leading-snug text-cream/80 [@media(max-height:740px)]:mt-2 [@media(max-height:740px)]:text-base">
           Snap the stuff on your table. Pick from three brand-new games. Your phone referees.
         </p>
-        <div className="mt-4 flex flex-wrap gap-2 text-sm font-bold">
+        <div className="mt-4 flex flex-wrap gap-2 text-sm font-bold [@media(max-height:740px)]:hidden">
           {["📸 Snap", "🃏 Pick a game", "🎙️ Ask the referee"].map((step) => (
             <span key={step} className="rounded-full bg-felt-deep/50 px-3 py-1.5 ring-1 ring-cream/10">
               {step}

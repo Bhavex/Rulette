@@ -9,6 +9,8 @@ const CREAM = "#f7f0e1";
 const GOLD = "#f4b63f";
 const DISPLAY = "'Bricolage Grotesque Variable', system-ui, sans-serif";
 const BODY = "'DM Sans Variable', system-ui, sans-serif";
+const QR_SIZE = 240;
+const QR_PAD = 16;
 
 type CardInput = {
   game: Game;
@@ -62,7 +64,7 @@ export async function renderGameCard(input: CardInput): Promise<Blob> {
   if (input.photo) {
     const image = await loadImage(input.photo);
     const boxY = y + 24;
-    const boxHeight = input.players.length > 3 ? 320 : 400;
+    const boxHeight = input.players.length > 4 ? 240 : input.players.length > 3 ? 320 : 400;
     context.save();
     roundRect(context, 80, boxY, WIDTH - 160, boxHeight, 28);
     context.clip();
@@ -80,8 +82,14 @@ export async function renderGameCard(input: CardInput): Promise<Blob> {
   context.font = `700 30px ${BODY}`;
   context.fillText(winners.length > 1 ? "IT'S A TIE" : "WINNER", 80, y);
   y += 112;
-  fitText(context, winners.join(" & "), 800, 112, 60, WIDTH - 160);
-  context.fillText(winners.join(" & "), 80, y);
+  const winnerText = winners.join(" & ");
+  fitText(context, winnerText, 800, 112, 60, WIDTH - 160);
+  if (context.measureText(winnerText).width > WIDTH - 160) {
+    const size = Number(/(\d+)px/.exec(context.font)?.[1] ?? 60);
+    y = wrap(context, winnerText, 80, y, WIDTH - 160, size * 1.05, 2) - size * 1.05;
+  } else {
+    context.fillText(winnerText, 80, y);
+  }
 
   const ranked = rankPlayers(input.players, input.scores, input.game.lowestWins);
   const columns = ranked.length > 3 ? 2 : 1;
@@ -99,10 +107,11 @@ export async function renderGameCard(input: CardInput): Promise<Blob> {
     roundRect(context, left, top, columnWidth, rowHeight, 22);
     context.fill();
     context.textAlign = "right";
-    context.fillStyle = "rgba(247,240,225,0.75)";
+    context.fillStyle = "rgba(247,240,225,0.8)";
     context.font = `600 26px ${BODY}`;
-    const unitWidth = context.measureText(input.game.scoreUnit).width;
-    context.fillText(input.game.scoreUnit, left + columnWidth - 24, top + 54);
+    const unit = clip(context, input.game.scoreUnit, columnWidth * 0.3);
+    const unitWidth = context.measureText(unit).width;
+    context.fillText(unit, left + columnWidth - 24, top + 54);
     context.fillStyle = GOLD;
     context.font = `800 56px ${DISPLAY}`;
     const scoreText = String(entry.score);
@@ -110,12 +119,13 @@ export async function renderGameCard(input: CardInput): Promise<Blob> {
     context.fillText(scoreText, left + columnWidth - 36 - unitWidth, top + 62);
     context.textAlign = "left";
     context.fillStyle = CREAM;
-    fitText(context, entry.player, 700, columns === 2 ? 36 : 44, 24, columnWidth - 72 - unitWidth - scoreWidth);
-    context.fillText(entry.player, left + 24, top + 56);
+    const nameWidth = columnWidth - 24 - 36 - unitWidth - scoreWidth - 28;
+    fitText(context, entry.player, 700, columns === 2 ? 36 : 44, 26, nameWidth);
+    context.fillText(clip(context, entry.player, nameWidth), left + 24, top + 56);
   });
   y = scoresTop + Math.ceil(ranked.length / columns) * (rowHeight + 12) - 12;
 
-  const footerTop = HEIGHT - 220;
+  const footerTop = HEIGHT - 80 - (input.url ? QR_SIZE + QR_PAD * 2 : 140) - 40;
   const rulesTop = y + 40;
   const available = footerTop - rulesTop;
   context.font = `400 31px ${BODY}`;
@@ -145,9 +155,17 @@ export async function renderGameCard(input: CardInput): Promise<Blob> {
   }
 
   if (input.url) {
-    const qr = await QRCode.toDataURL(input.url, { margin: 1, width: 180, color: { dark: "#0d3a2b", light: "#f7f0e1" } });
+    const plate = QR_SIZE + QR_PAD * 2;
+    const plateX = WIDTH - 80 - plate;
+    const plateY = HEIGHT - 80 - plate;
+    context.fillStyle = "#ffffff";
+    roundRect(context, plateX, plateY, plate, plate, 24);
+    context.fill();
+    const qr = await QRCode.toDataURL(input.url, { margin: 2, width: QR_SIZE * 2, errorCorrectionLevel: "M", color: { dark: "#0d1f17", light: "#ffffff" } });
     const qrImage = await loadImage(qr);
-    context.drawImage(qrImage, WIDTH - 80 - 180, HEIGHT - 80 - 180, 180, 180);
+    context.imageSmoothingEnabled = false;
+    context.drawImage(qrImage, plateX + QR_PAD, plateY + QR_PAD, QR_SIZE, QR_SIZE);
+    context.imageSmoothingEnabled = true;
   }
   context.fillStyle = CREAM;
   context.font = `700 36px ${DISPLAY}`;
@@ -185,6 +203,13 @@ function wrap(context: CanvasRenderingContext2D, text: string, x: number, y: num
   const shown = wrapLines(context, text, maxWidth, maxLines);
   shown.forEach((value, index) => context.fillText(value, x, y + index * lineHeight));
   return y + shown.length * lineHeight;
+}
+
+function clip(context: CanvasRenderingContext2D, text: string, maxWidth: number) {
+  if (context.measureText(text).width <= maxWidth) return text;
+  let cut = text;
+  while (cut.length > 1 && context.measureText(`${cut}…`).width > maxWidth) cut = cut.slice(0, -1);
+  return `${cut.trimEnd()}…`;
 }
 
 function fitText(context: CanvasRenderingContext2D, text: string, weight: number, size: number, minSize: number, maxWidth: number) {

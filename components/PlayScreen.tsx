@@ -37,8 +37,8 @@ export function PlayScreen(props: Props) {
   const [draft, setDraft] = useState("");
   const lastRound = round >= game.rounds;
   const few = players.length <= 2;
-  const many = !few;
-  const columns = players.length === 4 ? "grid-cols-2" : few ? "grid-cols-2" : "grid-cols-3";
+  const wide = players.length <= 2 || players.length === 4;
+  const columns = wide ? "grid-cols-2" : "grid-cols-3";
 
   useEffect(() => {
     let lock: WakeLockSentinel | null = null;
@@ -91,44 +91,75 @@ export function PlayScreen(props: Props) {
       </header>
 
       <section aria-label="Scoreboard" className={`grid gap-2 ${columns}`}>
-        {players.map((player, index) => (
-          <div
-            key={player + index}
-            className={`rounded-3xl bg-felt-light/70 transition ${few ? "p-3" : "p-2"} ${index === turn ? "ring-2 ring-gold" : "ring-1 ring-cream/10"}`}
-          >
-            <p className={`truncate text-center font-display font-bold ${many ? "text-sm" : "text-lg"}`}>{player}</p>
+        {players.map((player, index) => {
+          const minus = (
+            <button
+              type="button"
+              aria-label={`Take one ${game.scoreUnit} from ${player}`}
+              onClick={() => props.onScore(index, -1)}
+              className="h-11 min-w-11 shrink-0 rounded-full bg-felt-deep/70 font-display text-2xl font-bold active:bg-felt-deep"
+            >
+              −
+            </button>
+          );
+          const plus = (
+            <button
+              type="button"
+              aria-label={`Give ${player} one ${game.scoreUnit}`}
+              onClick={() => props.onScore(index, 1)}
+              className="h-11 min-w-11 shrink-0 rounded-full bg-cream font-display text-2xl font-bold text-ink active:scale-95"
+            >
+              +
+            </button>
+          );
+          const score = (
             <p
-              className={`text-center font-display font-extrabold tabular-nums leading-none text-gold ${few ? "text-6xl" : many ? "text-4xl" : "text-5xl"}`}
+              className={`min-w-0 text-center font-display font-extrabold tabular-nums leading-none text-gold ${
+                few ? "text-7xl" : wide ? "text-6xl" : "text-5xl"
+              }`}
             >
               {scores[index] ?? 0}
             </p>
-            {many ? null : (
-              <p className="text-center text-xs font-bold uppercase tracking-[0.2em] text-cream/70">{game.scoreUnit}</p>
-            )}
-            <div className={`grid grid-cols-2 ${many ? "mt-1 gap-1" : "mt-2 gap-2"}`}>
-              <button
-                type="button"
-                aria-label={`Take one ${game.scoreUnit} from ${player}`}
-                onClick={() => props.onScore(index, -1)}
-                className="h-11 rounded-full bg-felt-deep/60 font-display text-2xl font-bold active:bg-felt-deep"
+          );
+          return (
+            <div
+              key={player + index}
+              className={`rounded-3xl p-2.5 transition ${
+                index === turn ? "bg-gold/15 ring-[3px] ring-gold" : "bg-felt-light/70 ring-1 ring-cream/10"
+              }`}
+            >
+              <p
+                className={`truncate text-center font-display font-extrabold text-cream ${
+                  wide ? (player.length > 11 ? "text-lg" : "text-xl") : player.length > 8 ? "text-sm" : "text-base"
+                }`}
               >
-                −
-              </button>
-              <button
-                type="button"
-                aria-label={`Give ${player} one ${game.scoreUnit}`}
-                onClick={() => props.onScore(index, 1)}
-                className="h-11 rounded-full bg-cream font-display text-2xl font-bold text-ink active:scale-95"
-              >
-                +
-              </button>
+                {player}
+              </p>
+              {wide ? (
+                <div className="mt-1 flex items-center justify-between gap-1">
+                  {minus}
+                  {score}
+                  {plus}
+                </div>
+              ) : (
+                <>
+                  <div className="mt-1">{score}</div>
+                  <div className="mt-2 grid grid-cols-2 gap-1">
+                    {minus}
+                    {plus}
+                  </div>
+                </>
+              )}
+              {few ? (
+                <p className="mt-1 text-center text-xs font-bold uppercase tracking-[0.2em] text-cream/80">{game.scoreUnit}</p>
+              ) : null}
             </div>
-          </div>
-        ))}
+          );
+        })}
       </section>
 
       <section aria-live="polite" className="card-shadow min-h-28 rounded-3xl bg-paper p-4 text-ink">
-        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-felt">
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-felt">
           {props.thinking ? "Referee is thinking…" : "Referee"}
         </p>
         {props.thinking ? (
@@ -139,8 +170,8 @@ export function PlayScreen(props: Props) {
           </div>
         ) : props.lastExchange ? (
           <div className="mt-1">
-            <p className="text-sm text-ink/60">“{props.lastExchange.q}”</p>
-            <p className="mt-1 font-display text-[22px] font-bold leading-snug tracking-tight">{props.lastExchange.a}</p>
+            <p className="text-base text-ink/70">“{props.lastExchange.q}”</p>
+            <p className="mt-1 font-display text-[26px] font-extrabold leading-[1.2] tracking-tight text-ink">{props.lastExchange.a}</p>
             <div className="mt-2 flex flex-wrap items-center gap-3">
               {props.demo ? (
                 <span className="rounded-full bg-felt/10 px-2 py-0.5 text-xs font-bold text-felt">Sample answer · demo mode</span>
@@ -154,7 +185,7 @@ export function PlayScreen(props: Props) {
             </div>
           </div>
         ) : (
-          <p className="mt-1 text-[15px] leading-snug text-ink/70">
+          <p className="mt-1 text-[17px] leading-snug text-ink/80">
             Hold the mic and ask anything about the rules. For close calls, tap Snap to settle and photograph the table.
           </p>
         )}
@@ -163,100 +194,107 @@ export function PlayScreen(props: Props) {
       <section aria-label="Turn and twist" className="flex flex-1 flex-col justify-center gap-3 py-2">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-gold">Whose turn</p>
-            <p className="truncate font-display text-4xl font-extrabold leading-tight tracking-tight">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">Whose turn</p>
+            <p
+              className={`truncate font-display font-extrabold leading-tight tracking-tight text-cream ${
+                (players[turn] ?? players[0]).length > 7 ? "text-4xl" : "text-5xl"
+              }`}
+            >
               {players[turn] ?? players[0]}
             </p>
           </div>
           <button
             type="button"
             onClick={props.onNextTurn}
-            className="min-h-12 shrink-0 rounded-full bg-cream px-5 font-display text-base font-bold text-ink"
+            aria-label="Next player"
+            className="min-h-12 shrink-0 rounded-full bg-cream px-5 font-display text-lg font-bold text-ink"
           >
-            Next player →
+            Next →
           </button>
         </div>
         {props.activeTwist ? (
           <div className="rounded-2xl bg-ember px-4 py-3 text-paper">
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em]">Twist this round · {props.activeTwist.title}</p>
-            <p className="mt-0.5 text-[17px] font-semibold leading-snug">{props.activeTwist.effect}</p>
+            <p className="text-xs font-bold uppercase tracking-[0.2em]">Twist this round · {props.activeTwist.title}</p>
+            <p className="mt-0.5 text-xl font-bold leading-snug">{props.activeTwist.effect}</p>
           </div>
         ) : (
-          <div className="rounded-2xl border-2 border-dashed border-cream/20 px-4 py-3 text-cream/70">
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em]">No twist this round</p>
-            <p className="mt-0.5 text-[15px] leading-snug">
+          <div className="rounded-2xl border-2 border-dashed border-cream/25 px-4 py-3 text-cream/85">
+            <p className="text-xs font-bold uppercase tracking-[0.2em]">No twist this round</p>
+            <p className="mt-0.5 text-base leading-snug">
               {round < game.rounds && game.twists.length >= round ? "A twist card arrives next round." : "Play it straight."}
             </p>
           </div>
         )}
       </section>
 
-      <section className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-        <label className="flex min-h-14 cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-cream/30 px-2 py-2 text-center text-sm font-bold">
-          <span aria-hidden className="text-xl">◎</span>
-          Snap to settle
-          <input
-            type="file"
-            accept="image/*"
-            capture="environment"
-            className="sr-only"
-            disabled={props.thinking}
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              event.target.value = "";
-              if (file) props.onSnap(file);
-            }}
-          />
-        </label>
-        <button
-          type="button"
-          onPointerDown={down}
-          onPointerUp={props.onHoldEnd}
-          onPointerCancel={props.onHoldEnd}
-          onContextMenu={(event) => event.preventDefault()}
-          disabled={props.thinking}
-          aria-label="Hold to ask the referee"
-          className={`grid h-28 w-28 touch-none select-none place-items-center rounded-full font-display text-[13px] font-extrabold uppercase tracking-wide transition disabled:opacity-50 ${
-            props.recording ? "listening scale-105 bg-gold text-ink" : "bg-cream text-ink card-shadow"
-          }`}
-        >
-          <span className="pointer-events-none flex flex-col items-center gap-1">
-            <span aria-hidden className="text-3xl leading-none">●</span>
-            {props.recording ? "Listening" : "Hold to ask"}
-          </span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setTyping((value) => !value)}
-          className="flex min-h-14 flex-col items-center justify-center rounded-3xl border-2 border-cream/30 px-2 py-2 text-sm font-bold"
-        >
-          <span aria-hidden className="text-xl">⌨</span>
-          Type instead
-        </button>
-      </section>
-
-      {typing ? (
-        <form onSubmit={submit} className="flex gap-2">
-          <input
-            autoFocus
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            placeholder="Can I go again if I miss?"
-            className="min-h-12 flex-1 rounded-full bg-paper px-4 text-ink outline-none ring-gold focus:ring-2"
-          />
-          <Button type="submit" className="min-h-12 px-5 text-base">
-            Ask
-          </Button>
-        </form>
-      ) : null}
-
       <div className="flex items-center gap-3">
         <Button onClick={props.onNextRound} className="flex-1">
           {lastRound ? "Finish the game" : "Next round"}
         </Button>
-        <button type="button" onClick={props.onEnd} className="px-2 text-sm font-bold text-cream/70 underline underline-offset-4">
+        <button type="button" onClick={props.onEnd} className="min-h-11 px-2 text-sm font-bold text-cream/75 underline underline-offset-4">
           End now
         </button>
+      </div>
+
+      <div className="sticky bottom-0 z-20 -mx-5 -mb-[max(1.5rem,env(safe-area-inset-bottom))] grid gap-3 border-t border-cream/10 bg-felt-deep/95 px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur">
+        <section className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+          <label className="flex min-h-16 cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-cream/40 px-2 py-2 text-center text-base font-bold leading-tight">
+            <span aria-hidden className="text-xl">◎</span>
+            Snap to settle
+            <input
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="sr-only"
+              disabled={props.thinking}
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = "";
+                if (file) props.onSnap(file);
+              }}
+            />
+          </label>
+          <button
+            type="button"
+            onPointerDown={down}
+            onPointerUp={props.onHoldEnd}
+            onPointerCancel={props.onHoldEnd}
+            onContextMenu={(event) => event.preventDefault()}
+            disabled={props.thinking}
+            aria-label="Hold to ask the referee"
+            className={`grid h-28 w-28 touch-none select-none place-items-center rounded-full font-display text-[13px] font-extrabold uppercase tracking-wide transition disabled:opacity-50 ${
+              props.recording ? "listening scale-105 bg-gold text-ink" : "bg-cream text-ink card-shadow"
+            }`}
+          >
+            <span className="pointer-events-none flex flex-col items-center gap-1">
+              <span aria-hidden className="text-3xl leading-none">●</span>
+              {props.recording ? "Listening" : "Hold to ask"}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setTyping((value) => !value)}
+            className="flex min-h-16 flex-col items-center justify-center rounded-3xl border-2 border-cream/40 px-2 py-2 text-base font-bold leading-tight"
+          >
+            <span aria-hidden className="text-xl">⌨</span>
+            Type instead
+          </button>
+        </section>
+
+        {typing ? (
+          <form onSubmit={submit} className="flex gap-2">
+            <input
+              autoFocus
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              placeholder="Can I go again if I miss?"
+              className="min-h-12 flex-1 rounded-full bg-paper px-4 text-ink outline-none ring-gold focus:ring-2"
+            />
+            <Button type="submit" className="min-h-12 px-5 text-base">
+              Ask
+            </Button>
+          </form>
+        ) : null}
       </div>
 
       {props.recording ? (
