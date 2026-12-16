@@ -8,7 +8,7 @@ import { useInstallOpen, useTabsVisible } from "@/lib/client/shell";
 import { InstallSheet } from "./shell/InstallSheet";
 import { Splash } from "./shell/Splash";
 import { TabBar } from "./shell/TabBar";
-import { Tour } from "./shell/Tour";
+import { FirstRun } from "./shell/FirstRun";
 
 export function AppChrome() {
   const settings = useSettings();
@@ -39,7 +39,7 @@ export function AppChrome() {
   return (
     <>
       {tabs ? <TabBar /> : null}
-      {tour ? <Tour /> : null}
+      {tour ? <FirstRun /> : null}
       {install ? <InstallSheet /> : null}
       <Splash />
     </>

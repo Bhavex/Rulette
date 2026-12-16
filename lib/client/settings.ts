@@ -15,6 +15,7 @@ export type Settings = {
   referee: RefereeStyle;
   bigText: boolean;
   tourDone: boolean;
+  introSeen: boolean;
   side: Side;
 };
 
@@ -28,6 +29,7 @@ const DEFAULTS: Settings = {
   referee: "dramatic",
   bigText: false,
   tourDone: false,
+  introSeen: false,
   side: "table",
 };
 
