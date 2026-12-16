@@ -3,13 +3,15 @@ import { PITCH_PROMPT, pitchInput } from "@/lib/prompts";
 import { TOO_FEW_OBJECTS, enoughObjects } from "@/lib/objects";
 import { demoPitches } from "@/lib/sampleGames";
 import { pitchSchema } from "@/lib/schemas";
-import type { Pitch, PitchRequest } from "@/lib/types";
+import { pitchRequest, rateLimited, readJson, tooMany } from "@/lib/guard";
+import type { Pitch } from "@/lib/types";
 
 export const maxDuration = 60;
 
 export async function POST(request: Request) {
   try {
-    const body = (await request.json()) as PitchRequest;
+    if (rateLimited(request, "pitch")) return tooMany();
+    const body = pitchRequest(await readJson(request, 64_000));
     if (!enoughObjects(body.objects ?? [])) return errorResponse(new Error(TOO_FEW_OBJECTS), 400);
     if (isDemo()) {
       await wait(700);

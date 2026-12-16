@@ -1,6 +1,7 @@
 import OpenAI from "openai";
 import type { ResponseInputContent } from "openai/resources/responses/responses";
 import DEFAULT_MODELS from "./models.json";
+import { BadRequest } from "./guard";
 
 export type Provider = "openai" | "demo";
 
@@ -96,6 +97,7 @@ export async function structured<T>(options: Request): Promise<T> {
     instructions: options.instructions,
     input: [{ role: "user" as const, content: toResponseContent(options.content) }],
     text: { format: { type: "json_schema" as const, name: options.name, schema: options.schema, strict: true } },
+    store: false,
   };
   if (options.quick) {
     try {
@@ -115,6 +117,7 @@ async function openStream(options: Request) {
     instructions: options.instructions,
     input: [{ role: "user" as const, content: toResponseContent(options.content) }],
     text: { format: { type: "json_schema" as const, name: options.name, schema: options.schema, strict: true } },
+    store: false,
     stream: true as const,
   };
   if (options.quick) {
@@ -136,6 +139,7 @@ export async function* streamStructured(options: Request): AsyncGenerator<string
 }
 
 export function describeError(error: unknown): { message: string; status: number } {
+  if (error instanceof BadRequest) return { message: error.message, status: 400 };
   if (error instanceof ConfigError) return { message: error.message, status: 503 };
   if (error instanceof OpenAI.AuthenticationError)
     return { message: "OpenAI rejected the API key. Check OPENAI_API_KEY on the server.", status: 502 };

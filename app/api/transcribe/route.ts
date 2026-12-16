@@ -1,3 +1,4 @@
+import { AUDIO_MAX, BadRequest, audioFile, rateLimited, tooMany } from "@/lib/guard";
 import { errorResponse, isDemo, models, openai, wait } from "@/lib/ai";
 import { DEMO_QUESTION } from "@/lib/sampleGames";
 
@@ -5,9 +6,10 @@ export const maxDuration = 30;
 
 export async function POST(request: Request) {
   try {
+    if (rateLimited(request, "transcribe")) return tooMany();
+    if (Number(request.headers.get("content-length") ?? 0) > AUDIO_MAX + 100_000) return errorResponse(new BadRequest("That recording is too long. Keep questions under a minute."), 400);
     const form = await request.formData();
-    const audio = form.get("audio");
-    if (!(audio instanceof File) || audio.size === 0) return errorResponse(new Error("No audio received"), 400);
+    const audio = audioFile(form.get("audio"));
     if (isDemo()) {
       await wait(600);
       return Response.json({ text: DEMO_QUESTION, mode: "demo" });

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { exportAll, wipeAll } from "@/lib/client/db";
@@ -33,6 +34,33 @@ const TOGGLES: { key: keyof Settings & ("sound" | "vibrate" | "narrate" | "offli
   { key: "narrate", label: "Narration", hint: "Rulo reads rounds, twists and rulings aloud", group: "feel" },
   { key: "offline", label: "Offline backup", hint: "Ready-made Table games with no internet", group: "app" },
   { key: "bigText", label: "Big text", hint: "Easier to read across the table", group: "app" },
+];
+
+const FAQ: { q: string; a: string }[] = [
+  {
+    q: "Does Rulette need the internet?",
+    a: "The Table side does, because the AI reads your table and invents the game. The Deck side works with no internet, and so does the Table side with Offline backup turned on. Install the app first so it opens offline.",
+  },
+  {
+    q: "What happens to my table photos?",
+    a: "They go to OpenAI only so Rulo can spot the pieces or settle a call. Rulette doesn't keep them, and OpenAI doesn't train on them. The privacy page below has the details.",
+  },
+  {
+    q: "How does Snap to settle work?",
+    a: "When players disagree, tap Snap to settle and photograph the table. Rulo checks the photo against the game's rule for what counts, names what he sees and makes the call.",
+  },
+  {
+    q: "How many people can play?",
+    a: "The Table side takes 2 to 6 players. The Deck side goes up to 10, and only shows card games that suit your group.",
+  },
+  {
+    q: "Can I change how Rulo sounds?",
+    a: "Pick Strict, Dramatic or Chill under Referee style above. Turn Narration off if you want him to stay quiet and just show his calls.",
+  },
+  {
+    q: "Is it free?",
+    a: "Yes. Rulette is a student project with no ads, no accounts and nothing to buy.",
+  },
 ];
 
 function Section({ label, accent, children }: { label: string; accent: string; children: ReactNode }) {
@@ -127,6 +155,7 @@ export function SettingsScreen() {
 
   return (
     <main
+      id="main"
       className={`rise-in mx-auto min-h-dvh w-full max-w-md px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))] ${theme.page}`}
     >
       <div className="flex items-center gap-3">
@@ -213,6 +242,24 @@ export function SettingsScreen() {
             </button>
           </>,
         )}
+      </Section>
+
+      <Section label="Help" accent={theme.accent}>
+        <div className={`overflow-hidden rounded-2xl border-2 ${theme.ring}`}>
+          {FAQ.map((item, index) => (
+            <details key={item.q} className={`group ${index ? `border-t ${theme.cardLine}` : ""}`}>
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 font-bold [&::-webkit-details-marker]:hidden">
+                {item.q}
+                <span aria-hidden className="text-xl leading-none transition-transform group-open:rotate-45">+</span>
+              </summary>
+              <p className={`px-4 pb-4 text-[15px] leading-snug ${theme.soft}`}>{item.a}</p>
+            </details>
+          ))}
+          <Link href="/privacy" className={`flex min-h-14 w-full items-center justify-between border-t px-4 text-left font-bold active:bg-ink/5 ${theme.cardLine}`}>
+            Privacy: what goes where
+            <Icon name="right" size={18} />
+          </Link>
+        </div>
       </Section>
 
       <Section label="Your data" accent={theme.accent}>

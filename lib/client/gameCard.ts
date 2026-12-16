@@ -173,7 +173,7 @@ export async function renderGameCard(input: CardInput): Promise<Blob> {
   context.fillText("Rulette invents the game.", 80, HEIGHT - 122);
   context.fillStyle = "rgba(30,27,24,0.7)";
   context.font = `400 26px ${BODY}`;
-  context.fillText(input.url ? "Scan to play  ·  The Future Fair 2026" : "The Future Fair 2026", 80, HEIGHT - 80);
+  context.fillText(input.url ? "Scan to play  ·  Made with Rulette" : "Made with Rulette", 80, HEIGHT - 80);
 
   return new Promise((resolve, reject) =>
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Could not draw the card"))), "image/png"),

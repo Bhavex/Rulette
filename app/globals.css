@@ -864,7 +864,7 @@ html.big-text {
 }
 
 .intro-type {
-  animation: intro-type 1.1s steps(38) 6s both;
+  animation: intro-type 1.1s steps(var(--chars)) 6s both;
 }
 
 @keyframes intro-pop {

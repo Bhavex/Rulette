@@ -11,6 +11,7 @@ export function TabPage({ title, children }: { title: string; children: ReactNod
   const theme = THEME[useSettings().side];
   return (
     <main
+      id="main"
       className={`mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))] ${theme.page}`}
     >
       <ShowTabs />

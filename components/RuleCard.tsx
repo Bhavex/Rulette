@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import type { Game, ObjectRole } from "@/lib/types";
+import { Icon } from "./Icon";
 
 export const MECHANIC_LABEL: Record<string, string> = {
   flick_and_aim: "Flick & aim",
@@ -126,6 +127,8 @@ export function RuleCard({
         )
       ) : null}
 
+      {!writing && game.name && rules.length ? <CopyRules game={game} setup={setup} rules={rules} houseRules={houseRules} /> : null}
+
       {writing ? (
         <div className="mt-5 space-y-2">
           <div className="shimmer h-4 w-full rounded" />
@@ -169,5 +172,38 @@ function Section({ title, compact = false, children }: { title: string; compact?
       <h3 className="mb-2 text-[11px] font-bold font-mono uppercase tracking-[0.06em] text-ink/50">{title}</h3>
       {children}
     </section>
+  );
+}
+
+export function rulesText(game: Partial<Game>, setup: string[], rules: string[], houseRules: string[]) {
+  const lines = [game.name ?? "Rulette game", game.hook ?? "", "", "Set up the table:", ...setup.map((step, index) => `${index + 1}. ${step}`), "", "Then play:", ...rules.map((rule, index) => `${index + 1}. ${rule}`)];
+  if (houseRules.length) lines.push("", "House rules:", ...houseRules.map((rule) => `- ${rule}`));
+  if (game.winCondition) lines.push("", `How to win: ${game.winCondition}`);
+  lines.push("", "Made with Rulette: https://rulette-steel.vercel.app");
+  return lines.filter((line, index, all) => line || all[index - 1]).join("\n").trim();
+}
+
+function CopyRules({ game, setup, rules, houseRules }: { game: Partial<Game>; setup: string[]; rules: string[]; houseRules: string[] }) {
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  async function copy() {
+    const text = rulesText(game, setup, rules, houseRules);
+    try {
+      await navigator.clipboard.writeText(text);
+      setState("copied");
+    } catch {
+      setState("failed");
+    }
+    setTimeout(() => setState("idle"), 2200);
+  }
+  return (
+    <button
+      type="button"
+      onClick={copy}
+      aria-live="polite"
+      className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-ink px-4 text-sm font-bold active:bg-ink/5"
+    >
+      <Icon name={state === "copied" ? "check" : "copy"} size={16} />
+      {state === "copied" ? "Copied. Paste it in your group chat" : state === "failed" ? "Couldn't copy on this browser" : "Copy rules"}
+    </button>
   );
 }

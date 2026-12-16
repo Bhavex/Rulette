@@ -3,14 +3,15 @@ import { REFEREE_PROMPT, refereeInput } from "@/lib/prompts";
 import { STYLE_RULE } from "@/lib/referee";
 import { demoRuling } from "@/lib/sampleGames";
 import { rulingSchema } from "@/lib/schemas";
-import type { RefereeRequest, Ruling } from "@/lib/types";
+import { rateLimited, readJson, refereeRequest, tooMany } from "@/lib/guard";
+import type { Ruling } from "@/lib/types";
 
 export const maxDuration = 60;
 
 export async function POST(request: Request) {
   try {
-    const body = (await request.json()) as RefereeRequest;
-    if (!body.game || !body.question?.trim()) return errorResponse(new Error("Ask the referee a question"), 400);
+    if (rateLimited(request, "referee")) return tooMany();
+    const body = refereeRequest(await readJson(request, 3_300_000));
     if (isDemo()) {
       await wait(900);
       return Response.json({ ...demoRuling(body), mode: "demo" });

@@ -3,6 +3,7 @@ import { GAME_PROMPT, ROUNDS_BY_MINUTES, gameInput } from "@/lib/prompts";
 import { TOO_FEW_OBJECTS, enoughObjects } from "@/lib/objects";
 import { demoGame } from "@/lib/sampleGames";
 import { gameSchema } from "@/lib/schemas";
+import { gameRequest, rateLimited, readJson, tooMany } from "@/lib/guard";
 import type { GameRequest } from "@/lib/types";
 
 export const maxDuration = 60;
@@ -11,7 +12,8 @@ const encoder = new TextEncoder();
 
 export async function POST(request: Request) {
   try {
-    const body = (await request.json()) as GameRequest;
+    if (rateLimited(request, "generate")) return tooMany();
+    const body = gameRequest(await readJson(request, 64_000));
     if (!enoughObjects(body.objects ?? [])) return errorResponse(new Error(TOO_FEW_OBJECTS), 400);
     if (!body.players?.length) return errorResponse(new Error("Add at least two players"), 400);
     return isDemo() ? demoStream(body) : await liveStream(body);

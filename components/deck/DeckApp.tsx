@@ -75,6 +75,7 @@ function defaultNames(game: DeckGame, players: number) {
 function Velvet({ children, className = "", tabs = false }: { children: ReactNode; className?: string; tabs?: boolean }) {
   return (
     <main
+      id="main"
       className={`velvet mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pt-[max(1.25rem,env(safe-area-inset-top))] text-ink ${
         tabs ? "pb-[calc(6.5rem+env(safe-area-inset-bottom))]" : "pb-[max(1.5rem,env(safe-area-inset-bottom))]"
       } ${className}`}

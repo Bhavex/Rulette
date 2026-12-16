@@ -7,8 +7,8 @@ export function Welcome({ onPlay, onSkip }: { onPlay: () => void; onSkip: () => 
     <div role="dialog" aria-modal="true" aria-label="Welcome to Rulette" className="felt fixed inset-0 z-[95] overflow-y-auto">
       <div className="mx-auto flex min-h-full max-w-md flex-col px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]">
         <div className="flex items-center justify-between border-b-2 border-ink pb-2.5 font-mono text-[11px] font-bold uppercase">
-          <span>No. 01</span>
-          <span>The Future Fair · 2026</span>
+          <span>Party games · Table &amp; Deck</span>
+          <span>Refereed by Rulo</span>
         </div>
         <h1 className="mt-3 font-display text-[clamp(64px,22vw,88px)] font-black leading-[0.9] tracking-[-0.04em]">
           Rulette<span className="text-riso">.</span>

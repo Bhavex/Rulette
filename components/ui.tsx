@@ -29,6 +29,7 @@ export function Button({
 export function Screen({ children, className = "", tabs = false }: { children: ReactNode; className?: string; tabs?: boolean }) {
   return (
     <main
+      id="main"
       className={`felt mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pt-[max(1.25rem,env(safe-area-inset-top))] ${
         tabs ? "pb-[calc(6.5rem+env(safe-area-inset-bottom))]" : "pb-[max(1.5rem,env(safe-area-inset-bottom))]"
       } ${className}`}

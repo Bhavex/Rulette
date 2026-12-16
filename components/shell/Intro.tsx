@@ -21,7 +21,7 @@ const CARDS = [
 ];
 
 const NAME = "Rulette";
-const TAG = "No. 01 · party games from your pockets";
+const TAG = "Party games from your pockets";
 
 function vars(values: Record<string, string>) {
   return values as CSSProperties;

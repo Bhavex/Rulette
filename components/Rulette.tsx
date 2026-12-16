@@ -956,7 +956,7 @@ export default function Rulette() {
         <div className="preserve-3d relative">
         <img
           src={SAMPLE_TABLE_PHOTO}
-          alt=""
+          alt="A table with coins, a key, a pen, an eraser and a steel cup, ready to become a game"
           className="deal aspect-[16/10] w-full rotate-[-3deg] rounded-[22px] object-cover card-shadow"
           style={{ transform: "translateZ(0px)" }}
         />
