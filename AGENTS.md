@@ -7,7 +7,7 @@ Rulette is a phone-first web app for The Future Fair hackathon (submission deadl
 - `npm run dev` starts the app on port 3000. It needs `OPENAI_API_KEY`; set `TM_DEMO=1` for demo mode.
 - `npm run models` lists the models the key can call and checks the `TM_*_MODEL` settings.
 - `npm run build` must pass before every push.
-- `npx tsc --noEmit` and `npx eslint .` must both be clean.
+- `npx tsc --noEmit` and `npx eslint .` must both be clean. GitHub Actions runs both plus the build on every push.
 
 ## Where things live
 
@@ -16,6 +16,7 @@ Rulette is a phone-first web app for The Future Fair hackathon (submission deadl
 | `lib/prompts.ts` | Scan, game and referee prompts; rounds per length | Adya |
 | `lib/examples.ts` | Few-shot example games fed to the generator | Adya |
 | `lib/schemas.ts` | Strict JSON schemas for structured outputs | Adya |
+| `lib/guard.ts` | Per-IP rate limits and request checks for every AI route; call it first in each route | Shared |
 | `lib/ai.ts` | OpenAI client, model IDs from env (defaults in `lib/models.json`), demo-mode switch, error messages | Adya |
 | `app/api/*` | `scan`, `generate` (streams JSON text), `referee`, `transcribe`, `speak`, `status` | Adya |
 | `lib/sampleGames.ts` | Demo table, 3 backup games, canned rulings | Adya |
