@@ -1,3 +1,6 @@
+"use client";
+
+import { useDrowsy } from "@/lib/client/drowsy";
 import type { RefereeStyle } from "@/lib/referee";
 
 export type RuloMood = "idle" | "listening" | "thinking" | "ruling" | "celebrating";
@@ -17,8 +20,24 @@ const ARMS: Record<RuloMood, string> = {
 function Eyes({ dx = 0, dy = 0, r = 2.8, blink = false }: { dx?: number; dy?: number; r?: number; blink?: boolean }) {
   return (
     <g className={blink ? "rulo-blink" : undefined} style={{ transformOrigin: "60px 43px" }}>
-      <circle cx={52 + dx} cy={43 + dy} r={r} fill={INK} />
-      <circle cx={68 + dx} cy={43 + dy} r={r} fill={INK} />
+      <g className={blink ? "rulo-look" : undefined}>
+        <circle cx={52 + dx} cy={43 + dy} r={r} fill={INK} />
+        <circle cx={68 + dx} cy={43 + dy} r={r} fill={INK} />
+      </g>
+    </g>
+  );
+}
+
+function Asleep() {
+  return (
+    <g>
+      <path d="M47 43 Q51.5 47 56 43 M64 43 Q68.5 47 73 43" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />
+      <ellipse className="rulo-snore" cx="60" cy="53" rx="3" ry="2.2" fill={INK} style={{ transformOrigin: "60px 53px" }} />
+      <g fontFamily="var(--font-display, serif)" fontWeight="900" fill={INK}>
+        <text className="rulo-z" x="88" y="22" fontSize="13">z</text>
+        <text className="rulo-z" x="96" y="12" fontSize="17" style={{ animationDelay: "1s" }}>z</text>
+        <text className="rulo-z" x="104" y="0" fontSize="21" style={{ animationDelay: "2s", fill: "var(--accent, #d9361f)" }}>Z</text>
+      </g>
     </g>
   );
 }
@@ -120,15 +139,20 @@ export function Rulo({
   const arms = style === "dramatic" && mood === "ruling" ? "M40 70 L16 58 M80 70 L104 58" : style === "chill" && mood !== "celebrating" && mood !== "listening" && mood !== "thinking" ? "M40 72 L30 92 M80 72 L74 92" : ARMS[mood];
   const card = mood === "ruling" && style === "strict";
   const fill = { fill: "var(--accent, #d9361f)" };
+  const drowsy = useDrowsy(mood === "idle");
+  const asleep = mood === "idle" && drowsy.asleep;
+  const body = asleep ? "rulo-doze" : mood === "celebrating" ? "" : "rulo-breathe";
   return (
     <span
       role="img"
       aria-label={`Rulo the referee, ${mood}`}
-      className={`relative inline-grid shrink-0 place-items-center ${mood === "celebrating" ? "rulo-bounce" : mood === "listening" ? "rulo-tilt" : ""} ${className}`}
+      key={mood === "idle" && drowsy.woke && !asleep ? `woke-${drowsy.woke}` : "rulo"}
+      className={`relative inline-grid shrink-0 place-items-center ${mood === "celebrating" ? "rulo-bounce" : mood === "listening" ? "rulo-tilt" : mood === "idle" && drowsy.woke && !asleep ? "rulo-jolt" : ""} ${className}`}
       style={{ width: size, height: size }}
     >
       <svg viewBox="-14 -12 148 148" width={size} height={size} className="relative overflow-visible">
         <ellipse cx="60" cy="120" rx="30" ry="4" fill={INK} opacity="0.2" />
+        <g className={body} style={{ transformOrigin: "60px 118px" }}>
         <path d="M51 98 L48 116 M69 98 L72 116" stroke={INK} strokeWidth="3.5" strokeLinecap="round" />
         <ellipse cx="45" cy="117" rx="6" ry="3.2" fill={INK} />
         <ellipse cx="75" cy="117" rx="6" ry="3.2" fill={INK} />
@@ -141,7 +165,8 @@ export function Rulo({
         <circle cx="60" cy="37" r="22" fill={PAPER} stroke={INK} strokeWidth="3" />
         <path d="M38.5 33 Q40 14 60 14.5 Q80 14 81.5 33 Z" fill={INK} />
         <path d="M60 33 L92 31" stroke={INK} strokeWidth="5" strokeLinecap="round" />
-        <Face mood={mood} style={style} />
+        {asleep ? <Asleep /> : <Face mood={mood} style={style} />}
+        </g>
       </svg>
     </span>
   );

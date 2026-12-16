@@ -128,11 +128,11 @@ export function PlayScreen(props: Props) {
           );
           const score = (
             <p
-              className={`mt-1 text-center font-display font-extrabold tabular-nums leading-none text-riso ${
+              className={`relative mt-1 text-center font-display font-extrabold tabular-nums leading-none text-riso ${
                 few ? "text-6xl" : wide ? "text-5xl" : "text-4xl"
               }`}
             >
-              {scores[index] ?? 0}
+              <FlapNumber value={scores[index] ?? 0} />
             </p>
           );
           return (
@@ -328,16 +328,46 @@ export function PlayScreen(props: Props) {
 
       {props.twistReveal ? (
         <div className="fixed inset-0 z-50 grid place-items-center bg-felt-deep/85 p-6 backdrop-blur-sm">
-          <div className="twist-flip card-shadow w-full max-w-sm rounded-[28px] bg-ember p-6 text-paper">
+          <div className="twist-in card-shadow relative w-full max-w-sm overflow-hidden rounded-[28px] bg-ember p-6 text-paper">
             <p className="text-xs font-bold font-mono uppercase tracking-[0.06em]">Twist card · Round {round}</p>
             <h2 className="mt-2 font-display text-4xl font-extrabold leading-none">{props.twistReveal.title}</h2>
             <p className="mt-3 text-lg leading-snug">{props.twistReveal.effect}</p>
             <Button variant="paper" onClick={props.onDismissTwist} className="mt-6 w-full">
               Got it
             </Button>
+            <span aria-hidden className="twist-back halftone pointer-events-none absolute inset-0 z-10 grid place-items-center bg-riso">
+              <span className="rounded-xl border-[3px] border-ink bg-paper px-4 py-2 font-display text-3xl font-black text-ink">TWIST</span>
+            </span>
           </div>
         </div>
       ) : null}
     </Screen>
+  );
+}
+
+function FlapNumber({ value }: { value: number }) {
+  const [shown, setShown] = useState(value);
+  const [delta, setDelta] = useState<{ amount: number; id: number } | null>(null);
+  if (value !== shown) {
+    setDelta({ amount: value - shown, id: (delta?.id ?? 0) + 1 });
+    setShown(value);
+  }
+  return (
+    <>
+      <span key={shown} className={delta ? "flap" : undefined}>
+        {shown}
+      </span>
+      {delta ? (
+        <span
+          key={`splat-${delta.id}`}
+          aria-hidden
+          className={`splat pointer-events-none absolute left-1/2 top-0 grid min-w-11 place-items-center rounded-[46%_54%_40%_60%/55%_45%_55%_45%] border-2 border-ink px-2 py-1 font-display text-lg font-black ${
+            delta.amount > 0 ? "bg-riso text-paper" : "bg-paper text-ink"
+          }`}
+        >
+          {delta.amount > 0 ? `+${delta.amount}` : delta.amount}
+        </span>
+      ) : null}
+    </>
   );
 }

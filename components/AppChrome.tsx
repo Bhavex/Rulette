@@ -21,6 +21,10 @@ export function AppChrome() {
   }, [settings.bigText]);
 
   useEffect(() => {
+    document.documentElement.classList.toggle("calm", settings.calm);
+  }, [settings.calm]);
+
+  useEffect(() => {
     window.addEventListener("pointerdown", unlockSound, { once: true, capture: true });
     window.addEventListener("keydown", unlockSound, { once: true, capture: true });
     return () => {
