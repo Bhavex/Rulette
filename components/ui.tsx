@@ -4,10 +4,10 @@ import { Icon } from "./Icon";
 type Variant = "primary" | "ghost" | "paper" | "danger";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-gold text-ink shadow-[0_10px_30px_-12px_rgba(244,182,63,0.8)] active:translate-y-px",
-  ghost: "border-2 border-cream/30 text-cream active:bg-cream/10",
-  paper: "bg-paper text-ink card-shadow active:translate-y-px",
-  danger: "bg-ember text-paper active:translate-y-px",
+  primary: "print-button bg-[var(--accent)] text-paper",
+  ghost: "border-2 border-ink bg-paper/60 text-ink active:bg-sun",
+  paper: "print-button bg-paper text-ink",
+  danger: "print-button bg-ember text-paper",
 };
 
 export function Button({
@@ -18,7 +18,7 @@ export function Button({
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
   return (
     <button
-      className={`inline-flex min-h-14 items-center justify-center gap-2 rounded-full px-6 font-display text-lg font-bold tracking-tight transition disabled:opacity-40 ${variants[variant]} ${className}`}
+      className={`inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl px-6 font-display text-lg font-extrabold tracking-tight disabled:opacity-40 ${variants[variant]} ${className}`}
       {...props}
     >
       {children}
@@ -39,7 +39,7 @@ export function Screen({ children, className = "", tabs = false }: { children: R
 }
 
 export function Eyebrow({ children }: { children: ReactNode }) {
-  return <p className="font-sans text-xs font-bold uppercase tracking-[0.2em] text-gold">{children}</p>;
+  return <p className="font-mono text-xs font-bold font-mono uppercase tracking-[0.06em] text-riso">{children}</p>;
 }
 
 export function Segmented<T extends string | number>({
@@ -62,11 +62,11 @@ export function Segmented<T extends string | number>({
             onClick={() => onChange(option.value)}
             aria-pressed={active}
             className={`rounded-2xl border-2 px-3 py-3 text-left transition ${
-              active ? "border-gold bg-gold/15" : "border-cream/15 bg-felt-deep/40"
+              active ? "border-ink bg-sun shadow-[3px_3px_0_var(--accent)]" : "border-ink/60 bg-paper"
             }`}
           >
             <span className="block font-display text-lg font-bold">{option.label}</span>
-            {option.hint ? <span className="block text-xs text-cream/70">{option.hint}</span> : null}
+            {option.hint ? <span className="block text-xs text-ink/70">{option.hint}</span> : null}
           </button>
         );
       })}
@@ -89,18 +89,18 @@ export function ErrorNote({
     <div
       role="alert"
       className={`rounded-2xl border px-4 py-3 text-sm ${
-        floating ? "card-shadow border-ember bg-felt-deep text-cream" : "mt-4 border-ember/60 bg-ember/15"
+        floating ? "border-2 border-ink bg-paper text-ink shadow-[4px_4px_0_var(--color-ember)]" : "mt-4 border-2 border-ember bg-paper"
       }`}
     >
       <p>{message}</p>
       <div className="mt-1 flex flex-wrap gap-4">
         {action ? (
-          <button type="button" onClick={action.onClick} className="min-h-9 font-bold text-gold underline underline-offset-4">
+          <button type="button" onClick={action.onClick} className="min-h-9 font-bold text-ember underline underline-offset-4">
             {action.label}
           </button>
         ) : null}
         {onDismiss ? (
-          <button type="button" onClick={onDismiss} className="min-h-9 font-bold text-cream/80 underline underline-offset-4">
+          <button type="button" onClick={onDismiss} className="min-h-9 font-bold text-ink/80 underline underline-offset-4">
             Dismiss
           </button>
         ) : null}
@@ -111,7 +111,7 @@ export function ErrorNote({
 
 export function DemoBadge({ label = "Demo" }: { label?: string }) {
   return (
-    <span className="whitespace-nowrap rounded-full border border-gold/50 bg-gold/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-gold">
+    <span className="whitespace-nowrap rounded-md border-2 border-ink bg-sun px-2 py-0.5 font-mono text-[11px] font-bold uppercase text-ink">
       {label}
     </span>
   );
@@ -121,7 +121,7 @@ export function TopBar({ back, badge, menu }: { back?: { label: string; onClick:
   return (
     <div className="flex min-h-11 items-center justify-between gap-2">
       {back ? (
-        <button type="button" onClick={back.onClick} className="min-h-11 pr-2 text-sm font-bold text-cream/70">
+        <button type="button" onClick={back.onClick} className="min-h-11 pr-2 text-sm font-bold text-ink/70">
           <Icon name="left" size={16} className="mr-1 -mt-0.5" />
           {back.label}
         </button>

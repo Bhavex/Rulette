@@ -7,11 +7,11 @@ import { Rulo } from "./Rulo";
 
 export function RefereePicker({ tone = "table" }: { tone?: "table" | "deck" }) {
   const current = useSettings().referee;
-  const on = tone === "table" ? "bg-gold text-ink" : "bg-brass text-velvet-deep";
-  const off = tone === "table" ? "border-2 border-cream/20 text-cream" : "border-2 border-ivory/20 text-ivory";
+  const on = tone === "table" ? "bg-sun text-ink" : "bg-cobalt text-paper";
+  const off = tone === "table" ? "border-2 border-ink text-ink" : "border-2 border-ink text-ink";
   return (
     <div>
-      <p className={`text-[11px] font-bold uppercase tracking-[0.22em] ${tone === "table" ? "text-gold" : "text-brass"}`}>Referee style</p>
+      <p className={`text-[11px] font-bold font-mono uppercase tracking-[0.06em] ${tone === "table" ? "text-riso" : "text-cobalt"}`}>Referee style</p>
       <div className="mt-2 grid grid-cols-3 gap-2">
         {(Object.keys(STYLE_LABEL) as RefereeStyle[]).map((style) => {
           const active = style === current;

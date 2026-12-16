@@ -2,116 +2,108 @@ import type { RefereeStyle } from "@/lib/referee";
 
 export type RuloMood = "idle" | "listening" | "thinking" | "ruling" | "celebrating";
 
-const INK = "#1d1a16";
+const INK = "#1e1b18";
+const PAPER = "#f8f3e8";
+const SUN = "#ffd23f";
 
-function Brows({ style, mood }: { style: RefereeStyle; mood: RuloMood }) {
-  if (mood === "celebrating") return null;
-  const lift = mood === "listening" ? -5 : 0;
-  if (style === "strict") {
-    return (
-      <g stroke={INK} strokeWidth="5" strokeLinecap="round">
-        <path d={`M30 ${40 + lift} L48 ${42 + lift}`} />
-        <path d={`M72 ${42 + lift} L90 ${40 + lift}`} />
-      </g>
-    );
-  }
-  if (style === "dramatic") {
-    return (
-      <g stroke={INK} strokeWidth="4.5" strokeLinecap="round" fill="none">
-        <path d={`M29 ${42 + lift} Q39 ${30 + lift} 49 ${38 + lift}`} />
-        <path d={`M71 ${38 + lift} Q81 ${30 + lift} 91 ${42 + lift}`} />
-      </g>
-    );
-  }
+const ARMS: Record<RuloMood, string> = {
+  idle: "M40 72 L30 92 M80 72 L90 92",
+  listening: "M40 72 L30 92 M80 70 Q96 58 84 42",
+  thinking: "M40 72 L30 92 M80 72 Q92 70 72 56",
+  ruling: "M40 72 L30 92 M80 70 L98 46",
+  celebrating: "M40 70 L22 46 M80 70 L98 46",
+};
+
+function Eyes({ dx = 0, dy = 0, r = 2.8, blink = false }: { dx?: number; dy?: number; r?: number; blink?: boolean }) {
   return (
-    <g stroke={INK} strokeWidth="4" strokeLinecap="round" fill="none">
-      <path d={`M31 ${41 + lift} Q40 ${38 + lift} 48 ${41 + lift}`} />
-      <path d={`M72 ${41 + lift} Q80 ${38 + lift} 89 ${41 + lift}`} />
+    <g className={blink ? "rulo-blink" : undefined} style={{ transformOrigin: "60px 43px" }}>
+      <circle cx={52 + dx} cy={43 + dy} r={r} fill={INK} />
+      <circle cx={68 + dx} cy={43 + dy} r={r} fill={INK} />
     </g>
   );
 }
 
-function Eyes({ style, mood }: { style: RefereeStyle; mood: RuloMood }) {
+function Face({ mood, style }: { mood: RuloMood; style: RefereeStyle }) {
+  const accent = { stroke: "var(--accent, #d9361f)" };
   if (mood === "celebrating") {
     return (
-      <g stroke={INK} strokeWidth="5" strokeLinecap="round" fill="none">
-        <path d="M31 57 Q39 47 47 57" />
-        <path d="M73 57 Q81 47 89 57" />
+      <g>
+        <path d="M48 45 Q52 39 56 45 M64 45 Q68 39 72 45" fill="none" stroke={INK} strokeWidth="2.8" strokeLinecap="round" />
+        <path d="M51 49 Q60 62 69 49 Z" fill={INK} />
+        <path d="M14 36 L8 30 M20 26 L18 18 M106 36 L112 30 M100 26 L102 18" style={accent} strokeWidth="3" strokeLinecap="round" />
       </g>
     );
   }
-  const look = mood === "thinking" ? { x: 4, y: -4 } : { x: 0, y: 0 };
-  const big = mood === "listening";
-  const ry = style === "chill" && mood !== "listening" ? 5 : big ? 9 : 7.5;
-  return (
-    <g className={mood === "idle" ? "rulo-blink" : undefined} style={{ transformOrigin: "60px 56px" }}>
-      <ellipse cx={39 + look.x} cy={56 + look.y} rx={big ? 7.5 : 6} ry={ry} fill={INK} />
-      <ellipse cx={81 + look.x} cy={56 + look.y} rx={big ? 7.5 : 6} ry={ry} fill={INK} />
-      <circle cx={41 + look.x} cy={53 + look.y} r="2" fill="#fff" />
-      <circle cx={83 + look.x} cy={53 + look.y} r="2" fill="#fff" />
-      {style === "chill" && mood !== "listening" ? (
-        <g stroke={INK} strokeWidth="3" strokeLinecap="round">
-          <path d={`M31 ${51 + look.y} L47 ${51 + look.y}`} />
-          <path d={`M73 ${51 + look.y} L89 ${51 + look.y}`} />
+  if (mood === "listening") {
+    return (
+      <g>
+        <Eyes r={3.4} />
+        <ellipse cx="60" cy="52" rx="3" ry="3.6" fill={INK} />
+        <path d="M98 30 Q104 38 98 46 M106 24 Q114 38 106 52" fill="none" style={accent} strokeWidth="3" strokeLinecap="round" />
+      </g>
+    );
+  }
+  if (mood === "thinking") {
+    return (
+      <g>
+        <Eyes dx={2} dy={-3} />
+        <path d="M53 52 L66 50" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />
+        <circle className="rulo-dot" cx="96" cy="10" r="5" fill={PAPER} stroke={INK} strokeWidth="2.5" />
+        <circle className="rulo-dot" cx="106" cy="0" r="3.5" fill={PAPER} stroke={INK} strokeWidth="2.5" style={{ animationDelay: "200ms" }} />
+      </g>
+    );
+  }
+  if (style === "chill") {
+    return (
+      <g>
+        <rect x="45" y="38" width="13" height="9" rx="3" fill={INK} />
+        <rect x="62" y="38" width="13" height="9" rx="3" fill={INK} />
+        <path d="M58 41 L62 41" stroke={INK} strokeWidth="2.5" />
+        <g className={mood === "ruling" ? "rulo-talk" : undefined} style={{ transformOrigin: "60px 52px" }}>
+          {mood === "ruling" ? (
+            <path d="M53 50 Q60 58 67 50 Z" fill={INK} />
+          ) : (
+            <path d="M53 52 Q60 56 67 51" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />
+          )}
         </g>
-      ) : null}
-    </g>
-  );
-}
-
-function Mouth({ style, mood }: { style: RefereeStyle; mood: RuloMood }) {
-  if (mood === "celebrating") {
-    return (
-      <g>
-        <path d="M40 72 Q60 98 80 72 Z" fill={INK} />
-        <path d="M50 84 Q60 90 70 84 Q60 94 50 84 Z" fill="#e8553a" />
       </g>
     );
   }
-  if (mood === "listening") return <ellipse cx="60" cy="80" rx="6" ry="7" fill={INK} />;
-  if (mood === "thinking") return <path d="M48 80 L70 76" stroke={INK} strokeWidth="5" strokeLinecap="round" />;
-  if (mood === "ruling") {
-    return (
-      <g className="rulo-talk" style={{ transformOrigin: "60px 78px" }}>
-        <path d={style === "strict" ? "M46 74 L74 74 L70 84 L50 84 Z" : "M44 73 Q60 92 76 73 Z"} fill={INK} />
-      </g>
-    );
-  }
-  if (style === "strict") return <path d="M47 79 L73 79" stroke={INK} strokeWidth="5" strokeLinecap="round" />;
-  return <path d={style === "chill" ? "M46 76 Q60 88 74 76" : "M45 75 Q60 90 75 75"} stroke={INK} strokeWidth="5" strokeLinecap="round" fill="none" />;
-}
-
-function Accessory({ style }: { style: RefereeStyle }) {
   if (style === "strict") {
     return (
       <g>
-        <path d="M20 104 Q60 126 100 104 L100 120 L20 120 Z" fill="#fffaf0" />
-        {[28, 44, 60, 76, 92].map((x) => (
-          <rect key={x} x={x - 4} y="104" width="8" height="16" fill={INK} />
-        ))}
-        <path d="M74 110 Q86 114 94 104" stroke={INK} strokeWidth="2" fill="none" />
-        <rect x="92" y="96" width="18" height="11" rx="4.5" fill="#c9ced3" stroke={INK} strokeWidth="2" />
-        <circle cx="105" cy="101.5" r="2.2" fill={INK} />
+        <path d="M47 37 L56 37 M64 37 L73 37" stroke={INK} strokeWidth="2.8" strokeLinecap="round" />
+        <Eyes blink={mood === "idle"} />
+        {mood === "ruling" ? (
+          <g>
+            <rect x="55" y="49" width="12" height="7" rx="3.5" fill="#bfc4c9" stroke={INK} strokeWidth="2.2" />
+            <path d="M70 52 L80 50" stroke={INK} strokeWidth="1.8" />
+          </g>
+        ) : (
+          <path d="M54 52 L66 52" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />
+        )}
       </g>
     );
   }
   if (style === "dramatic") {
     return (
       <g>
-        <path d="M60 106 L42 96 L42 116 Z M60 106 L78 96 L78 116 Z" fill="#e8553a" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
-        <circle cx="60" cy="106" r="5" fill="#b9361f" stroke={INK} strokeWidth="2.5" />
-        <path d="M100 16 L103 24 L111 27 L103 30 L100 38 L97 30 L89 27 L97 24 Z" fill="#fff" />
-        <path d="M16 30 L18 35 L23 37 L18 39 L16 44 L14 39 L9 37 L14 35 Z" fill="#fff" opacity="0.8" />
+        <path d="M46 37 Q51 31 56 36 M64 36 Q69 31 74 37" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />
+        <Eyes r={3.2} blink={mood === "idle"} />
+        <g className={mood === "ruling" ? "rulo-talk" : undefined} style={{ transformOrigin: "60px 52px" }}>
+          {mood === "ruling" ? (
+            <path d="M53 50 Q60 60 67 50 Z" fill={INK} />
+          ) : (
+            <path d="M53 51 Q60 57 67 51" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />
+          )}
+        </g>
+        {mood === "ruling" ? (
+          <path d="M8 50 L0 46 M8 60 L-2 60 M112 50 L120 46 M112 60 L122 60" style={accent} strokeWidth="3" strokeLinecap="round" />
+        ) : null}
       </g>
     );
   }
-  return (
-    <g fill="none" stroke={INK} strokeWidth="6" strokeLinecap="round">
-      <path d="M14 60 Q14 6 60 6 Q106 6 106 60" />
-      <rect x="4" y="52" width="16" height="26" rx="7" fill="#5fc4c0" strokeWidth="3" />
-      <rect x="100" y="52" width="16" height="26" rx="7" fill="#5fc4c0" strokeWidth="3" />
-    </g>
-  );
+  return null;
 }
 
 export function Rulo({
@@ -125,6 +117,9 @@ export function Rulo({
   size?: number;
   className?: string;
 }) {
+  const arms = style === "dramatic" && mood === "ruling" ? "M40 70 L16 58 M80 70 L104 58" : style === "chill" && mood !== "celebrating" && mood !== "listening" && mood !== "thinking" ? "M40 72 L30 92 M80 72 L74 92" : ARMS[mood];
+  const card = mood === "ruling" && style === "strict";
+  const fill = { fill: "var(--accent, #d9361f)" };
   return (
     <span
       role="img"
@@ -132,35 +127,21 @@ export function Rulo({
       className={`relative inline-grid shrink-0 place-items-center ${mood === "celebrating" ? "rulo-bounce" : mood === "listening" ? "rulo-tilt" : ""} ${className}`}
       style={{ width: size, height: size }}
     >
-      {mood === "listening" ? <span className="mic-pulse absolute inset-[8%] rounded-full" /> : null}
-      <svg viewBox="0 0 120 120" width={size} height={size} className="relative overflow-visible">
-        <defs>
-          <radialGradient id="rulo-gold" cx="0.38" cy="0.3" r="0.8">
-            <stop offset="0" stopColor="#ffe08a" />
-            <stop offset="0.5" stopColor="#f4b63f" />
-            <stop offset="1" stopColor="#c48a22" />
-          </radialGradient>
-        </defs>
-        <ellipse cx="60" cy="112" rx="34" ry="5" fill="#000" opacity="0.18" />
-        <circle cx="60" cy="62" r="48" fill="url(#rulo-gold)" stroke={INK} strokeWidth="3.5" />
-        <circle cx="60" cy="62" r="41" fill="none" stroke="#fff" strokeOpacity="0.35" strokeWidth="2.5" />
-        {mood === "celebrating" ? (
-          <g fill="#f08a6c" opacity="0.7">
-            <ellipse cx="28" cy="70" rx="7" ry="4.5" />
-            <ellipse cx="92" cy="70" rx="7" ry="4.5" />
-          </g>
-        ) : null}
-        <Brows style={style} mood={mood} />
-        <Eyes style={style} mood={mood} />
-        <Mouth style={style} mood={mood} />
-        <Accessory style={style} />
-        {mood === "thinking" ? (
-          <g fill="#fffaf0" stroke={INK} strokeWidth="2">
-            <circle className="rulo-dot" cx="98" cy="22" r="5" style={{ animationDelay: "0ms" }} />
-            <circle className="rulo-dot" cx="110" cy="10" r="4" style={{ animationDelay: "180ms" }} />
-            <circle className="rulo-dot" cx="118" cy="0" r="3" style={{ animationDelay: "360ms" }} />
-          </g>
-        ) : null}
+      <svg viewBox="-14 -12 148 148" width={size} height={size} className="relative overflow-visible">
+        <ellipse cx="60" cy="120" rx="30" ry="4" fill={INK} opacity="0.2" />
+        <path d="M51 98 L48 116 M69 98 L72 116" stroke={INK} strokeWidth="3.5" strokeLinecap="round" />
+        <ellipse cx="45" cy="117" rx="6" ry="3.2" fill={INK} />
+        <ellipse cx="75" cy="117" rx="6" ry="3.2" fill={INK} />
+        <path d={arms} stroke={INK} strokeWidth="3.5" strokeLinecap="round" fill="none" />
+        {card ? <rect x="92" y="24" width="18" height="24" rx="3" fill={SUN} stroke={INK} strokeWidth="3" transform="rotate(14 101 36)" /> : null}
+        <rect x="41" y="65" width="44" height="37" rx="11" style={fill} />
+        <rect x="38" y="62" width="44" height="37" rx="11" fill={PAPER} stroke={INK} strokeWidth="3" />
+        <path d="M47 64 v33 M56 63 v35 M65 63 v35 M74 64 v33" stroke={INK} strokeWidth="4.5" />
+        <circle cx="63" cy="40" r="22" style={fill} />
+        <circle cx="60" cy="37" r="22" fill={PAPER} stroke={INK} strokeWidth="3" />
+        <path d="M38.5 33 Q40 14 60 14.5 Q80 14 81.5 33 Z" fill={INK} />
+        <path d="M60 33 L92 31" stroke={INK} strokeWidth="5" strokeLinecap="round" />
+        <Face mood={mood} style={style} />
       </svg>
     </span>
   );

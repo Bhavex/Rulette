@@ -9,7 +9,8 @@ type Side = "table" | "deck";
 type Flip = { to: Side; sx: number; sy: number; phase: "toss" | "cover" };
 
 const PATH: Record<Side, string> = { table: "/", deck: "/deck" };
-const BG: Record<Side, string> = { table: "#0d3a2b", deck: "#6b1424" };
+const BG: Record<Side, string> = { table: "#efe8da", deck: "#e7e3db" };
+const COIN: Record<Side, string> = { table: "#d9361f", deck: "#2c56d6" };
 
 export function requestFlip(to: Side, from: DOMRect | null) {
   const sx = from ? from.left + from.width / 2 - window.innerWidth / 2 : 0;
@@ -24,22 +25,19 @@ function Face({ side, back = false }: { side: Side; back?: boolean }) {
       className="backface-hidden absolute inset-0 grid place-items-center rounded-full"
       style={{
         transform: back ? "rotateY(180deg)" : undefined,
-        background: table
-          ? "radial-gradient(circle at 35% 30%, #ffe08a, #f4b63f 45%, #b9801c 100%)"
-          : "radial-gradient(circle at 35% 30%, #f6d48c, #d9a441 45%, #8f6419 100%)",
-        boxShadow: "inset 0 0 0 10px rgba(0,0,0,0.12), inset 0 0 0 14px rgba(255,255,255,0.25)",
+        background: COIN[side],
+        border: "4px solid #1e1b18",
+        backgroundImage: "radial-gradient(rgba(30,27,24,0.22) 1.6px, transparent 2px)",
+        backgroundSize: "9px 9px",
       }}
     >
-      <div
-        className="grid h-[72%] w-[72%] place-items-center rounded-full"
-        style={{ background: BG[side], boxShadow: "inset 0 6px 18px rgba(0,0,0,0.45)" }}
-      >
+      <div className="grid h-[70%] w-[70%] place-items-center rounded-full border-[3px] border-ink" style={{ background: "#f8f3e8" }}>
         {table ? (
-          <span className="font-display text-7xl font-extrabold" style={{ color: "#f4b63f" }}>
+          <span className="font-display text-7xl font-black" style={{ color: "#1e1b18" }}>
             R
           </span>
         ) : (
-          <Suit suit="spade" size={72} className="text-ivory" />
+          <Suit suit="spade" size={70} className="text-cobalt" />
         )}
       </div>
     </div>
@@ -53,7 +51,7 @@ function Coin({ front, back }: { front: Side; back: Side }) {
         <div
           key={index}
           className="absolute inset-0 rounded-full"
-          style={{ transform: `translateZ(${-index - 1}px)`, background: index % 2 ? "#a7741c" : "#8a5e14" }}
+          style={{ transform: `translateZ(${-index - 1}px)`, background: index % 2 ? "#1e1b18" : "#3a342e" }}
         />
       ))}
       <Face side={front} />
@@ -110,10 +108,10 @@ export function FlipLayer() {
 
   return (
     <div aria-hidden className="fixed inset-0 z-[100] overflow-hidden">
-      <div className="backdrop-in absolute inset-0" style={{ background: "radial-gradient(circle at 50% 50%, rgba(0,0,0,0.35), rgba(0,0,0,0.75))" }} />
+      <div className="backdrop-in absolute inset-0" style={{ background: "radial-gradient(circle at 50% 50%, rgba(239,232,218,0.55), rgba(30,27,24,0.55))" }} />
       {flip.phase === "cover" ? <div className="absolute inset-0" style={{ background: BG[flip.to] }} /> : null}
       <div className="absolute inset-0 grid place-items-center" style={{ perspective: 1100 }}>
-        <div className="coin-toss-shadow absolute h-10 w-40 translate-y-28 rounded-[50%] bg-black/60 blur-md" />
+        <div className="coin-toss-shadow absolute h-10 w-40 translate-y-28 rounded-[50%] bg-ink/50 blur-md" />
         <div
           className="coin-toss preserve-3d"
           style={{ ["--sx" as string]: `${flip.sx}px`, ["--sy" as string]: `${flip.sy}px` }}

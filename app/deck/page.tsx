@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#2b060e",
+  themeColor: "#e7e3db",
 };
 
 export default function DeckPage() {

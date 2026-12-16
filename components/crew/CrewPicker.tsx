@@ -16,8 +16,8 @@ export function CrewPicker({
 }) {
   const { ready, crew } = useRecords();
   if (!ready) return null;
-  const accent = tone === "table" ? "ring-gold" : "ring-brass";
-  const label = tone === "table" ? "text-gold" : "text-brass";
+  const accent = tone === "table" ? "ring-riso" : "ring-cobalt";
+  const label = tone === "table" ? "text-riso" : "text-cobalt";
 
   if (!crew.length) {
     return (
@@ -29,7 +29,7 @@ export function CrewPicker({
 
   return (
     <div>
-      <p className={`text-[11px] font-bold uppercase tracking-[0.22em] ${label}`}>From your crew</p>
+      <p className={`text-[11px] font-bold font-mono uppercase tracking-[0.06em] ${label}`}>From your crew</p>
       <div className="-mx-5 mt-2 flex gap-2 overflow-x-auto px-5 pb-1">
         {crew.map((member) => {
           const on = selected.some((name) => sameName(name, member.name));

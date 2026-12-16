@@ -38,7 +38,7 @@ const TOGGLES: { key: keyof Settings & ("sound" | "vibrate" | "narrate" | "offli
 function Section({ label, accent, children }: { label: string; accent: string; children: ReactNode }) {
   return (
     <section className="mt-6">
-      <p className={`text-[11px] font-bold uppercase tracking-[0.22em] ${accent}`}>{label}</p>
+      <p className={`text-[11px] font-bold font-mono uppercase tracking-[0.06em] ${accent}`}>{label}</p>
       <div className="mt-2">{children}</div>
     </section>
   );
@@ -213,7 +213,7 @@ export function SettingsScreen() {
             type="button"
             onClick={wipe}
             onBlur={() => setConfirming(false)}
-            className={`min-h-12 rounded-2xl border-2 font-bold transition ${confirming ? "border-ember bg-ember text-paper" : "border-ember/70 text-[#ffb3a5]"}`}
+            className={`min-h-12 rounded-2xl border-2 font-bold transition ${confirming ? "border-ember bg-ember text-paper" : "border-ember text-ember"}`}
           >
             {confirming ? "Tap again to delete" : "Delete everything"}
           </button>

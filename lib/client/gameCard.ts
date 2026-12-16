@@ -4,10 +4,10 @@ import { loadImage } from "./image";
 
 const WIDTH = 1080;
 const HEIGHT = 1920;
-const FELT = "#0d3a2b";
-const CREAM = "#f7f0e1";
-const GOLD = "#f4b63f";
-const DISPLAY = "'Bricolage Grotesque Variable', system-ui, sans-serif";
+const FELT = "#efe8da";
+const CREAM = "#1e1b18";
+const GOLD = "#d9361f";
+const DISPLAY = "'Fraunces Variable', Georgia, serif";
 const BODY = "'DM Sans Variable', system-ui, sans-serif";
 const QR_SIZE = 240;
 const QR_PAD = 16;
@@ -42,7 +42,7 @@ export async function renderGameCard(input: CardInput): Promise<Blob> {
 
   context.fillStyle = FELT;
   context.fillRect(0, 0, WIDTH, HEIGHT);
-  context.strokeStyle = "rgba(247,240,225,0.18)";
+  context.strokeStyle = "rgba(30,27,24,0.18)";
   context.lineWidth = 4;
   roundRect(context, 28, 28, WIDTH - 56, HEIGHT - 56, 36);
   context.stroke();
@@ -57,7 +57,7 @@ export async function renderGameCard(input: CardInput): Promise<Blob> {
   context.font = `800 84px ${DISPLAY}`;
   y = wrap(context, input.game.name, 80, y, WIDTH - 160, 88, 2);
 
-  context.fillStyle = "rgba(247,240,225,0.82)";
+  context.fillStyle = "rgba(30,27,24,0.82)";
   context.font = `400 34px ${BODY}`;
   y = wrap(context, input.game.hook, 80, y + 10, WIDTH - 160, 46, 2);
 
@@ -103,11 +103,11 @@ export async function renderGameCard(input: CardInput): Promise<Blob> {
     const left = 80 + column * (columnWidth + gap);
     const top = scoresTop + row * (rowHeight + 12);
     const won = winners.includes(entry.player);
-    context.fillStyle = won ? "rgba(244,182,63,0.22)" : "rgba(247,240,225,0.1)";
+    context.fillStyle = won ? "rgba(255,210,63,0.75)" : "rgba(30,27,24,0.1)";
     roundRect(context, left, top, columnWidth, rowHeight, 22);
     context.fill();
     context.textAlign = "right";
-    context.fillStyle = "rgba(247,240,225,0.8)";
+    context.fillStyle = "rgba(30,27,24,0.8)";
     context.font = `600 26px ${BODY}`;
     const unit = clip(context, input.game.scoreUnit, columnWidth * 0.3);
     const unitWidth = context.measureText(unit).width;
@@ -139,7 +139,7 @@ export async function renderGameCard(input: CardInput): Promise<Blob> {
     needed += height;
   }
   if (blocks.length) {
-    context.fillStyle = "rgba(247,240,225,0.1)";
+    context.fillStyle = "rgba(30,27,24,0.1)";
     roundRect(context, 80, rulesTop, WIDTH - 160, needed + 10, 24);
     context.fill();
     context.fillStyle = GOLD;
@@ -161,7 +161,7 @@ export async function renderGameCard(input: CardInput): Promise<Blob> {
     context.fillStyle = "#ffffff";
     roundRect(context, plateX, plateY, plate, plate, 24);
     context.fill();
-    const qr = await QRCode.toDataURL(input.url, { margin: 2, width: QR_SIZE * 2, errorCorrectionLevel: "M", color: { dark: "#0d1f17", light: "#ffffff" } });
+    const qr = await QRCode.toDataURL(input.url, { margin: 2, width: QR_SIZE * 2, errorCorrectionLevel: "M", color: { dark: "#1e1b18", light: "#ffffff" } });
     const qrImage = await loadImage(qr);
     context.imageSmoothingEnabled = false;
     context.drawImage(qrImage, plateX + QR_PAD, plateY + QR_PAD, QR_SIZE, QR_SIZE);
@@ -171,7 +171,7 @@ export async function renderGameCard(input: CardInput): Promise<Blob> {
   context.font = `700 36px ${DISPLAY}`;
   context.fillText("Empty your pockets.", 80, HEIGHT - 170);
   context.fillText("Rulette invents the game.", 80, HEIGHT - 122);
-  context.fillStyle = "rgba(247,240,225,0.7)";
+  context.fillStyle = "rgba(30,27,24,0.7)";
   context.font = `400 26px ${BODY}`;
   context.fillText(input.url ? "Scan to play  ·  The Future Fair 2026" : "The Future Fair 2026", 80, HEIGHT - 80);
 

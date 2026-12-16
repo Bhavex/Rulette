@@ -1,29 +1,34 @@
 @import "tailwindcss";
 
 @theme {
-  --color-felt: #0d3a2b;
-  --color-felt-deep: #072419;
-  --color-felt-light: #17543f;
-  --color-cream: #f7f0e1;
-  --color-paper: #fffaf0;
-  --color-ink: #1d1a16;
-  --color-gold: #f4b63f;
-  --color-ember: #e8553a;
-  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --color-felt: #efe8da;
+  --color-felt-deep: #e4dccb;
+  --color-felt-light: #f8f3e8;
+  --color-cream: #1e1b18;
+  --color-paper: #f8f3e8;
+  --color-ink: #1e1b18;
+  --color-gold: #ffd23f;
+  --color-sun: #ffd23f;
+  --color-riso: #d9361f;
+  --color-cobalt: #2c56d6;
+  --color-ember: #d9361f;
+  --font-display: "Fraunces Variable", Georgia, serif;
   --font-sans: "DM Sans Variable", system-ui, sans-serif;
   --font-serif: "Fraunces Variable", Georgia, serif;
-  --color-velvet: #6b1424;
-  --color-velvet-deep: #2b060e;
-  --color-velvet-light: #8c2234;
-  --color-ivory: #fbf5e6;
-  --color-brass: #d9a441;
-  --color-suit-red: #c0283d;
+  --font-mono: "Space Mono", ui-monospace, monospace;
+  --color-velvet: #e7e3db;
+  --color-velvet-deep: #dad4c8;
+  --color-velvet-light: #f8f3e8;
+  --color-ivory: #f8f3e8;
+  --color-brass: #2c56d6;
+  --color-suit-red: #d9361f;
 }
 
 html,
 body {
-  background: var(--color-felt-deep);
-  color: var(--color-cream);
+  background: var(--color-felt);
+  color: var(--color-ink);
+  --accent: var(--color-riso);
 }
 
 body {
@@ -33,17 +38,37 @@ body {
 }
 
 .felt {
-  background:
-    radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, 0.07), transparent 60%),
-    radial-gradient(90% 60% at 50% 100%, rgba(0, 0, 0, 0.35), transparent 70%),
-    var(--color-felt);
+  --accent: var(--color-riso);
+  background-color: var(--color-felt);
+  background-image: radial-gradient(rgba(30, 27, 24, 0.07) 1px, transparent 1.3px);
+  background-size: 7px 7px;
+  color: var(--color-ink);
+}
+
+.print-box {
+  border: 2px solid var(--color-ink);
+  box-shadow: 4px 4px 0 var(--accent);
+}
+
+.print-button {
+  border: 2px solid var(--color-ink);
+  box-shadow: 4px 4px 0 var(--color-ink);
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+
+.print-button:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--color-ink);
+}
+
+.halftone {
+  background-image: radial-gradient(rgba(30, 27, 24, 0.28) 1.4px, transparent 1.7px);
+  background-size: 8px 8px;
 }
 
 .card-shadow {
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.6) inset,
-    0 18px 40px -18px rgba(0, 0, 0, 0.55),
-    0 4px 10px -4px rgba(0, 0, 0, 0.35);
+  border: 2px solid var(--color-ink);
+  box-shadow: 4px 4px 0 var(--accent);
 }
 
 @keyframes deal {
@@ -63,10 +88,10 @@ body {
 
 @keyframes pulse-ring {
   0% {
-    box-shadow: 0 0 0 0 rgba(244, 182, 63, 0.55);
+    box-shadow: 0 0 0 0 rgba(217, 54, 31, 0.45);
   }
   100% {
-    box-shadow: 0 0 0 28px rgba(244, 182, 63, 0);
+    box-shadow: 0 0 0 28px rgba(217, 54, 31, 0);
   }
 }
 
@@ -162,25 +187,22 @@ body {
 }
 
 .velvet {
-  background:
-    radial-gradient(120% 70% at 50% 0%, rgba(255, 220, 200, 0.09), transparent 60%),
-    radial-gradient(90% 60% at 50% 100%, rgba(0, 0, 0, 0.45), transparent 70%),
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.012) 0 2px, transparent 2px 6px),
-    var(--color-velvet);
+  --accent: var(--color-cobalt);
+  background-color: var(--color-velvet);
+  background-image: radial-gradient(rgba(30, 27, 24, 0.07) 1px, transparent 1.3px);
+  background-size: 7px 7px;
+  color: var(--color-ink);
 }
 
 .playing-card {
-  background: var(--color-ivory);
-  color: #1d1a16;
-  box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.06),
-    0 1px 0 rgba(255, 255, 255, 0.8) inset,
-    0 20px 40px -20px rgba(0, 0, 0, 0.7),
-    0 6px 14px -6px rgba(0, 0, 0, 0.45);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  border: 2px solid var(--color-ink);
+  box-shadow: 3px 3px 0 var(--accent);
 }
 
 .card-inset {
-  box-shadow: inset 0 0 0 2px rgba(217, 164, 65, 0.55);
+  box-shadow: inset 0 0 0 2px var(--accent);
 }
 
 @keyframes coin-flip {
@@ -575,10 +597,10 @@ html.big-text {
 
 @keyframes mic-pulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(244, 182, 63, 0.55);
+    box-shadow: 0 0 0 0 rgba(217, 54, 31, 0.45);
   }
   100% {
-    box-shadow: 0 0 0 22px rgba(244, 182, 63, 0);
+    box-shadow: 0 0 0 22px rgba(217, 54, 31, 0);
   }
 }
 

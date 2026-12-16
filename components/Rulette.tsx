@@ -72,10 +72,10 @@ function subscribeNothing() {
 }
 
 const MECHANIC_STYLE: Record<string, { band: string; tint: string; label: string; chip: string }> = {
-  stack_and_balance: { band: "bg-gold", tint: "bg-[#fff3d6]", label: "text-[#8a5a00]", chip: "bg-gold text-ink" },
+  stack_and_balance: { band: "bg-sun", tint: "bg-[#fff3d6]", label: "text-[#8a5a00]", chip: "bg-sun text-ink" },
   push_your_luck: { band: "bg-ember", tint: "bg-[#ffe8e0]", label: "text-[#b2361d]", chip: "bg-ember text-paper" },
-  trading: { band: "bg-felt-light", tint: "bg-[#e3f3ea]", label: "text-felt-light", chip: "bg-felt-light text-paper" },
-  speed_and_reaction: { band: "bg-velvet-light", tint: "bg-[#fbe6ea]", label: "text-velvet-light", chip: "bg-velvet-light text-paper" },
+  trading: { band: "bg-[#1f7a52]", tint: "bg-[#e3f0e6]", label: "text-[#1f6a47]", chip: "bg-[#1f7a52] text-paper" },
+  speed_and_reaction: { band: "bg-[#c2185b]", tint: "bg-[#fbe6ee]", label: "text-[#a3154c]", chip: "bg-[#c2185b] text-paper" },
   bluff_and_hide: { band: "bg-[#5b3c8c]", tint: "bg-[#efe8f8]", label: "text-[#5b3c8c]", chip: "bg-[#5b3c8c] text-paper" },
   flick_and_aim: { band: "bg-[#2a64c4]", tint: "bg-[#e4edfb]", label: "text-[#2a64c4]", chip: "bg-[#2a64c4] text-paper" },
   memory: { band: "bg-[#0f6f78]", tint: "bg-[#e0f2f3]", label: "text-[#0f6f78]", chip: "bg-[#0f6f78] text-paper" },
@@ -575,7 +575,7 @@ export default function Rulette() {
                 type="button"
                 aria-label="Close rules"
                 onClick={() => setShowRules(false)}
-                className="grid h-12 w-12 place-items-center rounded-2xl bg-felt-deep/70 text-2xl font-bold text-cream ring-1 ring-cream/25 active:bg-ember"
+                className="grid h-12 w-12 place-items-center rounded-2xl bg-paper text-2xl font-bold text-ink ring-2 ring-ink active:bg-sun"
               >
                 <Icon name="x" size={16} />
               </button>
@@ -585,7 +585,7 @@ export default function Rulette() {
                 <RuleCard game={game} writing={false} houseRules={houseRules} />
               </div>
             </div>
-            <div className="fixed inset-x-0 bottom-0 border-t border-cream/15 bg-felt-deep px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            <div className="fixed inset-x-0 bottom-0 border-t border-ink/15 bg-felt-deep px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
               <div className="mx-auto max-w-md">
                 <Button variant="paper" className="w-full" onClick={() => setShowRules(false)}>
                   Back to the game
@@ -683,7 +683,7 @@ export default function Rulette() {
                     <span className={`absolute inset-x-0 top-0 h-2 ${look.band}`} />
                     <span className="flex items-center justify-between gap-2">
                       <span
-                        className={`flex min-w-0 items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] ${
+                        className={`flex min-w-0 items-center gap-1.5 text-[11px] font-bold font-mono uppercase tracking-[0.06em] ${
                           look.label
                         }`}
                       >
@@ -733,7 +733,7 @@ export default function Rulette() {
               : null}
         </div>
         {!pitches && !error ? (
-          <p className="text-center text-sm font-bold uppercase tracking-[0.2em] text-cream/60">Dealing three ideas…</p>
+          <p className="text-center text-sm font-bold font-mono uppercase tracking-[0.06em] text-ink/60">Dealing three ideas…</p>
         ) : null}
         {error ? <ErrorNote message={error} action={errorAction} /> : null}
         <div className="mt-auto grid grid-cols-2 gap-2 pt-1">
@@ -773,14 +773,14 @@ export default function Rulette() {
                 }
                 placeholder={`Player ${index + 1}`}
                 maxLength={16}
-                className="min-h-13 flex-1 rounded-2xl bg-paper px-4 font-display text-lg font-bold text-ink outline-none ring-gold placeholder:font-sans placeholder:font-normal placeholder:text-ink/40 focus:ring-2"
+                className="min-h-13 flex-1 rounded-2xl bg-paper px-4 font-display text-lg font-bold text-ink outline-none ring-2 ring-ink focus:ring-riso placeholder:font-sans placeholder:font-normal placeholder:text-ink/40 "
               />
               {players.length > 2 ? (
                 <button
                   type="button"
                   aria-label={`Remove ${names[index]}`}
                   onClick={() => setPlayers((current) => current.filter((_, position) => position !== index))}
-                  className="grid w-13 shrink-0 place-items-center rounded-2xl bg-felt-deep/70 text-2xl font-bold text-cream ring-1 ring-cream/25 active:bg-ember"
+                  className="grid w-13 shrink-0 place-items-center rounded-2xl bg-paper text-2xl font-bold text-ink ring-2 ring-ink active:bg-sun"
                 >
                   <Icon name="x" size={16} />
                 </button>
@@ -791,7 +791,7 @@ export default function Rulette() {
             <button
               type="button"
               onClick={() => setPlayers((current) => [...current, ""])}
-              className="min-h-12 rounded-2xl border-2 border-dashed border-cream/30 font-bold text-cream/80"
+              className="min-h-12 rounded-2xl border-2 border-dashed border-ink/50 font-bold text-ink/80"
             >
               + Add player
             </button>
@@ -826,7 +826,7 @@ export default function Rulette() {
             Show me game ideas
           </Button>
           {players.some((player) => !player.trim()) ? (
-            <p className="mt-2 text-center text-sm text-cream/60">Blank names play as Player 1, Player 2 and so on.</p>
+            <p className="mt-2 text-center text-sm text-ink/60">Blank names play as Player 1, Player 2 and so on.</p>
           ) : null}
         </div>
       </Screen>
@@ -843,21 +843,21 @@ export default function Rulette() {
           <h1 className="mt-1 font-display text-4xl font-extrabold leading-none tracking-tight">Here&apos;s what I see</h1>
         </div>
         {photo ? (
-          <img src={photo} alt="Your table" className="aspect-[16/9] w-full rounded-3xl object-cover ring-2 ring-cream/20" />
+          <img src={photo} alt="Your table" className="aspect-[16/9] w-full rounded-3xl object-cover ring-2 ring-ink/20" />
         ) : null}
         {offline && photo !== SAMPLE_TABLE_PHOTO ? (
-          <p className="rounded-2xl bg-gold/15 px-4 py-3 text-sm text-cream">
+          <p className="rounded-2xl bg-sun/15 px-4 py-3 text-sm text-ink">
             Offline backup can&apos;t look at photos, so these are sample pieces. Edit them to match your table.
           </p>
         ) : (
-          <p className="text-cream/75">Tap the cross to remove anything you don&apos;t want in the game.</p>
+          <p className="text-ink/75">Tap the cross to remove anything you don&apos;t want in the game.</p>
         )}
         <ul className="flex flex-wrap gap-2">
           {objects.map((object, index) => (
             <li
               key={object.name + index}
               className={`deal flex items-center gap-2 rounded-full py-2 pl-4 pr-2 ${
-                object.safe ? "bg-paper text-ink card-shadow" : "bg-felt-deep/60 text-cream/60 line-through"
+                object.safe ? "bg-paper text-ink card-shadow" : "bg-felt-deep text-ink/60 line-through ring-2 ring-ink/30"
               }`}
               style={{ animationDelay: `${index * 50}ms` }}
             >
@@ -877,18 +877,18 @@ export default function Rulette() {
           ))}
         </ul>
         {objects.some((object) => !object.safe) ? (
-          <p className="text-sm text-cream/60">Crossed-out items stay out of the game for safety.</p>
+          <p className="text-sm text-ink/60">Crossed-out items stay out of the game for safety.</p>
         ) : null}
-        {!objects.length ? <p className="text-cream/75">I couldn&apos;t spot anything. Add items below or retake the photo.</p> : null}
+        {!objects.length ? <p className="text-ink/75">I couldn&apos;t spot anything. Add items below or retake the photo.</p> : null}
         <div>
-          <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-cream/60">Missed something? Tap to add</p>
+          <p className="mb-2 text-xs font-bold font-mono uppercase tracking-[0.06em] text-ink/60">Missed something? Tap to add</p>
           <div className="flex flex-wrap gap-2">
             {missing.slice(0, 6).map((name) => (
               <button
                 key={name}
                 type="button"
                 onClick={() => addNamed(name)}
-                className="min-h-10 rounded-full border-2 border-dashed border-cream/30 px-3 text-sm font-bold text-cream/85 active:bg-cream/10"
+                className="min-h-10 rounded-full border-2 border-dashed border-ink/50 px-3 text-sm font-bold text-ink/85 active:bg-ink/10"
               >
                 + {name}
               </button>
@@ -901,7 +901,7 @@ export default function Rulette() {
             onChange={(event) => setNewObject(event.target.value)}
             placeholder="Or type anything else"
             maxLength={30}
-            className="min-h-12 flex-1 rounded-full bg-felt-deep/60 px-4 text-cream outline-none ring-1 ring-cream/20 placeholder:text-cream/40 focus:ring-gold"
+            className="min-h-12 flex-1 rounded-2xl bg-paper px-4 text-ink outline-none ring-2 ring-ink placeholder:text-ink/50 focus:ring-riso"
           />
           <Button type="submit" variant="ghost" className="min-h-12 px-5 text-base">
             Add
@@ -912,7 +912,7 @@ export default function Rulette() {
             Looks right
           </Button>
           {objects.length && !enoughObjects(objects) ? (
-            <p className="mt-2 text-center text-sm text-cream/70">{TOO_FEW_OBJECTS}</p>
+            <p className="mt-2 text-center text-sm text-ink/70">{TOO_FEW_OBJECTS}</p>
           ) : null}
         </div>
       </Screen>
@@ -923,7 +923,7 @@ export default function Rulette() {
     return (
       <Screen className="items-center justify-center gap-6 text-center">
         {photo ? (
-          <div className="relative w-full overflow-hidden rounded-[28px] ring-2 ring-cream/20">
+          <div className="relative w-full overflow-hidden rounded-[28px] ring-2 ring-ink/20">
             <img src={photo} alt="Your table" className="aspect-[4/5] w-full object-cover" />
             <div className="shimmer absolute inset-0 opacity-60" />
           </div>
@@ -946,47 +946,49 @@ export default function Rulette() {
           <Link
             href="/settings"
             aria-label="Settings"
-            className="grid h-11 w-11 place-items-center rounded-full border-2 border-cream/30 text-cream active:bg-cream/10"
+            className="grid h-11 w-11 place-items-center rounded-full border-2 border-ink text-ink active:bg-ink/10"
           >
             <Icon name="gear" size={20} />
           </Link>
         </div>
       </div>
-      <Tilt className="relative mx-auto mt-1 w-full max-w-[340px] [@media(max-height:900px)]:max-w-[240px]" rest={16}>
+      <Tilt className="relative mx-auto mt-1 w-full max-w-[min(340px,calc(100dvh-470px))]" rest={16}>
         <div className="preserve-3d relative">
         <img
           src={SAMPLE_TABLE_PHOTO}
           alt=""
-          className="deal aspect-[16/10] w-full rotate-[-3deg] rounded-[28px] object-cover ring-4 ring-felt-deep/60 card-shadow"
+          className="deal aspect-[16/10] w-full rotate-[-3deg] rounded-[22px] object-cover card-shadow"
           style={{ transform: "translateZ(0px)" }}
         />
         <div
           className="absolute -right-2 -top-4 rounded-2xl bg-paper px-3 py-2 text-ink card-shadow"
           style={{ transform: "translateZ(60px) rotate(6deg)" }}
         >
-          <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-felt">Trading</p>
+          <p className="text-[9px] font-bold font-mono uppercase tracking-[0.06em] text-riso">Trading</p>
           <p className="font-display text-sm font-extrabold leading-tight">Swap Shop</p>
         </div>
         <div
-          className="absolute -bottom-5 -left-2 rounded-2xl bg-gold px-3 py-2 text-ink card-shadow"
+          className="absolute -bottom-5 -left-2 rounded-2xl bg-sun px-3 py-2 text-ink card-shadow"
           style={{ transform: "translateZ(90px) rotate(-5deg)" }}
         >
-          <p className="text-[9px] font-bold uppercase tracking-[0.2em]">Twist card</p>
+          <p className="text-[9px] font-bold font-mono uppercase tracking-[0.06em]">Twist card</p>
           <p className="font-display text-sm font-extrabold leading-tight">Wrong hand!</p>
+        </div>
+        <div className="absolute -bottom-9 -right-3" style={{ transform: "translateZ(110px)" }}>
+          <Rulo mood="idle" style={settings.referee} size={104} />
         </div>
       </div>
       </Tilt>
-      <div className="mt-4 [@media(max-height:900px)]:mt-2">
-        <Eyebrow>Rulette</Eyebrow>
-        <h1 className="mt-2 font-display text-[52px] font-extrabold leading-[0.9] tracking-tight [@media(max-height:900px)]:mt-1 [@media(max-height:900px)]:text-[42px]">
+      <div className="mt-10 [@media(max-height:760px)]:mt-12">
+        <h1 className="font-display text-[48px] font-black leading-[0.92] tracking-tight [@media(max-height:760px)]:text-[40px]">
           Empty your
           <br />
-          pockets.
+          <span className="italic text-riso">pockets.</span>
         </h1>
-        <p className="mt-3 text-lg leading-snug text-cream/80 [@media(max-height:900px)]:mt-2 [@media(max-height:900px)]:text-base">
-          Snap the stuff on your table. Pick from three brand-new games. Your phone referees.
+        <p className="mt-3 text-lg leading-snug text-ink/80 [@media(max-height:760px)]:mt-2 [@media(max-height:760px)]:text-base">
+          Snap the stuff on your table. Pick from three brand-new games. Rulo referees.
         </p>
-        <div className="mt-4 flex flex-wrap gap-2 text-sm font-bold [@media(max-height:900px)]:hidden">
+        <div className="mt-3 flex flex-wrap gap-2 text-sm font-bold [@media(max-height:760px)]:hidden">
           {(
             [
               ["camera", "Snap"],
@@ -994,8 +996,8 @@ export default function Rulette() {
               ["mic", "Ask the referee"],
             ] as const
           ).map(([icon, step]) => (
-            <span key={step} className="flex items-center gap-1.5 rounded-full bg-felt-deep/50 px-3 py-1.5 ring-1 ring-cream/10">
-              <Icon name={icon} size={16} className="text-gold" />
+            <span key={step} className="flex items-center gap-1.5 rounded-full bg-paper px-3 py-1.5 ring-2 ring-ink">
+              <Icon name={icon} size={16} className="text-riso" />
               {step}
             </span>
           ))}
@@ -1005,21 +1007,21 @@ export default function Rulette() {
         <button
           type="button"
           onClick={resume}
-          className="deal flex min-h-16 items-center justify-between gap-3 rounded-3xl bg-felt-light/70 px-4 py-3 text-left ring-2 ring-gold/60"
+          className="deal print-box flex min-h-16 items-center justify-between gap-3 rounded-2xl bg-paper px-4 py-3 text-left"
         >
           <span className="min-w-0">
-            <span className="block text-[11px] font-bold uppercase tracking-[0.2em] text-gold">Game in progress</span>
+            <span className="block text-[11px] font-bold font-mono uppercase tracking-[0.06em] text-riso">Game in progress</span>
             <span className="block truncate font-display text-lg font-bold">{saved.game.name}</span>
-            <span className="block text-sm text-cream/70">
+            <span className="block text-sm text-ink/70">
               Round {saved.round} of {saved.game.rounds} · {saved.players.filter(Boolean).length || saved.scores.length} players
             </span>
           </span>
-          <span className="shrink-0 rounded-full bg-gold px-4 py-2 font-display font-extrabold text-ink">Resume</span>
+          <span className="shrink-0 rounded-full bg-sun px-4 py-2 font-display font-extrabold text-ink">Resume</span>
         </button>
       ) : null}
       {error ? <ErrorNote message={error} onDismiss={() => setError(null)} action={errorAction} /> : null}
       <div className="mt-auto grid gap-3">
-        <label className="inline-flex min-h-16 cursor-pointer items-center justify-center rounded-full bg-gold px-6 font-display text-xl font-extrabold text-ink shadow-[0_10px_30px_-12px_rgba(244,182,63,0.8)] active:translate-y-px">
+        <label className="print-button inline-flex min-h-16 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-riso px-6 font-display text-xl font-black text-paper">
           Scan the table
           <input
             type="file"
@@ -1033,7 +1035,7 @@ export default function Rulette() {
             }}
           />
         </label>
-        <button type="button" onClick={pickSampleTable} className="min-h-12 text-sm font-bold text-cream/70 underline underline-offset-4">
+        <button type="button" onClick={pickSampleTable} className="min-h-12 text-sm font-bold text-ink/70 underline underline-offset-4">
           No camera? Use a sample table
         </button>
       </div>

@@ -42,14 +42,14 @@ export function InstallSheet() {
             onClick={async () => {
               if (await promptInstall()) closeInstall();
             }}
-            className="mt-5 flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-felt-light font-display text-lg font-bold text-paper"
+            className="mt-5 flex min-h-14 w-full items-center justify-center gap-2 rounded-full border-2 border-ink bg-riso font-display text-lg font-bold text-paper shadow-[4px_4px_0_#1e1b18]"
           >
             <Icon name="download" size={20} />
             Install app
           </button>
         ) : ios ? (
           <>
-            <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.2em] text-felt">In Safari</p>
+            <p className="mt-5 text-[11px] font-bold font-mono uppercase tracking-[0.06em] text-riso">In Safari</p>
             <ol className="mt-2 grid gap-2">
               <Step n={1}>
                 Tap the Share button

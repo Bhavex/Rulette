@@ -29,14 +29,14 @@ export function TabBar() {
   return (
     <nav
       aria-label="Main"
-      className={`tab-bar-in fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur-md pb-[env(safe-area-inset-bottom)] ${theme.bar}`}
+      className={`tab-bar-in fixed inset-x-0 bottom-0 z-40 border-t-2 pb-[env(safe-area-inset-bottom)] ${theme.bar}`}
     >
       <div className="relative mx-auto grid h-[72px] max-w-md grid-cols-5">
         {activeSlot !== undefined ? (
           <span
             aria-hidden
-            className={`absolute top-2 h-10 w-14 rounded-2xl transition-[left] duration-300 ease-[cubic-bezier(0.3,1.3,0.5,1)] ${theme.glow}`}
-            style={{ left: `calc(${activeSlot * 20 + 10}% - 28px)` }}
+            className="absolute top-[52px] h-[3px] w-10 rounded-full transition-[left] duration-300 ease-[cubic-bezier(0.3,1.3,0.5,1)]"
+            style={{ left: `calc(${activeSlot * 20 + 10}% - 20px)`, background: side === "table" ? "#d9361f" : "#2c56d6" }}
           />
         ) : null}
         {tabs.map((tab) => (
@@ -45,8 +45,8 @@ export function TabBar() {
             href={tab.href}
             aria-current={tab.active ? "page" : undefined}
             onClick={() => buzz("tap")}
-            className={`relative flex flex-col items-center justify-start gap-1 pt-3 text-[11px] font-bold ${
-              tab.active ? theme.accent : theme.idle
+            className={`relative flex flex-col items-center justify-start gap-1 pt-3 font-mono text-[10px] font-bold uppercase ${
+              tab.active ? "text-ink" : theme.idle
             }`}
             style={{ gridColumnStart: tab.slot + 1 }}
           >
@@ -62,21 +62,15 @@ export function TabBar() {
           onClick={() => {
             requestFlip(other, coin.current?.getBoundingClientRect() ?? null);
           }}
-          className={`relative -mt-7 flex flex-col items-center gap-1 text-[11px] font-bold ${theme.soft}`}
+          className={`relative -mt-7 flex flex-col items-center gap-1 font-mono text-[10px] font-bold uppercase ${theme.soft}`}
           style={{ gridColumnStart: 3, gridRowStart: 1 }}
         >
           <span style={{ perspective: 400 }}>
             <span
               ref={coin}
-              className="coin coin-idle grid h-16 w-16 place-items-center rounded-full font-display text-2xl font-extrabold"
-              style={{
-                background:
-                  side === "table"
-                    ? "radial-gradient(circle at 35% 30%, #ffe08a, #f4b63f 45%, #b9801c 100%)"
-                    : "radial-gradient(circle at 35% 30%, #f6d48c, #d9a441 45%, #8f6419 100%)",
-                color: side === "table" ? "#0d3a2b" : "#6b1424",
-                boxShadow: `0 0 0 5px ${side === "table" ? "#072419" : "#2b060e"}, 0 10px 24px -6px rgba(244,182,63,0.7)`,
-              }}
+              className={`coin coin-idle grid h-16 w-16 place-items-center rounded-full border-2 border-ink font-display text-[28px] font-black shadow-[3px_3px_0_#1e1b18] ${
+                side === "table" ? "bg-riso text-paper" : "bg-cobalt text-paper"
+              }`}
             >
               {side === "table" ? "R" : <Suit suit="spade" size={26} />}
             </span>

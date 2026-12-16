@@ -75,7 +75,7 @@ function defaultNames(game: DeckGame, players: number) {
 function Velvet({ children, className = "", tabs = false }: { children: ReactNode; className?: string; tabs?: boolean }) {
   return (
     <main
-      className={`velvet mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pt-[max(1.25rem,env(safe-area-inset-top))] text-ivory ${
+      className={`velvet mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pt-[max(1.25rem,env(safe-area-inset-top))] text-ink ${
         tabs ? "pb-[calc(6.5rem+env(safe-area-inset-bottom))]" : "pb-[max(1.5rem,env(safe-area-inset-bottom))]"
       } ${className}`}
     >
@@ -85,7 +85,7 @@ function Velvet({ children, className = "", tabs = false }: { children: ReactNod
 }
 
 function Label({ children }: { children: ReactNode }) {
-  return <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-brass">{children}</p>;
+  return <p className="text-[11px] font-bold font-mono uppercase tracking-[0.06em] text-cobalt">{children}</p>;
 }
 
 function Pills<T extends string | number>({
@@ -106,7 +106,7 @@ function Pills<T extends string | number>({
           aria-pressed={value === option.value}
           onClick={() => onChange(option.value)}
           className={`min-h-11 rounded-full px-4 font-bold transition ${
-            value === option.value ? "bg-ivory text-velvet-deep" : "bg-velvet-deep/50 text-ivory/80 ring-1 ring-ivory/20"
+            value === option.value ? "bg-cobalt text-paper ring-2 ring-ink" : "bg-paper text-ink ring-2 ring-ink/70"
           }`}
         >
           {option.label}
@@ -121,8 +121,8 @@ function BigButton({ children, onClick, ghost = false }: { children: ReactNode; 
     <button
       type="button"
       onClick={onClick}
-      className={`min-h-14 w-full rounded-2xl px-5 font-serif text-xl font-semibold transition active:translate-y-px ${
-        ghost ? "border-2 border-ivory/30 text-ivory" : "bg-brass text-velvet-deep shadow-[0_12px_30px_-12px_rgba(217,164,65,0.9)]"
+      className={`min-h-14 w-full rounded-2xl px-5 font-serif text-xl font-extrabold transition active:translate-y-px ${
+        ghost ? "border-2 border-ink bg-paper/60 text-ink active:bg-sun" : "print-button bg-cobalt text-paper"
       }`}
     >
       {children}
@@ -138,7 +138,7 @@ function Chips({ items }: { items: string[] }) {
   return (
     <div className="flex flex-wrap gap-1.5">
       {items.map((item) => (
-        <span key={item} className="rounded-full bg-velvet/10 px-2.5 py-1 text-xs font-bold text-velvet">
+        <span key={item} className="rounded-full bg-velvet/10 px-2.5 py-1 text-xs font-bold text-cobalt">
           {item}
         </span>
       ))}
@@ -303,9 +303,9 @@ export default function DeckApp() {
         <header className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <Label>Hand {hand}</Label>
-            <h1 className="line-clamp-2 font-serif text-3xl font-semibold leading-tight">{game.name}</h1>
+            <h1 className="line-clamp-2 font-serif text-3xl font-extrabold leading-tight">{game.name}</h1>
           </div>
-          <button type="button" onClick={finish} className="min-h-11 shrink-0 rounded-full border-2 border-ivory/30 px-4 text-sm font-bold">
+          <button type="button" onClick={finish} className="min-h-11 shrink-0 rounded-full border-2 border-ink px-4 text-sm font-bold">
             End game
           </button>
         </header>
@@ -315,7 +315,7 @@ export default function DeckApp() {
         {active.length ? (
           <div className="flex flex-wrap gap-1.5">
             {active.map((variation) => (
-              <span key={variation.name} className="rounded-full bg-brass/20 px-3 py-1 text-xs font-bold text-brass">
+              <span key={variation.name} className="rounded-full bg-cobalt/20 px-3 py-1 text-xs font-bold text-cobalt">
                 {variation.name}
               </span>
             ))}
@@ -332,17 +332,17 @@ export default function DeckApp() {
                 <Corner suit={suitFor(index)} small />
               </span>
               {!game.teams && dealer === index ? (
-                <span className="absolute right-2 top-1.5 rounded-full bg-velvet px-1.5 text-[10px] font-bold uppercase text-ivory">Deals</span>
+                <span className="absolute right-2 top-1.5 rounded-full bg-cobalt px-1.5 text-[10px] font-bold uppercase text-paper">Deals</span>
               ) : null}
               <input
                 value={name}
                 aria-label={`Name for ${name}`}
                 onChange={(event) => setNames((current) => current.map((value, position) => (position === index ? event.target.value : value)))}
                 maxLength={14}
-                className="mt-4 w-full bg-transparent text-center font-serif text-base font-semibold outline-none"
+                className="mt-4 w-full bg-transparent text-center font-serif text-base font-extrabold outline-none"
               />
-              <p className="text-center font-serif text-5xl font-semibold tabular-nums leading-none text-velvet">{scores[index] ?? 0}</p>
-              <p className="mt-0.5 text-center text-[10px] font-bold uppercase tracking-[0.18em] text-ink/50">{game.scoreUnit}</p>
+              <p className="text-center font-serif text-5xl font-extrabold tabular-nums leading-none text-cobalt">{scores[index] ?? 0}</p>
+              <p className="mt-0.5 text-center text-[10px] font-bold font-mono uppercase tracking-[0.06em] text-ink/50">{game.scoreUnit}</p>
               <div className={`mt-2 grid gap-1 ${game.scoreStep > 1 ? "grid-cols-3" : "grid-cols-2"}`}>
                 <button
                   type="button"
@@ -362,7 +362,7 @@ export default function DeckApp() {
                     feel("up");
                     setScores((current) => current.map((value, position) => (position === index ? value + 1 : value)));
                   }}
-                  className="h-10 rounded-xl bg-velvet font-bold text-ivory"
+                  className="h-10 rounded-xl bg-ink font-bold text-paper"
                 >
                   +1
                 </button>
@@ -374,7 +374,7 @@ export default function DeckApp() {
                       feel("up");
                       setScores((current) => current.map((value, position) => (position === index ? value + game.scoreStep : value)));
                     }}
-                    className="h-10 rounded-xl bg-velvet-light font-bold text-ivory"
+                    className="h-10 rounded-xl bg-sun font-bold text-ink ring-2 ring-ink"
                   >
                     +{game.scoreStep}
                   </button>
@@ -384,7 +384,7 @@ export default function DeckApp() {
           ))}
         </section>
 
-        <p className="text-sm text-ivory/70">
+        <p className="text-sm text-ink/70">
           {game.lowestWins ? "Lowest" : "Highest"} total wins. {game.scoring.split(". ")[0]}.
         </p>
 
@@ -395,14 +395,14 @@ export default function DeckApp() {
               setChecking(true);
               setQuery("");
             }}
-            className="min-h-16 rounded-2xl border-2 border-ivory/30 font-serif text-lg font-semibold"
+            className="min-h-16 rounded-2xl border-2 border-ink font-serif text-lg font-extrabold"
           >
             Rule check
           </button>
           <button
             type="button"
             onClick={() => say([game.goal, ...game.turn].join(" "))}
-            className="min-h-16 rounded-2xl border-2 border-ivory/30 font-serif text-lg font-semibold"
+            className="min-h-16 rounded-2xl border-2 border-ink font-serif text-lg font-extrabold"
           >
             Read rules
           </button>
@@ -440,20 +440,20 @@ export default function DeckApp() {
               className="sheet mx-auto max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-t-[28px] bg-ivory px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4 text-ink"
             >
               <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-ink/15" />
-              <p className="font-serif text-2xl font-semibold">Rule check</p>
+              <p className="font-serif text-2xl font-extrabold">Rule check</p>
               <p className="mb-3 text-sm text-ink/60">Type what you&apos;re arguing about. Answers come from the rules on this phone.</p>
               <input
                 autoFocus
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="e.g. can I pass, which card is highest"
-                className="min-h-12 w-full rounded-xl bg-ink/5 px-4 outline-none ring-velvet focus:ring-2"
+                className="min-h-12 w-full rounded-xl bg-ink/5 px-4 outline-none ring-cobalt focus:ring-2"
               />
               <div className="mt-3 grid gap-2">
                 {results.length ? (
                   results.map((item, index) => (
                     <div key={index} className="rounded-xl bg-velvet/5 p-3">
-                      <p className="text-sm font-bold text-velvet">{item.q}</p>
+                      <p className="text-sm font-bold text-cobalt">{item.q}</p>
                       <p className="mt-0.5 text-[15px] leading-snug">{item.a}</p>
                     </div>
                   ))
@@ -463,7 +463,7 @@ export default function DeckApp() {
                   </p>
                 )}
               </div>
-              <button type="button" onClick={() => setChecking(false)} className="mt-4 min-h-12 w-full rounded-full bg-velvet font-bold text-ivory">
+              <button type="button" onClick={() => setChecking(false)} className="mt-4 min-h-12 w-full rounded-full bg-cobalt font-bold text-paper">
                 Back to the game
               </button>
             </div>
@@ -497,24 +497,24 @@ export default function DeckApp() {
             ))}
           </div>
           <Label>{game.name}</Label>
-          <h1 className="mt-2 font-serif text-5xl font-semibold leading-none text-brass">
+          <h1 className="mt-2 font-serif text-5xl font-extrabold leading-none text-cobalt">
             {winners.length > 1 ? "It's a tie!" : `${winners[0]} wins!`}
           </h1>
-          {winners.length > 1 ? <p className="mt-2 text-lg text-ivory/80">{winners.join(" & ")} share it.</p> : null}
+          {winners.length > 1 ? <p className="mt-2 text-lg text-ink/80">{winners.join(" & ")} share it.</p> : null}
         </div>
         <div className="flex flex-col items-center gap-2">
           <Rulo mood="celebrating" style={referee} size={92} />
-          <p className="fade-up rounded-2xl bg-ivory px-4 py-2 text-center font-serif text-base font-semibold text-ink">{winLine()}</p>
+          <p className="fade-up rounded-2xl bg-ivory px-4 py-2 text-center font-serif text-base font-extrabold text-ink">{winLine()}</p>
         </div>
         <ol className="grid gap-2">
           {order.map((entry, index) => (
             <li key={index} className="playing-card flex items-center justify-between rounded-2xl px-4 py-3">
               <span className="flex items-center gap-3">
                 <Corner suit={suitFor(index)} small />
-                <span className="font-serif text-lg font-semibold">{entry.name}</span>
+                <span className="font-serif text-lg font-extrabold">{entry.name}</span>
               </span>
-              <span className="font-serif text-2xl font-semibold tabular-nums text-velvet">
-                {entry.score} <span className="text-xs uppercase tracking-wider text-ink/50">{game.scoreUnit}</span>
+              <span className="font-serif text-2xl font-extrabold tabular-nums text-cobalt">
+                {entry.score} <span className="text-xs font-mono uppercase tracking-[0.06em] text-ink/50">{game.scoreUnit}</span>
               </span>
             </li>
           ))}
@@ -540,7 +540,7 @@ export default function DeckApp() {
     return (
       <Velvet className="gap-4">
         <div className="flex items-center justify-between">
-          <button type="button" onClick={() => setPhase("picks")} className="min-h-11 text-sm font-bold text-ivory/70">
+          <button type="button" onClick={() => setPhase("picks")} className="min-h-11 text-sm font-bold text-ink/70">
             <Icon name="left" size={16} className="mr-1 -mt-0.5" />
             Games
           </button>
@@ -553,47 +553,47 @@ export default function DeckApp() {
           <span className="absolute bottom-3 right-4 rotate-180">
             <Corner suit="heart" small />
           </span>
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-velvet">{game.aka ?? game.style}</p>
-          <h1 className="mt-1 font-serif text-4xl font-semibold leading-none">{game.name}</h1>
+          <p className="text-[11px] font-bold font-mono uppercase tracking-[0.06em] text-cobalt">{game.aka ?? game.style}</p>
+          <h1 className="mt-1 font-serif text-4xl font-extrabold leading-none">{game.name}</h1>
           <p className="mt-2 text-[15px] leading-snug text-ink/75">{game.tagline}</p>
           <div className="mt-3">
             <Chips items={gameChips(game)} />
           </div>
           {game.needs ? (
-            <p className="mt-3 rounded-xl bg-brass/20 px-3 py-2 text-sm font-semibold">You also need: {game.needs}</p>
+            <p className="mt-3 rounded-xl bg-cobalt/20 px-3 py-2 text-sm font-semibold">You also need: {game.needs}</p>
           ) : null}
           <section className="mt-4 rounded-2xl bg-velvet/5 p-4">
-            <h2 className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-ink/60">Deal</h2>
+            <h2 className="mb-2 text-[11px] font-bold font-mono uppercase tracking-[0.06em] text-ink/60">Deal</h2>
             <ol className="grid gap-1.5 text-[15px] leading-snug">
               {game.deal.map((line, index) => (
                 <li key={index} className="flex gap-2">
-                  <span className="font-serif font-bold text-velvet">{index + 1}</span>
+                  <span className="font-serif font-bold text-cobalt">{index + 1}</span>
                   <span>{line}</span>
                 </li>
               ))}
             </ol>
           </section>
           <section className="mt-4">
-            <h2 className="mb-1 text-[11px] font-bold uppercase tracking-[0.2em] text-ink/60">Goal</h2>
-            <p className="font-serif text-lg font-semibold leading-snug">{game.goal}</p>
+            <h2 className="mb-1 text-[11px] font-bold font-mono uppercase tracking-[0.06em] text-ink/60">Goal</h2>
+            <p className="font-serif text-lg font-extrabold leading-snug">{game.goal}</p>
           </section>
           <section className="mt-4">
-            <h2 className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-ink/60">How to play</h2>
+            <h2 className="mb-2 text-[11px] font-bold font-mono uppercase tracking-[0.06em] text-ink/60">How to play</h2>
             <ol className="grid gap-2 text-[15px] leading-snug">
               {game.turn.map((line, index) => (
                 <li key={index} className="flex gap-3">
-                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-velvet text-xs font-bold text-ivory">{index + 1}</span>
+                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-cobalt text-xs font-bold text-paper">{index + 1}</span>
                   <span>{line}</span>
                 </li>
               ))}
             </ol>
           </section>
-          <section className="mt-4 rounded-2xl bg-velvet-deep p-4 text-ivory">
-            <h2 className="mb-1 text-[11px] font-bold uppercase tracking-[0.2em] text-brass">Scoring</h2>
+          <section className="mt-4 rounded-2xl border-2 border-ink bg-sun p-4 text-ink">
+            <h2 className="mb-1 text-[11px] font-bold font-mono uppercase tracking-[0.06em] text-cobalt">Scoring</h2>
             <p className="text-[15px] leading-snug">{game.scoring}</p>
           </section>
           <section className="mt-4">
-            <h2 className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-ink/60">Variations · tap to add</h2>
+            <h2 className="mb-2 text-[11px] font-bold font-mono uppercase tracking-[0.06em] text-ink/60">Variations · tap to add</h2>
             <div className="grid gap-2">
               {game.variations.map((variation) => {
                 const on = variations.includes(variation.name);
@@ -603,17 +603,17 @@ export default function DeckApp() {
                     type="button"
                     aria-pressed={on}
                     onClick={() => setVariations((current) => (on ? current.filter((name) => name !== variation.name) : [...current, variation.name]))}
-                    className={`rounded-2xl p-3 text-left transition ${on ? "bg-velvet text-ivory" : "bg-ink/5"}`}
+                    className={`rounded-2xl p-3 text-left transition ${on ? "bg-cobalt text-paper" : "bg-ink/5"}`}
                   >
                     <span className="flex items-center justify-between gap-2">
-                      <span className="font-serif text-lg font-semibold">{variation.name}</span>
+                      <span className="font-serif text-lg font-extrabold">{variation.name}</span>
                       {variation.twist ? (
-                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${on ? "bg-brass text-velvet-deep" : "bg-brass/25 text-velvet"}`}>
+                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold font-mono uppercase tracking-[0.06em] ${on ? "bg-cobalt text-paper" : "bg-cobalt/25 text-cobalt"}`}>
                           Rulette twist
                         </span>
                       ) : null}
                     </span>
-                    <span className={`mt-0.5 block text-sm leading-snug ${on ? "text-ivory/85" : "text-ink/70"}`}>{variation.rule}</span>
+                    <span className={`mt-0.5 block text-sm leading-snug ${on ? "text-ink/85" : "text-ink/70"}`}>{variation.rule}</span>
                   </button>
                 );
               })}
@@ -636,7 +636,7 @@ export default function DeckApp() {
     return (
       <Velvet className="gap-4">
         <div className="flex items-center justify-between">
-          <button type="button" onClick={() => setPhase(game ? "picks" : "setup")} className="min-h-11 text-sm font-bold text-ivory/70">
+          <button type="button" onClick={() => setPhase(game ? "picks" : "setup")} className="min-h-11 text-sm font-bold text-ink/70">
             <Icon name="left" size={16} className="mr-1 -mt-0.5" />
             Back
           </button>
@@ -644,7 +644,7 @@ export default function DeckApp() {
         </div>
         <div>
           <Label>The library</Label>
-          <h1 className="mt-1 font-serif text-4xl font-semibold">All {DECK_GAMES.length} games</h1>
+          <h1 className="mt-1 font-serif text-4xl font-extrabold">All {DECK_GAMES.length} games</h1>
         </div>
         <ul className="grid gap-2">
           {DECK_GAMES.map((item, index) => (
@@ -652,12 +652,12 @@ export default function DeckApp() {
               <button type="button" onClick={() => open(item)} className="playing-card flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left">
                 <Corner suit={suitFor(index)} />
                 <span className="min-w-0 flex-1">
-                  <span className="block font-serif text-lg font-semibold leading-tight">{item.name}</span>
+                  <span className="block font-serif text-lg font-extrabold leading-tight">{item.name}</span>
                   <span className="block truncate text-sm text-ink/60">
                     {item.players.min === item.players.max ? item.players.min : `${item.players.min}–${item.players.max}`} players · {item.style}
                   </span>
                 </span>
-                <Icon name="right" size={18} className="text-velvet" />
+                <Icon name="right" size={18} className="text-cobalt" />
               </button>
             </li>
           ))}
@@ -670,7 +670,7 @@ export default function DeckApp() {
     return (
       <Velvet className="gap-4">
         <div className="flex items-center justify-between">
-          <button type="button" onClick={() => setPhase("setup")} className="min-h-11 text-sm font-bold text-ivory/70">
+          <button type="button" onClick={() => setPhase("setup")} className="min-h-11 text-sm font-bold text-ink/70">
             <Icon name="left" size={16} className="mr-1 -mt-0.5" />
             Change table
           </button>
@@ -680,7 +680,7 @@ export default function DeckApp() {
           <Label>
             {filter.players} players · {filter.decks} {filter.decks > 1 ? "decks" : "deck"}
           </Label>
-          <h1 className="mt-1 font-serif text-4xl font-semibold leading-none">Your hand of games</h1>
+          <h1 className="mt-1 font-serif text-4xl font-extrabold leading-none">Your hand of games</h1>
         </div>
         {dealt.length ? (
           <div className="grid gap-3">
@@ -697,11 +697,11 @@ export default function DeckApp() {
                   <Corner suit={suitFor(index + offset)} small />
                 </span>
                 <span className="flex items-start justify-between gap-2">
-                  <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-velvet">
+                  <span className="text-[11px] font-bold font-mono uppercase tracking-[0.06em] text-cobalt">
                     {item.vibe} · {item.style}
                   </span>
                 </span>
-                <span className="mt-1 block font-serif text-[28px] font-semibold leading-none">{item.name}</span>
+                <span className="mt-1 block font-serif text-[28px] font-extrabold leading-none">{item.name}</span>
                 {item.aka ? <span className="mt-1 block text-xs font-semibold text-ink/50">{item.aka}</span> : null}
                 <span className="mt-2 block text-[15px] leading-snug text-ink/75">{item.tagline}</span>
                 <span className="mt-3 block">
@@ -730,7 +730,7 @@ export default function DeckApp() {
             All {DECK_GAMES.length}
           </BigButton>
         </div>
-        <p className="text-center text-xs text-ivory/50">{ranked.length} of {DECK_GAMES.length} games fit your table</p>
+        <p className="text-center text-xs text-ink/50">{ranked.length} of {DECK_GAMES.length} games fit your table</p>
       </Velvet>
     );
   }
@@ -739,11 +739,11 @@ export default function DeckApp() {
     <Velvet tabs className="gap-5">
       <ShowTabs side="deck" />
       <div className="flex min-h-11 items-center justify-between">
-        <span className="font-serif text-2xl font-semibold tracking-wide">Rulette · Deck</span>
+        <span className="font-serif text-2xl font-extrabold tracking-wide">Rulette · Deck</span>
         <Link
           href="/settings"
           aria-label="Settings"
-          className="grid h-11 w-11 place-items-center rounded-full border-2 border-ivory/25 text-ivory active:bg-ivory/10"
+          className="grid h-11 w-11 place-items-center rounded-full border-2 border-ink text-ink active:bg-ink/10"
         >
           <Icon name="gear" size={20} />
         </Link>
@@ -765,22 +765,22 @@ export default function DeckApp() {
         </div>
       </Tilt>
       <div>
-        <h1 className="font-serif text-[44px] font-semibold leading-[0.95]">
+        <h1 className="font-serif text-[44px] font-extrabold leading-[0.95]">
           Got a deck?
           <br />
-          <span className="text-brass">We&apos;ve got the game.</span>
+          <span className="text-cobalt">We&apos;ve got the game.</span>
         </h1>
-        <p className="mt-3 text-lg leading-snug text-ivory/80">Tell Rulette who&apos;s playing. It deals you the right card games, with every rule.</p>
+        <p className="mt-3 text-lg leading-snug text-ink/80">Tell Rulette who&apos;s playing. It deals you the right card games, with every rule.</p>
       </div>
       {saved ? (
         <button type="button" onClick={resume} className="playing-card flex min-h-16 items-center justify-between gap-3 rounded-2xl px-4 py-3 text-left">
           <span className="min-w-0">
-            <span className="block text-[11px] font-bold uppercase tracking-[0.2em] text-velvet">Game in progress</span>
-            <span className="block truncate font-serif text-lg font-semibold">
+            <span className="block text-[11px] font-bold font-mono uppercase tracking-[0.06em] text-cobalt">Game in progress</span>
+            <span className="block truncate font-serif text-lg font-extrabold">
               {saved.game.name} · Hand {saved.hand}
             </span>
           </span>
-          <span className="shrink-0 rounded-full bg-velvet px-4 py-2 font-bold text-ivory">Resume</span>
+          <span className="shrink-0 rounded-full bg-cobalt px-4 py-2 font-bold text-paper">Resume</span>
         </button>
       ) : null}
       <section className="grid gap-4">
@@ -793,16 +793,16 @@ export default function DeckApp() {
               type="button"
               aria-label="Fewer players"
               onClick={() => update("players", Math.max(2, filter.players - 1))}
-              className="grid h-12 w-12 place-items-center rounded-full bg-velvet-deep/60 text-2xl font-bold ring-1 ring-ivory/20"
+              className="grid h-12 w-12 place-items-center rounded-full bg-paper text-2xl font-bold ring-2 ring-ink"
             >
               −
             </button>
-            <span className="w-14 text-center font-serif text-5xl font-semibold tabular-nums">{filter.players}</span>
+            <span className="w-14 text-center font-serif text-5xl font-extrabold tabular-nums">{filter.players}</span>
             <button
               type="button"
               aria-label="More players"
               onClick={() => update("players", Math.min(10, filter.players + 1))}
-              className="grid h-12 w-12 place-items-center rounded-full bg-ivory text-2xl font-bold text-velvet-deep"
+              className="grid h-12 w-12 place-items-center rounded-full bg-ink text-2xl font-bold text-paper"
             >
               +
             </button>
@@ -861,11 +861,11 @@ export default function DeckApp() {
         >
           Deal me three games
         </BigButton>
-        <button type="button" onClick={() => setPhase("library")} className="min-h-11 text-sm font-bold text-ivory/70 underline underline-offset-4">
+        <button type="button" onClick={() => setPhase("library")} className="min-h-11 text-sm font-bold text-ink/70 underline underline-offset-4">
           Browse all {DECK_GAMES.length} games
         </button>
       </div>
-      <p className="text-center text-xs text-ivory/45">Works offline · no AI needed on this side</p>
+      <p className="text-center text-xs text-ink/45">Works offline · no AI needed on this side</p>
     </Velvet>
   );
 }

@@ -22,7 +22,7 @@ function Thumb({ entry, size = 56 }: { entry: HistoryEntry; size?: number }) {
   return (
     <span
       aria-hidden
-      className={`grid shrink-0 place-items-center rounded-2xl ${entry.side === "table" ? "bg-felt text-gold" : "bg-velvet text-ivory"}`}
+      className={`grid shrink-0 place-items-center rounded-2xl ${entry.side === "table" ? "bg-riso text-paper" : "bg-cobalt text-paper"}`}
       style={{ width: size, height: size }}
     >
       {entry.side === "table" ? (
@@ -174,7 +174,7 @@ export function HistoryScreen() {
           <div className="mt-4 flex items-start gap-3">
             {open.side === "deck" || !open.photo ? <Thumb entry={open} size={52} /> : null}
             <div className="min-w-0">
-              <p className={`text-[11px] font-bold uppercase tracking-[0.2em] ${open.side === "table" ? "text-felt-light" : "text-velvet"}`}>
+              <p className={`text-[11px] font-bold font-mono uppercase tracking-[0.06em] ${open.side === "table" ? "text-riso" : "text-cobalt"}`}>
                 {open.side === "table" ? "Table · invented" : "Deck"} · {whenText(open.at)}
               </p>
               <p className="font-display text-3xl font-extrabold leading-tight tracking-tight">{open.name}</p>
@@ -185,7 +185,7 @@ export function HistoryScreen() {
               .map((name, index) => ({ name, score: open.scores[index] ?? 0 }))
               .sort((a, b) => (open.lowestWins ? a.score - b.score : b.score - a.score))
               .map((row, index) => (
-                <li key={index} className={`flex items-center gap-3 rounded-2xl px-3 py-2 ${open.winners.includes(row.name) ? "bg-gold/30" : "bg-ink/5"}`}>
+                <li key={index} className={`flex items-center gap-3 rounded-2xl px-3 py-2 ${open.winners.includes(row.name) ? "bg-sun/30" : "bg-ink/5"}`}>
                   <span className="w-5 text-center font-display font-extrabold text-ink/50">{index + 1}</span>
                   <PlayerAvatar name={row.name} size={34} />
                   <span className="min-w-0 flex-1 truncate font-bold">{row.name}</span>
@@ -217,7 +217,7 @@ export function HistoryScreen() {
               if (replay(open)) router.push(open.side === "table" ? "/" : "/deck");
             }}
             className={`mt-5 flex min-h-14 w-full items-center justify-center gap-2 rounded-full font-display text-lg font-bold ${
-              open.side === "table" ? "bg-felt-light text-paper" : "bg-velvet text-ivory"
+              open.side === "table" ? "bg-riso text-paper" : "bg-cobalt text-paper"
             }`}
           >
             <Icon name="refresh" size={20} />

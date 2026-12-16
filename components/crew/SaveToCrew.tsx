@@ -9,8 +9,8 @@ export function SaveToCrew({ names, tone = "table" }: { names: string[]; tone?: 
   const missing = ready ? unsavedNames(names, crew) : [];
   if (!missing.length) return null;
   return (
-    <div className={`fade-up rounded-3xl px-4 py-3 ${tone === "table" ? "bg-felt-deep/60" : "bg-velvet-deep/60"}`}>
-      <p className={`text-[11px] font-bold uppercase tracking-[0.22em] ${tone === "table" ? "text-gold" : "text-brass"}`}>
+    <div className={`fade-up rounded-3xl px-4 py-3 print-box bg-paper`}>
+      <p className={`text-[11px] font-bold font-mono uppercase tracking-[0.06em] ${tone === "table" ? "text-riso" : "text-cobalt"}`}>
         Save to your crew
       </p>
       <div className="mt-2 flex flex-wrap gap-2">

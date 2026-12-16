@@ -47,7 +47,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-2xl bg-ink/5 px-3 py-2.5">
       <p className="truncate font-display text-xl font-extrabold leading-tight">{value}</p>
-      <p className="text-xs font-bold uppercase tracking-[0.12em] text-ink/55">{label}</p>
+      <p className="text-xs font-bold font-mono uppercase tracking-[0.06em] text-ink/55">{label}</p>
     </div>
   );
 }
@@ -155,7 +155,7 @@ export function CrewScreen() {
 
       {ready && suggestions.length ? (
         <section className="mt-6">
-          <p className={`text-[11px] font-bold uppercase tracking-[0.22em] ${theme.accent}`}>From recent games</p>
+          <p className={`text-[11px] font-bold font-mono uppercase tracking-[0.06em] ${theme.accent}`}>From recent games</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {suggestions.map((name) => (
               <button
@@ -199,7 +199,7 @@ export function CrewScreen() {
               if (event.key === "Enter") void save();
             }}
             placeholder="Aman"
-            className="mt-1 min-h-13 w-full rounded-2xl bg-ink/5 px-4 font-display text-lg font-bold outline-none ring-felt-light focus:ring-2"
+            className="mt-1 min-h-13 w-full rounded-2xl bg-ink/5 px-4 font-display text-lg font-bold outline-none ring-riso focus:ring-2"
           />
           {duplicate ? <p className="mt-1 text-sm text-ember">Already in your crew.</p> : null}
           <p className="mt-4 text-sm font-bold">Colour</p>
@@ -236,7 +236,7 @@ export function CrewScreen() {
                     onKeyDown={(event) => {
                       if (event.key === "Enter") (event.target as HTMLInputElement).blur();
                     }}
-                    className="min-h-12 min-w-0 flex-1 rounded-2xl bg-transparent px-2 font-display text-3xl font-extrabold tracking-tight outline-none ring-felt-light focus:bg-ink/5 focus:ring-2"
+                    className="min-h-12 min-w-0 flex-1 rounded-2xl bg-transparent px-2 font-display text-3xl font-extrabold tracking-tight outline-none ring-riso focus:bg-ink/5 focus:ring-2"
                   />
                 </div>
                 <div className="mt-5 grid grid-cols-3 gap-2">
@@ -248,7 +248,7 @@ export function CrewScreen() {
                   <Stat label="Last played" value={stats.last ? whenText(stats.last).split(",")[0] : "–"} />
                 </div>
                 {stats.favourite ? (
-                  <p className="mt-3 rounded-2xl bg-gold/25 px-4 py-3 text-[15px]">
+                  <p className="mt-3 rounded-2xl bg-sun/25 px-4 py-3 text-[15px]">
                     Favourite game: <b>{stats.favourite}</b>
                   </p>
                 ) : null}
@@ -261,7 +261,7 @@ export function CrewScreen() {
                           <span className="min-w-0 truncate">
                             <b>{entry.name}</b> <span className="text-ink/55">· {whenText(entry.at)}</span>
                           </span>
-                          <span className={`shrink-0 text-sm font-bold ${entry.winners.some((winner) => sameName(winner, open.name)) ? "text-felt-light" : "text-ink/45"}`}>
+                          <span className={`shrink-0 text-sm font-bold ${entry.winners.some((winner) => sameName(winner, open.name)) ? "text-riso" : "text-ink/45"}`}>
                             {entry.winners.some((winner) => sameName(winner, open.name)) ? "Won" : "Played"}
                           </span>
                         </li>

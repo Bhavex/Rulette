@@ -23,7 +23,7 @@ const CONFETTI = Array.from({ length: 28 }, (_, index) => ({
   drift: ((index * 53) % 120) - 60,
   delay: ((index * 17) % 10) / 10,
   fall: 2.4 + ((index * 29) % 14) / 10,
-  color: ["#f4b63f", "#e8553a", "#fffaf0", "#17543f", "#f7f0e1"][index % 5],
+  color: ["#ffd23f", "#d9361f", "#2c56d6", "#1e1b18", "#f8f3e8"][index % 5],
   wide: index % 3 === 0,
 }));
 
@@ -86,27 +86,27 @@ export function EndScreen({ game, players, scores, photo, menu, extra, host, onR
       <div className="flex justify-end">{menu}</div>
       <div className="text-center">
         {host ?? (
-          <div aria-hidden className="spin-y mx-auto mb-2 grid h-20 w-20 place-items-center rounded-full bg-gold/20 text-gold">
+          <div aria-hidden className="spin-y mx-auto mb-2 grid h-20 w-20 place-items-center rounded-full bg-sun/20 text-riso">
             <Icon name="trophy" size={44} strokeWidth={1.8} />
           </div>
         )}
         <Eyebrow>{game.name}</Eyebrow>
-        <h1 className="pop mt-2 font-display text-5xl font-extrabold leading-none tracking-tight text-gold">
+        <h1 className="pop mt-2 font-display text-5xl font-extrabold leading-none tracking-tight text-riso">
           {winners.length > 1 ? "It's a tie!" : `${winners[0]} wins!`}
         </h1>
         {winners.length > 1 ? <p className="mt-2 text-lg">{winners.join(" & ")} share the crown.</p> : null}
-        {game.lowestWins ? <p className="mt-2 text-sm text-cream/70">Fewest {game.scoreUnit} wins.</p> : null}
+        {game.lowestWins ? <p className="mt-2 text-sm text-ink/70">Fewest {game.scoreUnit} wins.</p> : null}
       </div>
 
       <ol className="space-y-2">
         {ranked.map((entry, index) => (
-          <li key={entry.player + index} className="flex items-center justify-between rounded-2xl bg-felt-light/60 px-4 py-3">
+          <li key={entry.player + index} className="flex items-center justify-between rounded-2xl bg-paper px-4 py-3 ring-2 ring-ink">
             <span className="font-display text-lg font-bold">
-              <span className="mr-3 text-cream/50">{index + 1}</span>
+              <span className="mr-3 text-ink/50">{index + 1}</span>
               {entry.player}
             </span>
-            <span className="font-display text-2xl font-extrabold tabular-nums text-gold">
-              {entry.score} <span className="text-sm font-bold text-cream/70">{game.scoreUnit}</span>
+            <span className="font-display text-2xl font-extrabold tabular-nums text-riso">
+              {entry.score} <span className="text-sm font-bold text-ink/70">{game.scoreUnit}</span>
             </span>
           </li>
         ))}
@@ -118,7 +118,7 @@ export function EndScreen({ game, players, scores, photo, menu, extra, host, onR
         {card ? (
           <img src={card.url} alt={`Game card for ${game.name}`} className="w-full" />
         ) : (
-          <div className="grid aspect-[9/16] place-items-center text-sm text-cream/60">
+          <div className="grid aspect-[9/16] place-items-center text-sm text-ink/60">
             {cardError ? "Could not draw the game card." : "Drawing your game card…"}
           </div>
         )}

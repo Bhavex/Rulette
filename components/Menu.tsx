@@ -21,7 +21,7 @@ export function Menu({ status, toggles, items }: { status: string; toggles: Menu
         aria-label="Open menu"
         aria-expanded={open}
         onClick={() => setOpen(true)}
-        className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-cream/30 text-cream active:bg-cream/10"
+        className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-ink text-ink active:bg-ink/10"
       >
         <span aria-hidden className="grid gap-[5px]">
           <span className="block h-0.5 w-5 rounded bg-current" />
@@ -40,7 +40,7 @@ export function Menu({ status, toggles, items }: { status: string; toggles: Menu
             <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-ink/15" />
             <div className="mb-3 flex items-center justify-between">
               <p className="font-display text-2xl font-extrabold tracking-tight">Menu</p>
-              <span className="rounded-full bg-felt/10 px-3 py-1 text-xs font-bold text-felt">{status}</span>
+              <span className="rounded-full bg-felt/10 px-3 py-1 text-xs font-bold text-riso">{status}</span>
             </div>
             {howTo ? (
               <div className="grid gap-3 pb-2">
@@ -51,7 +51,7 @@ export function Menu({ status, toggles, items }: { status: string; toggles: Menu
                   ["Snap to settle", "Arguing about a close call? Photograph the table and the referee decides."],
                 ].map(([title, text], index) => (
                   <div key={title} className="flex gap-3">
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gold font-display font-extrabold">
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sun font-display font-extrabold">
                       {index + 1}
                     </span>
                     <p className="text-[15px] leading-snug">
@@ -79,7 +79,7 @@ export function Menu({ status, toggles, items }: { status: string; toggles: Menu
                       <span className="block font-display text-lg font-bold">{toggle.label}</span>
                       <span className="block text-sm text-ink/60">{toggle.hint}</span>
                     </span>
-                    <span className={`relative h-7 w-12 shrink-0 rounded-full transition ${toggle.on ? "bg-felt" : "bg-ink/20"}`}>
+                    <span className={`relative h-7 w-12 shrink-0 rounded-full transition ${toggle.on ? "bg-riso" : "bg-ink/20"}`}>
                       <span
                         className={`absolute top-1 h-5 w-5 rounded-full bg-paper shadow transition-all ${toggle.on ? "left-6" : "left-1"}`}
                       />
