@@ -199,6 +199,18 @@ export function SettingsScreen() {
               Show the tour again
               <Icon name="right" size={18} />
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                setSetting("introSeen", false);
+                setSetting("tourDone", false);
+                router.push(theme.path);
+              }}
+              className={`flex min-h-14 w-full items-center justify-between border-t px-4 text-left font-bold active:bg-ink/5 ${theme.cardLine}`}
+            >
+              Replay intro
+              <Icon name="right" size={18} />
+            </button>
           </>,
         )}
       </Section>
