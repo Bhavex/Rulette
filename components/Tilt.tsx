@@ -1,11 +1,13 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
+import { calmMotion } from "@/lib/client/settings";
 
 export function Tilt({ children, className = "", strength = 14, rest = 14 }: { children: ReactNode; className?: string; strength?: number; rest?: number }) {
   const inner = useRef<HTMLDivElement>(null);
 
   function move(event: React.PointerEvent<HTMLDivElement>) {
+    if (calmMotion()) return;
     const box = event.currentTarget.getBoundingClientRect();
     const x = (event.clientX - box.left) / box.width - 0.5;
     const y = (event.clientY - box.top) / box.height - 0.5;

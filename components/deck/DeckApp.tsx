@@ -690,8 +690,8 @@ export default function DeckApp() {
                 key={item.id + offset}
                 type="button"
                 onClick={() => open(item)}
-                style={{ animationDelay: `${index * 110}ms` }}
-                className={`flip-in playing-card relative rounded-[24px] p-4 pl-12 text-left transition active:scale-[0.98] ${index === 1 ? "rotate-[0.8deg]" : "rotate-[-0.8deg]"}`}
+                style={{ animationDelay: `${index * 170}ms`, ["--deal-rot" as string]: `${[-14, 9, -6][index % 3]}deg` }}
+                className={`deal-in playing-card relative overflow-hidden rounded-[24px] p-4 pl-12 text-left transition active:scale-[0.98] ${index === 1 ? "rotate-[0.8deg]" : "rotate-[-0.8deg]"}`}
               >
                 <span className="absolute left-4 top-4 flex flex-col items-center">
                   <span className="font-serif text-xl font-bold leading-none">{item.name.charAt(0)}</span>
@@ -707,6 +707,13 @@ export default function DeckApp() {
                 <span className="mt-2 block text-[15px] leading-snug text-ink/75">{item.tagline}</span>
                 <span className="mt-3 block">
                   <Chips items={gameChips(item)} />
+                </span>
+                <span
+                  aria-hidden
+                  className="deal-back halftone pointer-events-none absolute inset-0 z-10 grid place-items-center bg-cobalt"
+                  style={{ animationDelay: `${index * 170}ms` }}
+                >
+                  <span className="grid h-16 w-16 place-items-center rounded-full border-[3px] border-ink bg-paper font-serif text-3xl font-black text-ink">&#9824;</span>
                 </span>
               </button>
             ))}

@@ -1,5 +1,7 @@
 "use client";
 
+import { calmMotion } from "@/lib/client/settings";
+
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { feel } from "@/lib/client/feedback";
@@ -51,7 +53,10 @@ function Coin({ front, back }: { front: Side; back: Side }) {
         <div
           key={index}
           className="absolute inset-0 rounded-full"
-          style={{ transform: `translateZ(${-index - 1}px)`, background: index % 2 ? "#1e1b18" : "#3a342e" }}
+          style={{
+            transform: `translateZ(${-index - 1}px)`,
+            background: `repeating-conic-gradient(from ${index * 4}deg, #1e1b18 0deg 3deg, ${index % 2 ? "#4a433b" : "#5c544a"} 3deg 9deg)`,
+          }}
         />
       ))}
       <Face side={front} />
@@ -70,7 +75,7 @@ export function FlipLayer() {
   useEffect(() => {
     function onFlip(event: Event) {
       const detail = (event as CustomEvent<{ to: Side; sx: number; sy: number }>).detail;
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (calmMotion()) {
         feel("land");
         router.push(PATH[detail.to]);
         return;

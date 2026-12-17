@@ -924,3 +924,264 @@ html.big-text {
     opacity: 1;
   }
 }
+
+@keyframes rulo-breathe {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.012, 1.03) translateY(-0.6px);
+  }
+}
+
+.rulo-breathe {
+  animation: rulo-breathe 3.4s ease-in-out infinite;
+}
+
+@keyframes rulo-look {
+  0%,
+  62%,
+  100% {
+    transform: translateX(0);
+  }
+  66%,
+  74% {
+    transform: translateX(-2.4px);
+  }
+  78%,
+  86% {
+    transform: translateX(2.4px);
+  }
+}
+
+.rulo-look {
+  animation: rulo-look 9s ease-in-out infinite;
+}
+
+@keyframes rulo-doze {
+  0%,
+  100% {
+    transform: rotate(0deg) translateY(0);
+  }
+  50% {
+    transform: rotate(-3deg) translateY(1.5px);
+  }
+}
+
+.rulo-doze {
+  animation: rulo-doze 4s ease-in-out infinite;
+}
+
+@keyframes rulo-snore {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.35, 1.5);
+  }
+}
+
+.rulo-snore {
+  animation: rulo-snore 4s ease-in-out infinite;
+}
+
+@keyframes rulo-z {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(8px, -18px) scale(1.15);
+  }
+}
+
+.rulo-z {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rulo-z 3s ease-out infinite;
+}
+
+@keyframes rulo-jolt {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  25% {
+    transform: translateY(-16%) scale(1.06, 0.94);
+  }
+  50% {
+    transform: translateY(0) scale(0.96, 1.04);
+  }
+  70% {
+    transform: translateY(-4%);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.rulo-jolt {
+  animation: rulo-jolt 520ms cubic-bezier(0.3, 1.3, 0.5, 1) both;
+}
+
+@keyframes deal-in {
+  0% {
+    opacity: 0;
+    transform: perspective(1000px) translateY(70vh) rotate(var(--deal-rot, -10deg)) rotateY(180deg) scale(0.82);
+  }
+  12% {
+    opacity: 1;
+  }
+  58% {
+    transform: perspective(1000px) translateY(0) rotate(0deg) rotateY(180deg) scale(1);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1000px) translateY(0) rotate(0deg) rotateY(0deg) scale(1);
+  }
+}
+
+.deal-in {
+  animation: deal-in 1000ms cubic-bezier(0.22, 0.9, 0.3, 1) both;
+}
+
+@keyframes deal-back {
+  0%,
+  78% {
+    opacity: 1;
+  }
+  79%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.deal-back {
+  transform: rotateY(180deg);
+  animation: deal-back 1000ms linear both;
+}
+
+@keyframes flap {
+  0% {
+    transform: perspective(300px) rotateX(-95deg);
+    filter: brightness(0.6);
+  }
+  60% {
+    transform: perspective(300px) rotateX(12deg);
+    filter: none;
+  }
+  100% {
+    transform: perspective(300px) rotateX(0deg);
+  }
+}
+
+.flap {
+  display: inline-block;
+  transform-origin: 50% 50%;
+  animation: flap 420ms cubic-bezier(0.3, 0.9, 0.4, 1.2) both;
+}
+
+@keyframes splat {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(0.3) rotate(-18deg);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(-50%, -6px) scale(1.15) rotate(-8deg);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(-50%, -14px) scale(1) rotate(-8deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -26px) scale(0.9) rotate(-8deg);
+  }
+}
+
+.splat {
+  animation: splat 900ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+@keyframes twist-in {
+  0% {
+    opacity: 0;
+    transform: perspective(1000px) translate(40vw, 60vh) rotate(28deg) rotateY(180deg) scale(0.45);
+  }
+  15% {
+    opacity: 1;
+  }
+  55% {
+    transform: perspective(1000px) translate(0, 0) rotate(-4deg) rotateY(180deg) scale(1.08);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1000px) translate(0, 0) rotate(-2deg) rotateY(0deg) scale(1);
+  }
+}
+
+.twist-in {
+  animation: twist-in 1100ms cubic-bezier(0.22, 0.9, 0.3, 1.05) both;
+}
+
+@keyframes twist-back {
+  0%,
+  77% {
+    opacity: 1;
+  }
+  78%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.twist-back {
+  transform: rotateY(180deg);
+  animation: twist-back 1100ms linear both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rulo-breathe,
+  .rulo-look,
+  .rulo-doze,
+  .rulo-snore,
+  .rulo-jolt,
+  .deal-in,
+  .flap,
+  .twist-in {
+    animation: none;
+  }
+  .rulo-z,
+  .deal-back,
+  .twist-back,
+  .splat {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+html.calm *,
+html.calm *::before,
+html.calm *::after {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  animation-delay: 0ms !important;
+  transition-duration: 1ms !important;
+}
+
+html.calm .deal-back,
+html.calm .twist-back,
+html.calm .splat,
+html.calm .rulo-z {
+  opacity: 0 !important;
+  animation: none !important;
+}

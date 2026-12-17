@@ -675,8 +675,8 @@ export default function Rulette() {
                     key={pitch.name + index}
                     type="button"
                     onClick={() => invent(pitch)}
-                    style={{ animationDelay: `${index * 90}ms`, ["--tilt" as string]: `${index === 1 ? 0.6 : -0.6}deg` }}
-                    className={`flip-in card-shadow relative overflow-hidden rounded-[26px] p-4 pt-5 text-left text-ink transition active:scale-[0.98] ${
+                    style={{ animationDelay: `${index * 170}ms`, ["--deal-rot" as string]: `${[-14, 9, -6][index % 3]}deg` }}
+                    className={`deal-in card-shadow relative overflow-hidden rounded-[26px] p-4 pt-5 text-left text-ink transition active:scale-[0.98] ${
                       look.tint
                     } ${index === 1 ? "rotate-[0.6deg]" : "rotate-[-0.6deg]"}`}
                   >
@@ -718,6 +718,13 @@ export default function Rulette() {
                         )}
                       </span>
                     ) : null}
+                    <span
+                      aria-hidden
+                      className="deal-back halftone pointer-events-none absolute inset-0 z-10 grid place-items-center bg-riso"
+                      style={{ animationDelay: `${index * 170}ms` }}
+                    >
+                      <span className="grid h-16 w-16 place-items-center rounded-full border-[3px] border-ink bg-paper font-display text-3xl font-black text-ink">R</span>
+                    </span>
                   </button>
                 );
               })

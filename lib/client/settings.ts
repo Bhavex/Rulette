@@ -14,6 +14,7 @@ export type Settings = {
   offline: boolean;
   referee: RefereeStyle;
   bigText: boolean;
+  calm: boolean;
   tourDone: boolean;
   introSeen: boolean;
   side: Side;
@@ -28,6 +29,7 @@ const DEFAULTS: Settings = {
   offline: false,
   referee: "dramatic",
   bigText: false,
+  calm: false,
   tourDone: false,
   introSeen: false,
   side: "table",
@@ -74,4 +76,14 @@ export function resetSettings() {
 
 export function useSettings() {
   return useStore(store);
+}
+
+export function calmMotion() {
+  if (typeof window === "undefined") return false;
+  if (store.get().calm) return true;
+  try {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  } catch {
+    return false;
+  }
 }

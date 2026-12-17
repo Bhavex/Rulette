@@ -28,12 +28,13 @@ const STYLES: { value: RefereeStyle; label: string; hint: string; line: string }
         : "Close one! It's just off the spot, so no point this time.",
 }));
 
-const TOGGLES: { key: keyof Settings & ("sound" | "vibrate" | "narrate" | "offline" | "bigText"); label: string; hint: string; group: "feel" | "app" }[] = [
+const TOGGLES: { key: keyof Settings & ("sound" | "vibrate" | "narrate" | "offline" | "bigText" | "calm"); label: string; hint: string; group: "feel" | "app" }[] = [
   { key: "sound", label: "Sound effects", hint: "Deals, twists, points and wins", group: "feel" },
   { key: "vibrate", label: "Vibration", hint: "A buzz on taps, points and rulings", group: "feel" },
   { key: "narrate", label: "Narration", hint: "Rulo reads rounds, twists and rulings aloud", group: "feel" },
   { key: "offline", label: "Offline backup", hint: "Ready-made Table games with no internet", group: "app" },
   { key: "bigText", label: "Big text", hint: "Easier to read across the table", group: "app" },
+  { key: "calm", label: "Calm motion", hint: "No idle animations, tilting or card flips", group: "app" },
 ];
 
 const FAQ: { q: string; a: string }[] = [
