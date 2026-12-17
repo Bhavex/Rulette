@@ -1,0 +1,404 @@
+{
+  "date": "2026-12-16T17:00:35.011Z",
+  "models": {
+    "game": "gpt-6.1-terra",
+    "grader": "gpt-6.1-terra"
+  },
+  "settings": {
+    "tables": 2,
+    "parallel": 3
+  },
+  "totalMs": 71144.28495799999,
+  "usage": {
+    "input": 8175,
+    "output": 3862,
+    "reasoning": 2165,
+    "cached": 2315
+  },
+  "prices": null,
+  "estimatedCostUsd": null,
+  "summary": {
+    "averages": {
+      "tableDecides": 3.5,
+      "clearScoring": 6.5,
+      "firstTimePlayer": 3.5,
+      "objectRoles": 8,
+      "twists": 4,
+      "fun": 5.5
+    },
+    "overall": 5.166666666666666,
+    "graded": 2,
+    "failed": 0
+  },
+  "results": [
+    {
+      "table": {
+        "id": "coins-caps-cup",
+        "players": [
+          "Aarav",
+          "Diya"
+        ],
+        "mood": "competitive",
+        "minutes": 5,
+        "objects": [
+          {
+            "name": "coin",
+            "count": 5,
+            "traits": [
+              "flip",
+              "stack",
+              "slide",
+              "flick",
+              "spin"
+            ],
+            "safe": true
+          },
+          {
+            "name": "bottle cap",
+            "count": 2,
+            "traits": [
+              "flip",
+              "flick",
+              "slide",
+              "stack",
+              "contain"
+            ],
+            "safe": true
+          },
+          {
+            "name": "steel cup",
+            "count": 1,
+            "traits": [
+              "contain",
+              "hide",
+              "balance",
+              "stack"
+            ],
+            "safe": true
+          }
+        ]
+      },
+      "ok": true,
+      "ms": 71144.114333,
+      "pitches": [
+        {
+          "name": "Cap Tower Duel",
+          "hook": "A tiny tower becomes a big test of nerve.",
+          "mechanic": "stack_and_balance",
+          "howItPlays": "Place your cap atop the tower or concede; if the tower falls, your opponent wins the round.",
+          "objectsUsed": [
+            "bottle cap"
+          ]
+        },
+        {
+          "name": "Cup Tilt Gamble",
+          "hook": "Play it safe or stake everything on a precarious perch.",
+          "mechanic": "push_your_luck",
+          "howItPlays": "Choose one point for an upright cup or two for a tilted balance; a fallen cup scores zero.",
+          "objectsUsed": [
+            "steel cup"
+          ]
+        },
+        {
+          "name": "Coin Edge Chaos",
+          "hook": "Send your coin toward the brink without sending it over!",
+          "mechanic": "flick_and_aim",
+          "howItPlays": "Flick your coin toward the table edge; closest coin still on the table wins the round.",
+          "objectsUsed": [
+            "coin"
+          ]
+        }
+      ],
+      "pick": {
+        "name": "Cap Tower Duel",
+        "hook": "A tiny tower becomes a big test of nerve.",
+        "mechanic": "stack_and_balance",
+        "howItPlays": "Place your cap atop the tower or concede; if the tower falls, your opponent wins the round.",
+        "objectsUsed": [
+          "bottle cap"
+        ]
+      },
+      "game": {
+        "name": "Cap Tower Duel",
+        "hook": "A tiny tower becomes a big test of nerve.",
+        "mechanic": "stack_and_balance",
+        "rounds": 3,
+        "setup": [
+          "Sit in this order: Aarav, Diya. Each puts a bottle cap in front of them as their tower base.",
+          "Put the coins and the steel cup between you."
+        ],
+        "rules": [
+          "On your turn, stack a coin or the steel cup on your tower.",
+          "Alternate turns, starting with Aarav, using only one hand to place each object.",
+          "If a piece falls off or your cup overturns, your tower scores zero.",
+          "Before each new round, return the coins and steel cup to the middle.",
+          "After two turns each, score one point per stacked coin, two for the stacked cup."
+        ],
+        "winCondition": "After three rounds, the player with the most points wins; a tie is shared.",
+        "scoreUnit": "points",
+        "lowestWins": false,
+        "judgedBy": "Snap to settle checks each tower for fallen pieces or an overturned cup and counts its stacked coins and cup.",
+        "objectRoles": [
+          {
+            "object": "bottle cap",
+            "role": "Each player's tower base."
+          },
+          {
+            "object": "coin",
+            "role": "A stackable piece worth one point."
+          },
+          {
+            "object": "steel cup",
+            "role": "A stackable piece worth two points if upright."
+          }
+        ],
+        "twists": [
+          {
+            "title": "Other Hand",
+            "effect": "Place each object using your non-dominant hand."
+          },
+          {
+            "title": "Coin First",
+            "effect": "Place the steel cup only on a coin."
+          },
+          {
+            "title": "Cap Flip",
+            "effect": "Turn your bottle cap open-side up before building."
+          }
+        ]
+      },
+      "grade": {
+        "scores": {
+          "tableDecides": 2,
+          "clearScoring": 6,
+          "firstTimePlayer": 4,
+          "objectRoles": 9,
+          "twists": 5,
+          "fun": 6
+        },
+        "reasons": {
+          "tableDecides": "A photo cannot establish whether a piece fell earlier, whose fallen piece it was, or which hand placed it.",
+          "clearScoring": "Coin and cup values are clear, but the zero-score penalty does not say whether a tower can recover after a fall.",
+          "firstTimePlayer": "The rules do not explain whether a fallen piece can be replaced or where play resumes after a tower collapses.",
+          "objectRoles": "Both caps provide bases, coins score one point, and the single shared cup creates competition for two points.",
+          "twists": "Other Hand cannot be verified by photo, and Cap Flip may change nothing if the caps already start open-side up.",
+          "fun": "Players choose between safer coins and a valuable shared cup, but the short rounds limit opportunities for meaningful risk."
+        },
+        "biggestProblem": "The fall penalty depends on an earlier event that the final table photo cannot reliably establish.",
+        "overall": 5.333333333333333
+      },
+      "timings": {
+        "pitchMs": 37490.36975,
+        "generateMs": 25173.542417000004,
+        "gradeMs": 8479.380374999993
+      },
+      "usage": {
+        "pitch": {
+          "input": 741,
+          "output": 893,
+          "reasoning": 698,
+          "cached": 0
+        },
+        "generate": {
+          "input": 2464,
+          "output": 887,
+          "reasoning": 452,
+          "cached": 2315
+        },
+        "grade": {
+          "input": 865,
+          "output": 304,
+          "reasoning": 32,
+          "cached": 0
+        }
+      }
+    },
+    {
+      "table": {
+        "id": "cards-coins-eraser",
+        "players": [
+          "Ishaan",
+          "Meera",
+          "Kabir",
+          "Zoya"
+        ],
+        "mood": "chaotic",
+        "minutes": 10,
+        "objects": [
+          {
+            "name": "playing card",
+            "count": 20,
+            "traits": [
+              "flip",
+              "hide",
+              "slide",
+              "stack"
+            ],
+            "safe": true
+          },
+          {
+            "name": "coin",
+            "count": 3,
+            "traits": [
+              "flip",
+              "stack",
+              "slide",
+              "flick",
+              "spin"
+            ],
+            "safe": true
+          },
+          {
+            "name": "eraser",
+            "count": 1,
+            "traits": [
+              "stack",
+              "slide",
+              "balance"
+            ],
+            "safe": true
+          }
+        ]
+      },
+      "ok": true,
+      "ms": 60474.309459000004,
+      "pitches": [
+        {
+          "name": "Card Castle",
+          "hook": "A steady hand and a clever choice can build a surprisingly precarious castle.",
+          "mechanic": "stack_and_balance",
+          "howItPlays": "Stack a card on the eraser or existing cards; the last successful builder before a collapse wins.",
+          "objectsUsed": [
+            "playing card",
+            "eraser"
+          ]
+        },
+        {
+          "name": "Coin Panic",
+          "hook": "Every flip tempts you to risk your stash before someone grabs the eraser.",
+          "mechanic": "push_your_luck",
+          "howItPlays": "Flip a coin: keep heads, return your coins on tails, or grab the eraser to end; most coins wins.",
+          "objectsUsed": [
+            "coin",
+            "eraser"
+          ]
+        },
+        {
+          "name": "Market Mayhem",
+          "hook": "Make noisy deals at a tiny market where the best card rules.",
+          "mechanic": "trading",
+          "howItPlays": "Swap a card for a face-up market card or coin; after five turns each, highest card wins, coins tiebreak.",
+          "objectsUsed": [
+            "playing card",
+            "coin"
+          ]
+        }
+      ],
+      "pick": {
+        "name": "Card Castle",
+        "hook": "A steady hand and a clever choice can build a surprisingly precarious castle.",
+        "mechanic": "stack_and_balance",
+        "howItPlays": "Stack a card on the eraser or existing cards; the last successful builder before a collapse wins.",
+        "objectsUsed": [
+          "playing card",
+          "eraser"
+        ]
+      },
+      "game": {
+        "name": "Card Castle",
+        "hook": "A steady hand and a clever choice can build a surprisingly precarious castle.",
+        "mechanic": "stack_and_balance",
+        "rounds": 5,
+        "setup": [
+          "Sit in this order: Ishaan, Meera, Kabir, Zoya; your castle stays in front of you.",
+          "Before each round, put a playing card flat in front of each player as their castle base.",
+          "Put the remaining playing card, the coin and the eraser in a central bank."
+        ],
+        "rules": [
+          "On your turn, add one object to your castle.",
+          "Choose the object from the bank or steal it from another castle.",
+          "Never take another player's base.",
+          "Take turns in seating order, starting with Ishaan.",
+          "After two turns each, the round ends; score one point per castle object not touching the table."
+        ],
+        "winCondition": "After five rounds, the player with the most points wins.",
+        "scoreUnit": "points",
+        "lowestWins": false,
+        "judgedBy": "Snap to settle checks each castle for objects above its base that are not touching the table.",
+        "objectRoles": [
+          {
+            "object": "playing card",
+            "role": "Castle bases and precarious building pieces"
+          },
+          {
+            "object": "coin",
+            "role": "Small building pieces that can be stolen from castles"
+          },
+          {
+            "object": "eraser",
+            "role": "A chunky building piece that can be stolen from a castle"
+          }
+        ],
+        "twists": [
+          {
+            "title": "Card Only",
+            "effect": "On each turn, choose only the playing card from the bank or another castle."
+          },
+          {
+            "title": "Bank Raid",
+            "effect": "On each turn, choose only an object from the bank."
+          },
+          {
+            "title": "Thieves Only",
+            "effect": "On your second turn, steal an object from another castle instead of choosing from the bank."
+          }
+        ]
+      },
+      "grade": {
+        "scores": {
+          "tableDecides": 5,
+          "clearScoring": 7,
+          "firstTimePlayer": 3,
+          "objectRoles": 7,
+          "twists": 3,
+          "fun": 5
+        },
+        "reasons": {
+          "tableDecides": "A photo may not establish which castle owns a fallen or overlapping object.",
+          "clearScoring": "One point per qualifying object matches points and most-points-wins, but castle ownership is ambiguous.",
+          "firstTimePlayer": "Setup says 'the remaining playing card' and 'the coin' despite 16 remaining cards and three coins; round reset is unspecified.",
+          "objectRoles": "Cards, coins, and eraser are building pieces, but setup appears to leave most cards and two coins unused.",
+          "twists": "Bank Raid can exhaust the bank before eight turns; Card Only restricts play to one card under the literal setup.",
+          "fun": "Stealing and balancing offer decisions, but scarce pieces and repeated turns may make play frustrating."
+        },
+        "biggestProblem": "The setup does not clearly specify which of the available cards and coins enter the bank, potentially leaving too few objects for eight turns.",
+        "overall": 5
+      },
+      "timings": {
+        "pitchMs": 25536.345833,
+        "generateMs": 26072.639291000003,
+        "gradeMs": 8864.611624999998
+      },
+      "usage": {
+        "pitch": {
+          "input": 738,
+          "output": 735,
+          "reasoning": 516,
+          "cached": 0
+        },
+        "generate": {
+          "input": 2473,
+          "output": 741,
+          "reasoning": 390,
+          "cached": 0
+        },
+        "grade": {
+          "input": 894,
+          "output": 302,
+          "reasoning": 77,
+          "cached": 0
+        }
+      }
+    }
+  ]
+}

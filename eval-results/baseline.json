@@ -1,0 +1,1973 @@
+{
+  "date": "2026-12-16T17:08:50.838Z",
+  "models": {
+    "game": "gpt-6.1-terra",
+    "grader": "gpt-6.1-terra"
+  },
+  "settings": {
+    "tables": 10,
+    "parallel": 3
+  },
+  "totalMs": 335535.23675000004,
+  "usage": {
+    "input": 41204,
+    "output": 23917,
+    "reasoning": 14642,
+    "cached": 23150
+  },
+  "prices": null,
+  "estimatedCostUsd": null,
+  "summary": {
+    "averages": {
+      "tableDecides": 3.9,
+      "clearScoring": 6.7,
+      "firstTimePlayer": 3.5,
+      "objectRoles": 7.7,
+      "twists": 4.1,
+      "fun": 5.3
+    },
+    "overall": 5.200000000000001,
+    "graded": 10,
+    "failed": 0
+  },
+  "results": [
+    {
+      "table": {
+        "id": "coins-caps-cup",
+        "players": [
+          "Aarav",
+          "Diya"
+        ],
+        "mood": "competitive",
+        "minutes": 5,
+        "objects": [
+          {
+            "name": "coin",
+            "count": 5,
+            "traits": [
+              "flip",
+              "stack",
+              "slide",
+              "flick",
+              "spin"
+            ],
+            "safe": true
+          },
+          {
+            "name": "bottle cap",
+            "count": 2,
+            "traits": [
+              "flip",
+              "flick",
+              "slide",
+              "stack",
+              "contain"
+            ],
+            "safe": true
+          },
+          {
+            "name": "steel cup",
+            "count": 1,
+            "traits": [
+              "contain",
+              "hide",
+              "balance",
+              "stack"
+            ],
+            "safe": true
+          }
+        ]
+      },
+      "ok": true,
+      "ms": 119130.410625,
+      "pitches": [
+        {
+          "name": "Cap Crown",
+          "hook": "Build a tiny tower and dare your rival to top it.",
+          "mechanic": "stack_and_balance",
+          "howItPlays": "Place a bottle cap on the shared coin tower or pass; the last successful placer wins.",
+          "objectsUsed": [
+            "bottle cap",
+            "coin"
+          ]
+        },
+        {
+          "name": "Double or Nothing",
+          "hook": "One more flip could double your score—or wipe it out.",
+          "mechanic": "push_your_luck",
+          "howItPlays": "Flip your coins one at a time or stop; any tails cancel your heads.",
+          "objectsUsed": [
+            "coin"
+          ]
+        },
+        {
+          "name": "Cup Market",
+          "hook": "Make a noisy deal, then see who got the better haul!",
+          "mechanic": "trading",
+          "howItPlays": "Offer an opponent coins for their bottle cap; after three offers, most objects held wins.",
+          "objectsUsed": [
+            "steel cup",
+            "coin",
+            "bottle cap"
+          ]
+        }
+      ],
+      "pick": {
+        "name": "Cap Crown",
+        "hook": "Build a tiny tower and dare your rival to top it.",
+        "mechanic": "stack_and_balance",
+        "howItPlays": "Place a bottle cap on the shared coin tower or pass; the last successful placer wins.",
+        "objectsUsed": [
+          "bottle cap",
+          "coin"
+        ]
+      },
+      "game": {
+        "name": "Cap Crown",
+        "hook": "Build a tiny tower and dare your rival to top it.",
+        "mechanic": "stack_and_balance",
+        "rounds": 3,
+        "setup": [
+          "Aarav and Diya each put a bottle cap open side up in front of them.",
+          "Put the coins inside the steel cup."
+        ],
+        "rules": [
+          "On your turn, take one or two coins from the steel cup.",
+          "Stack your chosen coins on your bottle cap.",
+          "Aarav takes the first turn, then Diya takes one turn.",
+          "After both turns, score one point per stacked coin, or zero if any fell.",
+          "The round ends after scoring; return the coins to the steel cup."
+        ],
+        "winCondition": "After three rounds, the player with the most points wins; ties are shared.",
+        "scoreUnit": "points",
+        "lowestWins": false,
+        "judgedBy": "Snap to settle checks each player's cap and nearby coins to see which coins remain stacked.",
+        "objectRoles": [
+          {
+            "object": "bottle cap",
+            "role": "Each player's tower base and identifiable scoring spot."
+          },
+          {
+            "object": "coin",
+            "role": "Stacking pieces that earn points when the entire chosen stack stays up."
+          },
+          {
+            "object": "steel cup",
+            "role": "The shared supply from which players choose coins."
+          }
+        ],
+        "twists": [
+          {
+            "title": "One-Hand Crown",
+            "effect": "Stack your chosen coins using only one hand this round."
+          },
+          {
+            "title": "Weak Hand",
+            "effect": "Stack your chosen coins using only your non-dominant hand this round."
+          },
+          {
+            "title": "Cap Flip",
+            "effect": "Turn your bottle cap open side down before stacking this round."
+          }
+        ]
+      },
+      "grade": {
+        "scores": {
+          "tableDecides": 3,
+          "clearScoring": 7,
+          "firstTimePlayer": 5,
+          "objectRoles": 8,
+          "twists": 3,
+          "fun": 6
+        },
+        "reasons": {
+          "tableDecides": "“Zero if any fell” depends on whether a coin fell earlier, which the final photo cannot establish.",
+          "clearScoring": "Points and highest-wins align, but “any fell” does not say whose fallen coin causes zero.",
+          "firstTimePlayer": "The rules do not explain when to apply twists or clearly define a fallen coin.",
+          "objectRoles": "Caps are bases and coins score; the steel cup holds the supply but adds little strategic effect.",
+          "twists": "One-Hand Crown and Weak Hand depend on actions a final photo cannot verify, and twist selection is unspecified.",
+          "fun": "Choosing one or two coins creates risk, but only two coins per turn limits variety across three rounds."
+        },
+        "biggestProblem": "A final photo cannot determine whether a coin fell earlier, so the central scoring rule cannot reliably be judged.",
+        "overall": 5.333333333333333
+      },
+      "timings": {
+        "pitchMs": 66269.484875,
+        "generateMs": 42141.687667000006,
+        "gradeMs": 10718.286666999993
+      },
+      "usage": {
+        "pitch": {
+          "input": 741,
+          "output": 1464,
+          "reasoning": 1269,
+          "cached": 0
+        },
+        "generate": {
+          "input": 2465,
+          "output": 1296,
+          "reasoning": 867,
+          "cached": 2315
+        },
+        "grade": {
+          "input": 859,
+          "output": 292,
+          "reasoning": 31,
+          "cached": 0
+        }
+      }
+    },
+    {
+      "table": {
+        "id": "cards-coins-eraser",
+        "players": [
+          "Ishaan",
+          "Meera",
+          "Kabir",
+          "Zoya"
+        ],
+        "mood": "chaotic",
+        "minutes": 10,
+        "objects": [
+          {
+            "name": "playing card",
+            "count": 20,
+            "traits": [
+              "flip",
+              "hide",
+              "slide",
+              "stack"
+            ],
+            "safe": true
+          },
+          {
+            "name": "coin",
+            "count": 3,
+            "traits": [
+              "flip",
+              "stack",
+              "slide",
+              "flick",
+              "spin"
+            ],
+            "safe": true
+          },
+          {
+            "name": "eraser",
+            "count": 1,
+            "traits": [
+              "stack",
+              "slide",
+              "balance"
+            ],
+            "safe": true
+          }
+        ]
+      },
+      "ok": true,
+      "ms": 86705.794666,
+      "pitches": [
+        {
+          "name": "Card Cantilever",
+          "hook": "Keep your cool as the stack creeps toward disaster.",
+          "mechanic": "stack_and_balance",
+          "howItPlays": "Place an overhanging card or pass; a collapse loses, while the last unpassed player wins.",
+          "objectsUsed": [
+            "20 x playing card (flip, hide, slide, stack)"
+          ]
+        },
+        {
+          "name": "Coin Courage",
+          "hook": "Every flip could swell your stash or wipe it out.",
+          "mechanic": "push_your_luck",
+          "howItPlays": "Flip a table coin or stop: heads keep, tails return yours; when all are claimed, most coins wins.",
+          "objectsUsed": [
+            "3 x coin (flip, stack, slide, flick, spin)"
+          ]
+        },
+        {
+          "name": "Eraser Scramble",
+          "hook": "Send the eraser bouncing between neighbors before the caller catches you holding it.",
+          "mechanic": "speed_and_reaction",
+          "howItPlays": "Pass the eraser left or right until the caller shouts stop; its holder loses.",
+          "objectsUsed": [
+            "1 x eraser (stack, slide, balance)"
+          ]
+        }
+      ],
+      "pick": {
+        "name": "Card Cantilever",
+        "hook": "Keep your cool as the stack creeps toward disaster.",
+        "mechanic": "stack_and_balance",
+        "howItPlays": "Place an overhanging card or pass; a collapse loses, while the last unpassed player wins.",
+        "objectsUsed": [
+          "20 x playing card (flip, hide, slide, stack)"
+        ]
+      },
+      "game": {
+        "name": "Card Cantilever",
+        "hook": "Keep your cool as the stack creeps toward disaster.",
+        "mechanic": "stack_and_balance",
+        "rounds": 5,
+        "setup": [
+          "Sit in this order: Ishaan, Meera, Kabir, Zoya; your tower stays in front of you.",
+          "Each player folds a playing card into a standing tent; put the coins and the eraser centrally."
+        ],
+        "rules": [
+          "On your turn, add an object to a tower or swap towers.",
+          "Add an available coin or the eraser atop any standing tower.",
+          "To swap, exchange your standing tower and its contents with another standing tower.",
+          "Starting with Ishaan, take one turn each in seating order.",
+          "After everyone turns, score one point per standing tower and supported object, maximum three."
+        ],
+        "winCondition": "After five rounds, the player with the most points wins.",
+        "scoreUnit": "points",
+        "lowestWins": false,
+        "judgedBy": "Snap to settle shows which towers stand and which objects each standing tower supports.",
+        "objectRoles": [
+          {
+            "object": "playing card",
+            "role": "Folded tower that earns its owner a point if standing"
+          },
+          {
+            "object": "coin",
+            "role": "A balancing load that earns the tower's owner a point if supported"
+          },
+          {
+            "object": "eraser",
+            "role": "A heavier balancing load that earns the tower's owner a point if supported"
+          }
+        ],
+        "twists": [
+          {
+            "title": "Heavy Prize",
+            "effect": "This round, the supported eraser earns two points instead of one, still respecting the maximum."
+          },
+          {
+            "title": "Coin Bonus",
+            "effect": "This round, each supported coin earns two points instead of one, still respecting the maximum."
+          },
+          {
+            "title": "Shaky Hand",
+            "effect": "This round, add objects using only your non-dominant hand."
+          }
+        ]
+      },
+      "grade": {
+        "scores": {
+          "tableDecides": 4,
+          "clearScoring": 6,
+          "firstTimePlayer": 3,
+          "objectRoles": 9,
+          "twists": 4,
+          "fun": 5
+        },
+        "reasons": {
+          "tableDecides": "A final photo cannot verify whether Shaky Hand was obeyed or whether a tower swap involved standing towers.",
+          "clearScoring": "Points and highest-wins agree, but the three-point maximum does not specify whether it applies per player or across all towers.",
+          "firstTimePlayer": "The rules never explain how to recover fallen towers, handle unavailable objects, or choose and apply twists.",
+          "objectRoles": "Cards form towers, while coins and the eraser serve as scoring loads; each object type affects play.",
+          "twists": "Shaky Hand depends on an unobservable action, and neither bonus specifies when it occurs; the bonuses are also nearly identical.",
+          "fun": "Adding loads or swapping towers offers tactical choices, but exhausted loads and fallen towers can leave players without a legal turn."
+        },
+        "biggestProblem": "The game has no procedure for continuing when towers fall or all four loads have been used.",
+        "overall": 5.166666666666667
+      },
+      "timings": {
+        "pitchMs": 37691.025333000005,
+        "generateMs": 39711.248375,
+        "gradeMs": 9303.147958999994
+      },
+      "usage": {
+        "pitch": {
+          "input": 738,
+          "output": 974,
+          "reasoning": 683,
+          "cached": 0
+        },
+        "generate": {
+          "input": 2479,
+          "output": 1287,
+          "reasoning": 822,
+          "cached": 2315
+        },
+        "grade": {
+          "input": 899,
+          "output": 305,
+          "reasoning": 30,
+          "cached": 0
+        }
+      }
+    },
+    {
+      "table": {
+        "id": "keys-coins-caps-pen",
+        "players": [
+          "Rohan",
+          "Ananya",
+          "Vikram"
+        ],
+        "mood": "competitive",
+        "minutes": 10,
+        "objects": [
+          {
+            "name": "house key",
+            "count": 2,
+            "traits": [
+              "slide",
+              "spin"
+            ],
+            "safe": true
+          },
+          {
+            "name": "coin",
+            "count": 4,
+            "traits": [
+              "flip",
+              "stack",
+              "slide",
+              "flick",
+              "spin"
+            ],
+            "safe": true
+          },
+          {
+            "name": "bottle cap",
+            "count": 3,
+            "traits": [
+              "flip",
+              "flick",
+              "slide",
+              "stack",
+              "contain"
+            ],
+            "safe": true
+          },
+          {
+            "name": "eraser",
+            "count": 2,
+            "traits": [
+              "stack",
+              "slide",
+              "balance"
+            ],
+            "safe": true
+          },
+          {
+            "name": "pen",
+            "count": 1,
+            "traits": [
+              "roll",
+              "spin",
+              "balance"
+            ],
+            "safe": true
+          }
+        ]
+      },
+      "ok": true,
+      "ms": 75232.927416,
+      "pitches": [
+        {
+          "name": "Key Stone Tower",
+          "hook": "Build a tiny tower that rewards a steady hand and a clever choice.",
+          "mechanic": "stack_and_balance",
+          "howItPlays": "Stack a coin or cap on the key tower, or pass; the last successful builder wins.",
+          "objectsUsed": [
+            "2 x house key (slide, spin)",
+            "4 x coin (flip, stack, slide, flick, spin)",
+            "3 x bottle cap (flip, flick, slide, stack, contain)"
+          ]
+        },
+        {
+          "name": "Pen Peril",
+          "hook": "Every extra piece makes your payday wobblier.",
+          "mechanic": "push_your_luck",
+          "howItPlays": "Balance a coin or cap on the pen, or bank the stack; a fall loses it.",
+          "objectsUsed": [
+            "1 x pen (roll, spin, balance)",
+            "4 x coin (flip, stack, slide, flick, spin)",
+            "3 x bottle cap (flip, flick, slide, stack, contain)"
+          ]
+        },
+        {
+          "name": "Swap Shop Scramble",
+          "hook": "Make noisy deals to corner your own little market.",
+          "mechanic": "trading",
+          "howItPlays": "Offer a swap or pass; after five rounds, whoever holds most of their assigned object type wins.",
+          "objectsUsed": [
+            "2 x eraser (stack, slide, balance)",
+            "4 x coin (flip, stack, slide, flick, spin)",
+            "2 x house key (slide, spin)"
+          ]
+        }
+      ],
+      "pick": {
+        "name": "Key Stone Tower",
+        "hook": "Build a tiny tower that rewards a steady hand and a clever choice.",
+        "mechanic": "stack_and_balance",
+        "howItPlays": "Stack a coin or cap on the key tower, or pass; the last successful builder wins.",
+        "objectsUsed": [
+          "2 x house key (slide, spin)",
+          "4 x coin (flip, stack, slide, flick, spin)",
+          "3 x bottle cap (flip, flick, slide, stack, contain)"
+        ]
+      },
+      "game": {
+        "name": "Key Stone Tower",
+        "hook": "Build a tiny tower that rewards a steady hand and a clever choice.",
+        "mechanic": "stack_and_balance",
+        "rounds": 5,
+        "setup": [
+          "Sit in this order: Rohan, Ananya, Vikram. Put a coin in front of each player as their tower base.",
+          "Put the remaining coins, the house keys and the bottle caps in a central supply."
+        ],
+        "rules": [
+          "On your turn, choose one or two supply objects to stack on your coin.",
+          "Place each object atop your coin or the previous object, without rebuilding.",
+          "Take turns in seating order, starting with Rohan; rotate the starting player each round.",
+          "After scoring, return added objects to the supply.",
+          "The round ends after everyone turns; score one point per added object in your intact tower."
+        ],
+        "winCondition": "After five rounds, the player with the most points wins; tied players share the win.",
+        "scoreUnit": "points",
+        "lowestWins": false,
+        "judgedBy": "Snap to settle checks each player's tower for fallen objects and counts the added objects in each intact tower.",
+        "objectRoles": [
+          {
+            "object": "house key",
+            "role": "An awkward object to add to a tower."
+          },
+          {
+            "object": "coin",
+            "role": "Each player's tower base; the remaining coin is available for stacking."
+          },
+          {
+            "object": "bottle cap",
+            "role": "A stackable object that offers a different balancing surface."
+          }
+        ],
+        "twists": [
+          {
+            "title": "Double Decker",
+            "effect": "Choose exactly two supply objects on your turn."
+          },
+          {
+            "title": "One-Hand Tower",
+            "effect": "Place your chosen objects using only one hand."
+          },
+          {
+            "title": "Cap Challenge",
+            "effect": "Choose at least one bottle cap among your supply objects."
+          }
+        ]
+      },
+      "grade": {
+        "scores": {
+          "tableDecides": 4,
+          "clearScoring": 6,
+          "firstTimePlayer": 4,
+          "objectRoles": 5,
+          "twists": 3,
+          "fun": 6
+        },
+        "reasons": {
+          "tableDecides": "One-Hand Tower depends on how objects were placed, which a final photo cannot establish.",
+          "clearScoring": "Points and highest-score victory align, but scoring for a fallen or partially intact tower is unclear.",
+          "firstTimePlayer": "The rules never define an intact tower, explain when twists apply, or specify what happens after a collapse.",
+          "objectRoles": "The two erasers and pen have no roles; keys, coins, and caps are used in towers.",
+          "twists": "One-Hand Tower cannot be verified by photo; Cap Challenge may be impossible if earlier players take all caps.",
+          "fun": "Choosing one or two objects creates risk, but the small supply and undefined collapse outcome weaken decisions."
+        },
+        "biggestProblem": "The game never defines what happens when a tower falls, leaving a central scoring outcome unresolved.",
+        "overall": 4.666666666666667
+      },
+      "timings": {
+        "pitchMs": 36695.035541000005,
+        "generateMs": 29350.608708,
+        "gradeMs": 9186.525416999997
+      },
+      "usage": {
+        "pitch": {
+          "input": 760,
+          "output": 1033,
+          "reasoning": 730,
+          "cached": 0
+        },
+        "generate": {
+          "input": 2526,
+          "output": 950,
+          "reasoning": 496,
+          "cached": 2315
+        },
+        "grade": {
+          "input": 896,
+          "output": 313,
+          "reasoning": 55,
+          "cached": 0
+        }
+      }
+    },
+    {
+      "table": {
+        "id": "cups-and-coins",
+        "players": [
+          "Neha",
+          "Arjun"
+        ],
+        "mood": "chaotic",
+        "minutes": 5,
+        "objects": [
+          {
+            "name": "steel cup",
+            "count": 3,
+            "traits": [
+              "contain",
+              "hide",
+              "balance",
+              "stack"
+            ],
+            "safe": true
+          },
+          {
+            "name": "coin",
+            "count": 6,
+            "traits": [
+              "flip",
+              "stack",
+              "slide",
+              "flick",
+              "spin"
+            ],
+            "safe": true
+          }
+        ]
+      },
+      "ok": true,
+      "ms": 80582.708292,
+      "pitches": [
+        {
+          "name": "Cup Crown",
+          "hook": "Build a tiny tower and dare it to stay standing.",
+          "mechanic": "stack_and_balance",
+          "howItPlays": "Stack one cup per turn; collapse loses, but placing the third cup safely wins.",
+          "objectsUsed": [
+            "steel cup"
+          ]
+        },
+        {
+          "name": "Coin Cliff",
+          "hook": "Every flip brings you closer to glory—or wipes out your haul.",
+          "mechanic": "push_your_luck",
+          "howItPlays": "Flip your three coins one at a time; stop whenever you like, but tails wipes your pile; compare piles.",
+          "objectsUsed": [
+            "coin"
+          ]
+        },
+        {
+          "name": "Cup Market",
+          "hook": "Start with one cup and two coins each, and let the noisy bargaining begin!",
+          "mechanic": "trading",
+          "howItPlays": "Trade a cup for two coins or vice versa with the shared remainder; after three trades each, most coins wins.",
+          "objectsUsed": [
+            "steel cup",
+            "coin"
+          ]
+        }
+      ],
+      "pick": {
+        "name": "Cup Crown",
+        "hook": "Build a tiny tower and dare it to stay standing.",
+        "mechanic": "stack_and_balance",
+        "howItPlays": "Stack one cup per turn; collapse loses, but placing the third cup safely wins.",
+        "objectsUsed": [
+          "steel cup"
+        ]
+      },
+      "game": {
+        "name": "Cup Crown",
+        "hook": "Build a tiny tower and dare it to stay standing.",
+        "mechanic": "stack_and_balance",
+        "rounds": 3,
+        "setup": [
+          "Neha and Arjun sit opposite each other; your pile stays in front of you.",
+          "Before each round, place a coin in each pile and put the remaining coins and the steel cups in the middle."
+        ],
+        "rules": [
+          "On your turn, add a middle object to either stack or swap piles.",
+          "To add an object, place it atop every object already in that pile.",
+          "To swap piles, physically exchange all objects in both piles.",
+          "Neha goes first; alternate until each player has taken two turns.",
+          "The round ends after both players' second turns; score one point per stacked steel cup in your pile."
+        ],
+        "winCondition": "After three rounds, the player with the most points wins; a tie is shared.",
+        "scoreUnit": "points",
+        "lowestWins": false,
+        "judgedBy": "Snap to settle checks how many steel cups remain stacked above the base coin in each player's pile.",
+        "objectRoles": [
+          {
+            "object": "steel cup",
+            "role": "Stackable scoring pieces worth one point each"
+          },
+          {
+            "object": "coin",
+            "role": "Stack bases and awkward extra building pieces"
+          }
+        ],
+        "twists": [
+          {
+            "title": "Cup Only",
+            "effect": "When adding an object, choose a steel cup instead of a coin."
+          },
+          {
+            "title": "Own Crown",
+            "effect": "When adding an object, place it on your own stack only."
+          },
+          {
+            "title": "Reverse Start",
+            "effect": "Arjun takes the first turn instead of Neha."
+          }
+        ]
+      },
+      "grade": {
+        "scores": {
+          "tableDecides": 5,
+          "clearScoring": 7,
+          "firstTimePlayer": 4,
+          "objectRoles": 9,
+          "twists": 6,
+          "fun": 6
+        },
+        "reasons": {
+          "tableDecides": "Fallen or displaced objects may make it unclear which pile they belong to or whether a cup remains stacked.",
+          "clearScoring": "One point per stacked cup matches the win condition, but scoring fallen or sideways cups is undefined.",
+          "firstTimePlayer": "The rules do not explain what happens after a collapse, how piles are reset, or when twists apply.",
+          "objectRoles": "Steel cups score points, while coins provide stack bases and optional building pieces.",
+          "twists": "Each twist changes a rule, but the game never says when or how twists are chosen.",
+          "fun": "Choosing between building either stack and swapping piles creates tactical tension, though only four turns limits development."
+        },
+        "biggestProblem": "The game never defines what happens when a stack collapses, leaving pile ownership and scoring ambiguous.",
+        "overall": 6.166666666666667
+      },
+      "timings": {
+        "pitchMs": 43679.23054100001,
+        "generateMs": 28621.29400000001,
+        "gradeMs": 8281.725042000005
+      },
+      "usage": {
+        "pitch": {
+          "input": 726,
+          "output": 1042,
+          "reasoning": 841,
+          "cached": 0
+        },
+        "generate": {
+          "input": 2444,
+          "output": 935,
+          "reasoning": 516,
+          "cached": 2315
+        },
+        "grade": {
+          "input": 851,
+          "output": 228,
+          "reasoning": 22,
+          "cached": 0
+        }
+      }
+    },
+    {
+      "table": {
+        "id": "cards-caps-key-cup",
+        "players": [
+          "Sana",
+          "Dev",
+          "Priya",
+          "Kunal",
+          "Tara"
+        ],
+        "mood": "competitive",
+        "minutes": 15,
+        "objects": [
+          {
+            "name": "playing card",
+            "count": 10,
+            "traits": [
+              "flip",
+              "hide",
+              "slide",
+              "stack"
+            ],
+            "safe": true
+          },
+          {
+            "name": "bottle cap",
+            "count": 4,
+            "traits": [
+              "flip",
+              "flick",
+              "slide",
+              "stack",
+              "contain"
+            ],
+            "safe": true
+          },
+          {
+            "name": "house key",
+            "count": 1,
+            "traits": [
+              "slide",
+              "spin"
+            ],
+            "safe": true
+          },
+          {
+            "name": "steel cup",
+            "count": 1,
+            "traits": [
+              "contain",
+              "hide",
+              "balance",
+              "stack"
+            ],
+            "safe": true
+          }
+        ]
+      },
+      "ok": true,
+      "ms": 81807.528083,
+      "pitches": [
+        {
+          "name": "Cup Crown",
+          "hook": "Build a ridiculous crown without becoming the one who topples it.",
+          "mechanic": "stack_and_balance",
+          "howItPlays": "Add a card or cap to the cup stack, or pass; the last addition standing after seven rounds wins.",
+          "objectsUsed": [
+            "1 x steel cup (contain, hide, balance, stack)",
+            "10 x playing card (flip, hide, slide, stack)",
+            "4 x bottle cap (flip, flick, slide, stack, contain)"
+          ]
+        },
+        {
+          "name": "Card Cliff",
+          "hook": "Push the key just far enough—or watch your prize disappear.",
+          "mechanic": "push_your_luck",
+          "howItPlays": "Slide the key across a card toward a cap; claim the card only if the key stops on it.",
+          "objectsUsed": [
+            "10 x playing card (flip, hide, slide, stack)",
+            "1 x house key (slide, spin)",
+            "4 x bottle cap (flip, flick, slide, stack, contain)"
+          ]
+        },
+        {
+          "name": "Key Bazaar",
+          "hook": "Make a deal worth bragging about in this noisy little marketplace.",
+          "mechanic": "trading",
+          "howItPlays": "Trade cards for the cup or key; after seven rounds, most cards wins, with either prize worth three.",
+          "objectsUsed": [
+            "1 x house key (slide, spin)",
+            "10 x playing card (flip, hide, slide, stack)",
+            "1 x steel cup (contain, hide, balance, stack)"
+          ]
+        }
+      ],
+      "pick": {
+        "name": "Cup Crown",
+        "hook": "Build a ridiculous crown without becoming the one who topples it.",
+        "mechanic": "stack_and_balance",
+        "howItPlays": "Add a card or cap to the cup stack, or pass; the last addition standing after seven rounds wins.",
+        "objectsUsed": [
+          "1 x steel cup (contain, hide, balance, stack)",
+          "10 x playing card (flip, hide, slide, stack)",
+          "4 x bottle cap (flip, flick, slide, stack, contain)"
+        ]
+      },
+      "game": {
+        "name": "Cup Crown",
+        "hook": "Build a ridiculous crown without becoming the one who topples it.",
+        "mechanic": "stack_and_balance",
+        "rounds": 7,
+        "setup": [
+          "Sit in this order around the table: Sana, Dev, Priya, Kunal, Tara. Your pile stays in front of you.",
+          "Stand the steel cup in the middle, with the playing card and bottle caps beside it."
+        ],
+        "rules": [
+          "On your turn, choose one or two bottle caps to balance.",
+          "Place the playing card across the steel cup, then stack your chosen bottle caps on it.",
+          "If the playing card stays on the steel cup, gain one point per bottle cap on it.",
+          "After scoring, return the playing card and bottle caps beside the steel cup.",
+          "The round ends after everyone takes one turn and scores."
+        ],
+        "winCondition": "After seven rounds, the player with the most points wins; tied players share the win.",
+        "scoreUnit": "points",
+        "lowestWins": false,
+        "judgedBy": "Snap to settle shows whether the playing card remains on the steel cup and how many bottle caps remain on the playing card.",
+        "objectRoles": [
+          {
+            "object": "steel cup",
+            "role": "Base for the balancing crown"
+          },
+          {
+            "object": "playing card",
+            "role": "Platform that must stay on the steel cup for points to count"
+          },
+          {
+            "object": "bottle cap",
+            "role": "Balancing pieces worth one point each when resting on the playing card"
+          }
+        ],
+        "twists": [
+          {
+            "title": "Tall Crown",
+            "effect": "This round, choose up to three bottle caps instead of two."
+          },
+          {
+            "title": "Weak Hand",
+            "effect": "This round, place the playing card and bottle caps using only your weaker hand."
+          },
+          {
+            "title": "Cap Tower",
+            "effect": "This round, stack each chosen bottle cap directly on the previous bottle cap."
+          }
+        ]
+      },
+      "grade": {
+        "scores": {
+          "tableDecides": 2,
+          "clearScoring": 7,
+          "firstTimePlayer": 4,
+          "objectRoles": 5,
+          "twists": 4,
+          "fun": 4
+        },
+        "reasons": {
+          "tableDecides": "Returning the card and caps after each turn erases the scoring state; a later photo cannot resolve earlier turns.",
+          "clearScoring": "Points match the highest-score win condition, but the rules never explicitly state the score when the card falls.",
+          "firstTimePlayer": "The rules don't say when a balance attempt ends, what happens after a fall, or when twists apply.",
+          "objectRoles": "The house key and nine of the ten playing cards have no role in play.",
+          "twists": "Weak Hand depends on observing which hand was used, not the final table state; twist scheduling is also unspecified.",
+          "fun": "Choosing one or two caps offers risk, but easy resets and repetitive individual attempts limit tension and interaction."
+        },
+        "biggestProblem": "Resetting the objects after every turn erases the evidence needed to judge disputed scores from a photo.",
+        "overall": 4.333333333333333
+      },
+      "timings": {
+        "pitchMs": 44235.083167000004,
+        "generateMs": 26002.409417000017,
+        "gradeMs": 11569.700333999994
+      },
+      "usage": {
+        "pitch": {
+          "input": 750,
+          "output": 1169,
+          "reasoning": 784,
+          "cached": 0
+        },
+        "generate": {
+          "input": 2524,
+          "output": 947,
+          "reasoning": 475,
+          "cached": 2315
+        },
+        "grade": {
+          "input": 912,
+          "output": 260,
+          "reasoning": 44,
+          "cached": 0
+        }
+      }
+    },
+    {
+      "table": {
+        "id": "desk-drawer",
+        "players": [
+          "Aditi",
+          "Rahul",
+          "Simran",
+          "Yash",
+          "Nisha",
+          "Omar"
+        ],
+        "mood": "chaotic",
+        "minutes": 10,
+        "objects": [
+          {
+            "name": "eraser",
+            "count": 3,
+            "traits": [
+              "stack",
+              "slide",
+              "balance"
+            ],
+            "safe": true
+          },
+          {
+            "name": "pen",
+            "count": 2,
+            "traits": [
+              "roll",
+              "spin",
+              "balance"
+            ],
+            "safe": true
+          },
+          {
+            "name": "coin",
+            "count": 2,
+            "traits": [
+              "flip",
+              "stack",
+              "slide",
+              "flick",
+              "spin"
+            ],
+            "safe": true
+          },
+          {
+            "name": "bottle cap",
+            "count": 1,
+            "traits": [
+              "flip",
+              "flick",
+              "slide",
+              "stack",
+              "contain"
+            ],
+            "safe": true
+          }
+        ]
+      },
+      "ok": true,
+      "ms": 86669.44483400001,
+      "pitches": [
+        {
+          "name": "Eraser Perch",
+          "hook": "A steady hand and a clever choice can make a tiny tower triumphant.",
+          "mechanic": "stack_and_balance",
+          "howItPlays": "Balance an eraser or coin on a pen; if everything stays standing, you win the round.",
+          "objectsUsed": [
+            "eraser",
+            "pen",
+            "coin"
+          ]
+        },
+        {
+          "name": "Cap Fortune",
+          "hook": "Every flip makes the little pot more tempting.",
+          "mechanic": "push_your_luck",
+          "howItPlays": "Stake an eraser on the bottle cap; flip up to two coins, stopping before tails to claim them.",
+          "objectsUsed": [
+            "bottle cap",
+            "eraser",
+            "coin"
+          ]
+        },
+        {
+          "name": "Pen Bazaar",
+          "hook": "Drive a ridiculous bargain and leave everyone else holding less!",
+          "mechanic": "trading",
+          "howItPlays": "Offer a pen, coin, or bottle cap for more objects; after five turns, whoever holds most wins.",
+          "objectsUsed": [
+            "pen",
+            "coin",
+            "bottle cap"
+          ]
+        }
+      ],
+      "pick": {
+        "name": "Eraser Perch",
+        "hook": "A steady hand and a clever choice can make a tiny tower triumphant.",
+        "mechanic": "stack_and_balance",
+        "howItPlays": "Balance an eraser or coin on a pen; if everything stays standing, you win the round.",
+        "objectsUsed": [
+          "eraser",
+          "pen",
+          "coin"
+        ]
+      },
+      "game": {
+        "name": "Eraser Perch",
+        "hook": "A steady hand and a clever choice can make a tiny tower triumphant.",
+        "mechanic": "stack_and_balance",
+        "rounds": 5,
+        "setup": [
+          "Sit in this order: Aditi, Rahul, Simran, Yash, Nisha, Omar; your pile stays in front of you.",
+          "Place the pen, the eraser and the coin in the middle."
+        ],
+        "rules": [
+          "On your turn, place an eraser or coin onto either pen or its stack.",
+          "Take your piece from the table or steal the top piece from another stack.",
+          "Limit each stack to three pieces; fallen pieces stay on the table.",
+          "Score one point per piece supported by your chosen pen.",
+          "The round ends after everyone takes one turn and scores; clear both pens."
+        ],
+        "winCondition": "After five rounds, the player with the most points wins.",
+        "scoreUnit": "points",
+        "lowestWins": false,
+        "judgedBy": "Snap to settle shows how many erasers and coins are supported by the chosen pen.",
+        "objectRoles": [
+          {
+            "object": "eraser",
+            "role": "Stackable piece that can be stolen from another stack"
+          },
+          {
+            "object": "pen",
+            "role": "Rolling foundation for a shared stack"
+          },
+          {
+            "object": "coin",
+            "role": "Stackable piece that can be stolen from another stack"
+          }
+        ],
+        "twists": [
+          {
+            "title": "Coin Control",
+            "effect": "This round, place only a coin on your turn."
+          },
+          {
+            "title": "Eraser Chase",
+            "effect": "This round, place only an eraser on your turn."
+          },
+          {
+            "title": "Tall Trouble",
+            "effect": "This round, limit each stack to two pieces."
+          }
+        ]
+      },
+      "grade": {
+        "scores": {
+          "tableDecides": 1,
+          "clearScoring": 6,
+          "firstTimePlayer": 1,
+          "objectRoles": 8,
+          "twists": 2,
+          "fun": 4
+        },
+        "reasons": {
+          "tableDecides": "Turn-by-turn scores depend on earlier stack states, which one final photo cannot reconstruct.",
+          "clearScoring": "Points match the win condition, but scoring a shared pen repeatedly makes player totals dependent on turn timing.",
+          "firstTimePlayer": "Setup places only one pen, eraser, and coin, but rules require both pens and refer to individual piles and multiple stacks.",
+          "objectRoles": "Erasers, coins, and pens all affect stacking, though erasers and coins have identical base roles.",
+          "twists": "Coin Control and Eraser Chase can leave players unable to take a turn; no twist selection procedure is given.",
+          "fun": "Choosing a pen and stealing pieces offer decisions, but shared-stack scoring and scarce pieces undermine meaningful strategy."
+        },
+        "biggestProblem": "Turn-by-turn scores depend on past stack states that a single photo cannot verify.",
+        "overall": 3.6666666666666665
+      },
+      "timings": {
+        "pitchMs": 37221.14825,
+        "generateMs": 38790.94662500001,
+        "gradeMs": 10656.98879199999
+      },
+      "usage": {
+        "pitch": {
+          "input": 751,
+          "output": 965,
+          "reasoning": 688,
+          "cached": 0
+        },
+        "generate": {
+          "input": 2495,
+          "output": 1062,
+          "reasoning": 730,
+          "cached": 2315
+        },
+        "grade": {
+          "input": 884,
+          "output": 263,
+          "reasoning": 46,
+          "cached": 0
+        }
+      }
+    },
+    {
+      "table": {
+        "id": "full-table",
+        "players": [
+          "Kavya",
+          "Arnav",
+          "Riya",
+          "Siddharth"
+        ],
+        "mood": "competitive",
+        "minutes": 15,
+        "objects": [
+          {
+            "name": "coin",
+            "count": 8,
+            "traits": [
+              "flip",
+              "stack",
+              "slide",
+              "flick",
+              "spin"
+            ],
+            "safe": true
+          },
+          {
+            "name": "playing card",
+            "count": 6,
+            "traits": [
+              "flip",
+              "hide",
+              "slide",
+              "stack"
+            ],
+            "safe": true
+          },
+          {
+            "name": "steel cup",
+            "count": 2,
+            "traits": [
+              "contain",
+              "hide",
+              "balance",
+              "stack"
+            ],
+            "safe": true
+          },
+          {
+            "name": "eraser",
+            "count": 1,
+            "traits": [
+              "stack",
+              "slide",
+              "balance"
+            ],
+            "safe": true
+          },
+          {
+            "name": "house key",
+            "count": 1,
+            "traits": [
+              "slide",
+              "spin"
+            ],
+            "safe": true
+          },
+          {
+            "name": "bottle cap",
+            "count": 2,
+            "traits": [
+              "flip",
+              "flick",
+              "slide",
+              "stack",
+              "contain"
+            ],
+            "safe": true
+          }
+        ]
+      },
+      "ok": true,
+      "ms": 91092.54408300002,
+      "pitches": [
+        {
+          "name": "Tower Tactics",
+          "hook": "Build a quiet masterpiece while everyone else's towers wobble.",
+          "mechanic": "stack_and_balance",
+          "howItPlays": "Stack a coin, card, or eraser on your tower; after seven rounds, the tallest standing tower wins.",
+          "objectsUsed": [
+            "playing card",
+            "coin",
+            "eraser"
+          ]
+        },
+        {
+          "name": "Cup Cliffhanger",
+          "hook": "One more coin could make your fortune—or bring it crashing down.",
+          "mechanic": "push_your_luck",
+          "howItPlays": "Hold the key; stack coins on a cup or bank them, losing fallen stacks; most banked wins.",
+          "objectsUsed": [
+            "steel cup",
+            "coin",
+            "house key"
+          ]
+        },
+        {
+          "name": "Swap Squabble",
+          "hook": "Make noisy deals and race to collect a ridiculous matching set.",
+          "mechanic": "trading",
+          "howItPlays": "Give everyone a card, split cups and caps, then trade consenting bundles; most complete sets after seven rounds wins.",
+          "objectsUsed": [
+            "bottle cap",
+            "steel cup",
+            "playing card"
+          ]
+        }
+      ],
+      "pick": {
+        "name": "Tower Tactics",
+        "hook": "Build a quiet masterpiece while everyone else's towers wobble.",
+        "mechanic": "stack_and_balance",
+        "howItPlays": "Stack a coin, card, or eraser on your tower; after seven rounds, the tallest standing tower wins.",
+        "objectsUsed": [
+          "playing card",
+          "coin",
+          "eraser"
+        ]
+      },
+      "game": {
+        "name": "Tower Tactics",
+        "hook": "Build a quiet masterpiece while everyone else's towers wobble.",
+        "mechanic": "stack_and_balance",
+        "rounds": 7,
+        "setup": [
+          "Sit in this order around the table: Kavya, Arnav, Riya, Siddharth. Each player puts a playing card in front of them as their tower base.",
+          "Put the remaining playing card, the coin and the eraser in a shared pool."
+        ],
+        "rules": [
+          "On your turn, stack one object from the pool atop any tower.",
+          "Use one hand and touch only the object you place.",
+          "A tower scores zero points if any stacked object touches the table.",
+          "After scoring, return stacked objects to the pool and rotate the starting player clockwise.",
+          "After everyone’s turn, each tower scores one point per stacked object, maximum three."
+        ],
+        "winCondition": "After seven rounds, the player with the most points wins.",
+        "scoreUnit": "points",
+        "lowestWins": false,
+        "judgedBy": "Snap to settle shows the objects in each tower and whether any stacked object touches the table.",
+        "objectRoles": [
+          {
+            "object": "playing card",
+            "role": "Tower bases and broad, unstable stacking pieces"
+          },
+          {
+            "object": "coin",
+            "role": "Compact stacking pieces worth a point each"
+          },
+          {
+            "object": "eraser",
+            "role": "A bulky stacking piece worth a point"
+          }
+        ],
+        "twists": [
+          {
+            "title": "Home Improvement",
+            "effect": "This round, place objects only on your own tower."
+          },
+          {
+            "title": "Coin Construction",
+            "effect": "This round, place only the coin on towers."
+          },
+          {
+            "title": "Awkward Architecture",
+            "effect": "This round, place objects using only your weaker hand."
+          }
+        ]
+      },
+      "grade": {
+        "scores": {
+          "tableDecides": 7,
+          "clearScoring": 8,
+          "firstTimePlayer": 3,
+          "objectRoles": 5,
+          "twists": 3,
+          "fun": 5
+        },
+        "reasons": {
+          "tableDecides": "Tower contents and table contact are visible, but a photo cannot verify the weaker-hand twist or whether players touched other objects.",
+          "clearScoring": "Points match the most-points win condition, but the rules do not say how to resolve a tie.",
+          "firstTimePlayer": "Setup says 'the remaining playing card' despite two remaining, and 'the coin' despite eight coins; pool contents are unclear.",
+          "objectRoles": "Cards, coins, and eraser are used, but both steel cups, the house key, and both bottle caps have no role.",
+          "twists": "Coin Construction may leave too few coins for four turns, and a photo cannot verify Awkward Architecture's weaker-hand requirement.",
+          "fun": "Choosing any tower creates tactical risk, but the three-point cap and unclear pool limit decisions."
+        },
+        "biggestProblem": "The setup does not establish how many cards and coins enter the pool, potentially leaving too few objects for everyone to take a turn.",
+        "overall": 5.166666666666667
+      },
+      "timings": {
+        "pitchMs": 45539.42550000001,
+        "generateMs": 35570.741416000004,
+        "gradeMs": 9981.908874999994
+      },
+      "usage": {
+        "pitch": {
+          "input": 777,
+          "output": 990,
+          "reasoning": 770,
+          "cached": 0
+        },
+        "generate": {
+          "input": 2516,
+          "output": 1050,
+          "reasoning": 609,
+          "cached": 2315
+        },
+        "grade": {
+          "input": 891,
+          "output": 352,
+          "reasoning": 63,
+          "cached": 0
+        }
+      }
+    },
+    {
+      "table": {
+        "id": "caps-only",
+        "players": [
+          "Tanvi",
+          "Harsh",
+          "Mira"
+        ],
+        "mood": "chaotic",
+        "minutes": 5,
+        "objects": [
+          {
+            "name": "bottle cap",
+            "count": 6,
+            "traits": [
+              "flip",
+              "flick",
+              "slide",
+              "stack",
+              "contain"
+            ],
+            "safe": true
+          },
+          {
+            "name": "coin",
+            "count": 1,
+            "traits": [
+              "flip",
+              "stack",
+              "slide",
+              "flick",
+              "spin"
+            ],
+            "safe": true
+          }
+        ]
+      },
+      "ok": true,
+      "ms": 78468.188375,
+      "pitches": [
+        {
+          "name": "Coin Zen",
+          "hook": "A tiny balancing act turns a quiet table into a nail-biter.",
+          "mechanic": "stack_and_balance",
+          "howItPlays": "Choose to stand the coin for two points or lay it flat for one; a fallen coin scores zero.",
+          "objectsUsed": [
+            "coin"
+          ]
+        },
+        {
+          "name": "Cap Climb",
+          "hook": "Build higher than everyone else without bringing the tower down.",
+          "mechanic": "push_your_luck",
+          "howItPlays": "Stack bottle caps one at a time, stopping to score your standing tower or losing everything if it falls.",
+          "objectsUsed": [
+            "bottle cap"
+          ]
+        },
+        {
+          "name": "Cap Barons",
+          "hook": "Haggle shamelessly as the coin changes hands and fortunes shift.",
+          "mechanic": "trading",
+          "howItPlays": "Starting with two bottle caps each, offer a trade; after three turns, caps score one point, coin two.",
+          "objectsUsed": [
+            "bottle cap",
+            "coin"
+          ]
+        }
+      ],
+      "pick": {
+        "name": "Coin Zen",
+        "hook": "A tiny balancing act turns a quiet table into a nail-biter.",
+        "mechanic": "stack_and_balance",
+        "howItPlays": "Choose to stand the coin for two points or lay it flat for one; a fallen coin scores zero.",
+        "objectsUsed": [
+          "coin"
+        ]
+      },
+      "game": {
+        "name": "Coin Zen",
+        "hook": "A tiny balancing act turns a quiet table into a nail-biter.",
+        "mechanic": "stack_and_balance",
+        "rounds": 3,
+        "setup": [
+          "Sit in this order: Tanvi, Harsh, Mira; your pile stays in front of you.",
+          "Give each player two bottle caps; put the coin in the middle."
+        ],
+        "rules": [
+          "On your turn, stack a bottle cap or place the coin.",
+          "Stack a loose bottle cap from any pile onto a bottle cap in your pile.",
+          "Leave at least one bottle cap in every pile.",
+          "Place the coin from anywhere flat or standing on a bottle cap in your pile.",
+          "After one turn each, score: stacked caps earn 1 point; flat coin 1, standing coin 2."
+        ],
+        "winCondition": "After the last round, the player with the most points wins. Reset the bottle caps and coin as in setup after each round.",
+        "scoreUnit": "points",
+        "lowestWins": false,
+        "judgedBy": "Snap to settle checks each pile for stacked bottle caps and whether the coin is flat or standing on a bottle cap.",
+        "objectRoles": [
+          {
+            "object": "bottle cap",
+            "role": "Stackable pieces that can be stolen from other piles and earn points."
+          },
+          {
+            "object": "coin",
+            "role": "A movable balance challenge worth one point flat or two standing."
+          }
+        ],
+        "twists": [
+          {
+            "title": "Home Stack",
+            "effect": "This round, stack only a loose bottle cap from your own pile."
+          },
+          {
+            "title": "Coin Commitment",
+            "effect": "This round, place the coin standing, not flat."
+          },
+          {
+            "title": "Reverse Zen",
+            "effect": "This round, a flat coin earns 2 points and a standing coin earns 1."
+          }
+        ]
+      },
+      "grade": {
+        "scores": {
+          "tableDecides": 7,
+          "clearScoring": 6,
+          "firstTimePlayer": 4,
+          "objectRoles": 10,
+          "twists": 8,
+          "fun": 6
+        },
+        "reasons": {
+          "tableDecides": "A photo can show stacks and coin placement, but the boundary between piles is undefined.",
+          "clearScoring": "“Stacked caps earn 1 point” does not say whether each cap in a stack scores or only caps placed on others.",
+          "firstTimePlayer": "“Loose,” “pile,” and “stacked” are undefined, and the rules do not explain when twists are used.",
+          "objectRoles": "Bottle caps form scoring stacks; the coin provides a separate, riskier scoring choice.",
+          "twists": "Each twist changes stacking or coin placement or value, but the rules do not explain how twists are selected.",
+          "fun": "Stealing caps and choosing how to balance the coin offer decisions, though only three turns per round limit interaction."
+        },
+        "biggestProblem": "Undefined pile boundaries and stacking terms make it unclear which moves are legal and how many caps score.",
+        "overall": 6.833333333333333
+      },
+      "timings": {
+        "pitchMs": 34599.617624999984,
+        "generateMs": 36376.176791999984,
+        "gradeMs": 7492.109375
+      },
+      "usage": {
+        "pitch": {
+          "input": 728,
+          "output": 657,
+          "reasoning": 451,
+          "cached": 0
+        },
+        "generate": {
+          "input": 2455,
+          "output": 1026,
+          "reasoning": 580,
+          "cached": 2315
+        },
+        "grade": {
+          "input": 883,
+          "output": 267,
+          "reasoning": 0,
+          "cached": 0
+        }
+      }
+    },
+    {
+      "table": {
+        "id": "keys-eraser-cards",
+        "players": [
+          "Leela",
+          "Farhan"
+        ],
+        "mood": "competitive",
+        "minutes": 10,
+        "objects": [
+          {
+            "name": "house key",
+            "count": 3,
+            "traits": [
+              "slide",
+              "spin"
+            ],
+            "safe": true
+          },
+          {
+            "name": "eraser",
+            "count": 1,
+            "traits": [
+              "stack",
+              "slide",
+              "balance"
+            ],
+            "safe": true
+          },
+          {
+            "name": "playing card",
+            "count": 4,
+            "traits": [
+              "flip",
+              "hide",
+              "slide",
+              "stack"
+            ],
+            "safe": true
+          }
+        ]
+      },
+      "ok": true,
+      "ms": 91921.63083400004,
+      "pitches": [
+        {
+          "name": "Card Castle",
+          "hook": "Build a tiny tower with a clever touch.",
+          "mechanic": "stack_and_balance",
+          "howItPlays": "Place a card upright in your area; after two turns each, whoever has more standing wins.",
+          "objectsUsed": [
+            "playing card"
+          ]
+        },
+        {
+          "name": "Eraser Everest",
+          "hook": "Bank a safe point or risk everything for the summit.",
+          "mechanic": "push_your_luck",
+          "howItPlays": "Balance the eraser on your palm for one point, or risk moving it to your fingertips for two.",
+          "objectsUsed": [
+            "eraser"
+          ]
+        },
+        {
+          "name": "Key Grab",
+          "hook": "Go for the greedy grab and watch the scramble begin.",
+          "mechanic": "speed_and_reaction",
+          "howItPlays": "A player calls go; simultaneously grab one or two keys in one grasp; most held wins.",
+          "objectsUsed": [
+            "house key"
+          ]
+        }
+      ],
+      "pick": {
+        "name": "Card Castle",
+        "hook": "Build a tiny tower with a clever touch.",
+        "mechanic": "stack_and_balance",
+        "howItPlays": "Place a card upright in your area; after two turns each, whoever has more standing wins.",
+        "objectsUsed": [
+          "playing card"
+        ]
+      },
+      "game": {
+        "name": "Card Castle",
+        "hook": "Build a tiny tower with a clever touch.",
+        "mechanic": "stack_and_balance",
+        "rounds": 5,
+        "setup": [
+          "Leela and Farhan each put a house key in front of them as their pile’s marker.",
+          "Put the playing cards and the eraser in the middle."
+        ],
+        "rules": [
+          "On your turn, place a playing card or the eraser in your pile.",
+          "Each playing card you place must touch your house key or the eraser.",
+          "Alternate turns, starting with Leela, until each player has taken two turns.",
+          "After scoring, return the playing cards and the eraser to the middle.",
+          "The round ends after both players’ turns; each scores one point per upright playing card."
+        ],
+        "winCondition": "After five rounds, the player with the most points wins.",
+        "scoreUnit": "points",
+        "lowestWins": false,
+        "judgedBy": "Snap to settle checks how many playing cards in each player's pile are standing on an edge.",
+        "objectRoles": [
+          {
+            "object": "house key",
+            "role": "Marks each player's pile and provides a contact point for building."
+          },
+          {
+            "object": "playing card",
+            "role": "A building piece worth one point when standing on an edge."
+          },
+          {
+            "object": "eraser",
+            "role": "An optional support and contact point for playing cards."
+          }
+        ],
+        "twists": [
+          {
+            "title": "One-Hand Castle",
+            "effect": "Place pieces using only one hand this round."
+          },
+          {
+            "title": "Key Contact",
+            "effect": "Each playing card you place must touch your house key this round."
+          },
+          {
+            "title": "Card Purists",
+            "effect": "Place only playing cards on your turns this round."
+          }
+        ]
+      },
+      "grade": {
+        "scores": {
+          "tableDecides": 4,
+          "clearScoring": 8,
+          "firstTimePlayer": 4,
+          "objectRoles": 9,
+          "twists": 4,
+          "fun": 6
+        },
+        "reasons": {
+          "tableDecides": "One-Hand Castle depends on how pieces were placed, which the final photo cannot show.",
+          "clearScoring": "One point per upright card matches points and most points wins, but ties are not addressed.",
+          "firstTimePlayer": "The rules do not explain when twists occur or clearly define which cards belong to each pile.",
+          "objectRoles": "Keys anchor piles, cards score points, and the eraser provides optional support.",
+          "twists": "One-Hand Castle cannot be judged from the final photo, and no rule says when twists are used.",
+          "fun": "Players choose between scoring with cards and spending a turn on the eraser, but two placements limit building."
+        },
+        "biggestProblem": "The one-hand twist requires observing placement, so a final photo cannot settle disputes about it.",
+        "overall": 5.833333333333333
+      },
+      "timings": {
+        "pitchMs": 52763.579832999996,
+        "generateMs": 28125.77933399999,
+        "gradeMs": 11031.896749999956
+      },
+      "usage": {
+        "pitch": {
+          "input": 732,
+          "output": 1025,
+          "reasoning": 835,
+          "cached": 0
+        },
+        "generate": {
+          "input": 2450,
+          "output": 799,
+          "reasoning": 469,
+          "cached": 2315
+        },
+        "grade": {
+          "input": 866,
+          "output": 250,
+          "reasoning": 48,
+          "cached": 0
+        }
+      }
+    },
+    {
+      "table": {
+        "id": "with-unsafe-glass",
+        "players": [
+          "Asha",
+          "Ravi",
+          "Meera",
+          "Kiran",
+          "Jay",
+          "Pooja"
+        ],
+        "mood": "chaotic",
+        "minutes": 15,
+        "objects": [
+          {
+            "name": "coin",
+            "count": 4,
+            "traits": [
+              "flip",
+              "stack",
+              "slide",
+              "flick",
+              "spin"
+            ],
+            "safe": true
+          },
+          {
+            "name": "steel cup",
+            "count": 1,
+            "traits": [
+              "contain",
+              "hide",
+              "balance",
+              "stack"
+            ],
+            "safe": true
+          },
+          {
+            "name": "bottle cap",
+            "count": 2,
+            "traits": [
+              "flip",
+              "flick",
+              "slide",
+              "stack",
+              "contain"
+            ],
+            "safe": true
+          },
+          {
+            "name": "eraser",
+            "count": 1,
+            "traits": [
+              "stack",
+              "slide",
+              "balance"
+            ],
+            "safe": true
+          },
+          {
+            "name": "house key",
+            "count": 1,
+            "traits": [
+              "slide",
+              "spin"
+            ],
+            "safe": true
+          },
+          {
+            "name": "glass of water",
+            "count": 1,
+            "traits": [
+              "contain"
+            ],
+            "safe": false
+          }
+        ]
+      },
+      "ok": true,
+      "ms": 88621.158417,
+      "pitches": [
+        {
+          "name": "Key to Balance",
+          "hook": "Make a clever pick before the tower gets wobbly.",
+          "mechanic": "stack_and_balance",
+          "howItPlays": "Slide the house key beside a coin or bottle cap, then stack your pick; score if it stays.",
+          "objectsUsed": [
+            "coin",
+            "house key",
+            "bottle cap"
+          ]
+        },
+        {
+          "name": "Eraser Everest",
+          "hook": "How high can you go before it all comes crashing down?",
+          "mechanic": "push_your_luck",
+          "howItPlays": "Stack coins and bottle caps on the eraser; stop and score their number, or lose everything if anything falls.",
+          "objectsUsed": [
+            "eraser",
+            "coin",
+            "bottle cap"
+          ]
+        },
+        {
+          "name": "Cup Swap Chaos",
+          "hook": "Grab the cup before someone snatches it right back!",
+          "mechanic": "trading",
+          "howItPlays": "Swap your held object with another player’s; after everyone takes a turn, the cup holder scores.",
+          "objectsUsed": [
+            "steel cup",
+            "coin",
+            "eraser"
+          ]
+        }
+      ],
+      "pick": {
+        "name": "Key to Balance",
+        "hook": "Make a clever pick before the tower gets wobbly.",
+        "mechanic": "stack_and_balance",
+        "howItPlays": "Slide the house key beside a coin or bottle cap, then stack your pick; score if it stays.",
+        "objectsUsed": [
+          "coin",
+          "house key",
+          "bottle cap"
+        ]
+      },
+      "game": {
+        "name": "Key to Balance",
+        "hook": "Make a clever pick before the tower gets wobbly.",
+        "mechanic": "stack_and_balance",
+        "rounds": 7,
+        "setup": [
+          "Sit in this order: Asha, Ravi, Meera, Kiran, Jay, Pooja. Your pile stays in front of you.",
+          "Put the coins and bottle caps in a central bank, with a separate discard area nearby.",
+          "Place the house key beside the bank."
+        ],
+        "rules": [
+          "On your turn, take a coin or bottle cap from the bank or another player's pile.",
+          "Slide the house key beside your pick, then balance your pick on it.",
+          "If your pick rests entirely on the house key, move it to your pile.",
+          "Otherwise, move your pick to the discard area; play follows the seating order.",
+          "After everyone turns, score one point per pile object, then refill the bank."
+        ],
+        "winCondition": "After seven rounds, the player with the most points wins.",
+        "scoreUnit": "points",
+        "lowestWins": false,
+        "judgedBy": "Snap to settle checks whether the pick rests entirely on the house key or how many objects are in each player's pile.",
+        "objectRoles": [
+          {
+            "object": "coin",
+            "role": "A thin balancing pick that can be stolen from another player's pile"
+          },
+          {
+            "object": "house key",
+            "role": "The narrow base on which each pick must balance"
+          },
+          {
+            "object": "bottle cap",
+            "role": "An alternative balancing pick that can be stolen from another player's pile"
+          }
+        ],
+        "twists": [
+          {
+            "title": "Bank Run",
+            "effect": "Take your pick only from the bank this round."
+          },
+          {
+            "title": "Gift Balance",
+            "effect": "When your pick balances, move it to another player's pile instead of yours."
+          },
+          {
+            "title": "Wrong Hand",
+            "effect": "Balance your pick using only your non-dominant hand."
+          }
+        ]
+      },
+      "grade": {
+        "scores": {
+          "tableDecides": 2,
+          "clearScoring": 6,
+          "firstTimePlayer": 3,
+          "objectRoles": 9,
+          "twists": 4,
+          "fun": 5
+        },
+        "reasons": {
+          "tableDecides": "The pick is moved after balancing, so the final photo cannot verify whether it rested entirely on the key.",
+          "clearScoring": "Points and most-points-wins align, but scoring each pile every round leaves the bank refill's effect on piles unclear.",
+          "firstTimePlayer": "Refilling the bank is undefined: players cannot tell whether to return pile objects, discarded objects, or both.",
+          "objectRoles": "Coins, caps, and the key all affect play, though the steel cup and eraser are unused.",
+          "twists": "Wrong Hand depends on an unobservable action, and Gift Balance leaves the recipient choice unclear; twist scheduling is unspecified.",
+          "fun": "Choosing what to balance or steal offers risk, but repeated pile scoring may let an early leader pull away."
+        },
+        "biggestProblem": "The balancing result is erased when the pick moves, so a later photo cannot settle disputes.",
+        "overall": 4.833333333333333
+      },
+      "timings": {
+        "pitchMs": 46185.261708000005,
+        "generateMs": 31722.84045800002,
+        "gradeMs": 10712.239125000022
+      },
+      "usage": {
+        "pitch": {
+          "input": 768,
+          "output": 1156,
+          "reasoning": 876,
+          "cached": 0
+        },
+        "generate": {
+          "input": 2510,
+          "output": 1289,
+          "reasoning": 812,
+          "cached": 2315
+        },
+        "grade": {
+          "input": 928,
+          "output": 271,
+          "reasoning": 0,
+          "cached": 0
+        }
+      }
+    }
+  ]
+}

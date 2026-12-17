@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "models": "node scripts/list-models.mjs"
+    "models": "node scripts/list-models.mjs",
+    "eval": "jiti scripts/eval.ts"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",

@@ -30,7 +30,7 @@ Rulette is a phone-first web app for The Future Fair hackathon (submission deadl
 
 1. Scope is frozen at five core features: scan + confirm, setup, game generator, referee with Snap to settle, scoreboard + winner card. Do not add features unless the person asking says so. Feature freeze is Dec 14 at noon.
 2. The OpenAI API key is used only in `app/api/*` on the server. Never send it to the browser, log it or commit it.
-3. Generated games must end every round in a state a camera can judge from one photo (in or out, standing or fallen, face up or down, who holds what). Keep that rule in `lib/prompts.ts`.
+3. In generated games, any scoring moment or dispute can be settled by a photo taken at that moment (Snap to settle), and score is kept as physical piles in front of each player. Results are physical states (in or out, standing or fallen, face up or down, who holds what). Keep that rule in `lib/prompts.ts`.
 4. Model IDs come from environment variables (`TM_*`), never hard-coded in routes.
 5. Demo mode must keep working: it is the offline backup for the showcase.
 6. Phone first: test at 390 px wide; tap targets at least 44 px; the play screen must be readable from across a table.
