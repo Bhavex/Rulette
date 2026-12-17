@@ -42,3 +42,8 @@ yarn-error.log*
 next-env.d.ts
 
 .vercel
+
+# eval runs: keep only the baseline and the latest
+eval-results/*
+!eval-results/baseline.json
+!eval-results/2026-12-17-222048.json

@@ -44,7 +44,7 @@ const STACK_EXAMPLE: Game = {
   ],
   rules: [
     "On your turn, take one supply piece and place it on any tower.",
-    "A piece counts if its tower still stands 3 seconds after you let go.",
+    "A piece counts if still standing when the next player starts their turn.",
     "If a tower falls, every piece above its base goes back to the supply.",
     "Each player takes two turns; an empty supply ends the round early.",
     "Round end: a point per piece on your standing tower, eraser two; then reset.",

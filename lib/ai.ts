@@ -78,13 +78,15 @@ function toResponseContent(parts: Part[]): ResponseInputContent[] {
   );
 }
 
+export type Effort = "low" | "medium" | "high";
+
 type Request = {
   model: string;
   instructions: string;
   content: Part[];
   name: string;
   schema: Record<string, unknown>;
-  quick?: boolean;
+  effort?: Effort;
 };
 
 function rejectsReasoning(error: unknown) {
@@ -99,9 +101,9 @@ export async function structured<T>(options: Request): Promise<T> {
     text: { format: { type: "json_schema" as const, name: options.name, schema: options.schema, strict: true } },
     store: false,
   };
-  if (options.quick) {
+  if (options.effort) {
     try {
-      const response = await openai().responses.create({ ...base, reasoning: { effort: "low" } });
+      const response = await openai().responses.create({ ...base, reasoning: { effort: options.effort } });
       return JSON.parse(response.output_text) as T;
     } catch (error) {
       if (!rejectsReasoning(error)) throw error;
@@ -120,9 +122,9 @@ async function openStream(options: Request) {
     store: false,
     stream: true as const,
   };
-  if (options.quick) {
+  if (options.effort) {
     try {
-      return await openai().responses.create({ ...base, reasoning: { effort: "low" } });
+      return await openai().responses.create({ ...base, reasoning: { effort: options.effort } });
     } catch (error) {
       if (!rejectsReasoning(error)) throw error;
     }

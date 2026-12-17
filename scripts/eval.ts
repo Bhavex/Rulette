@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import OpenAI from "openai";
-import { configProblem, describeError, models, openai } from "../lib/ai";
+import { configProblem, describeError, models, openai, type Effort } from "../lib/ai";
 import { GAME_PROMPT, PITCH_PROMPT, gameInput, pitchInput } from "../lib/prompts";
 import { gameSchema, pitchSchema } from "../lib/schemas";
 import type { Game, GameRequest, Mechanic, Minutes, Mood, Pitch, TableObject, Trait } from "../lib/types";
@@ -116,7 +116,7 @@ function rejectsReasoning(error: unknown) {
   return error instanceof OpenAI.BadRequestError && /reasoning|effort/i.test(error.message);
 }
 
-async function call<T>(model: string, instructions: string, input: string, name: string, schema: Record<string, unknown>): Promise<Call<T>> {
+async function call<T>(model: string, instructions: string, input: string, name: string, schema: Record<string, unknown>, effort: Effort): Promise<Call<T>> {
   const base = {
     model,
     instructions,
@@ -127,7 +127,7 @@ async function call<T>(model: string, instructions: string, input: string, name:
   const started = performance.now();
   let response;
   try {
-    response = await openai().responses.create({ ...base, reasoning: { effort: "low" } });
+    response = await openai().responses.create({ ...base, reasoning: { effort } });
   } catch (error) {
     if (!rejectsReasoning(error)) throw error;
     response = await openai().responses.create(base);
@@ -157,6 +157,37 @@ function addUsage(...parts: Usage[]): Usage {
   );
 }
 
+type Efforts = { pitch: Effort; generate: Effort };
+
+const APP_EFFORTS: Efforts = { pitch: "low", generate: "low" };
+
+function parseEfforts(raw: string | undefined): Efforts {
+  if (raw === undefined || raw === "app") return APP_EFFORTS;
+  if (raw === "low" || raw === "medium" || raw === "high") return { pitch: raw, generate: raw };
+  throw new Error(`--effort must be low, medium, high or app, got "${raw}"`);
+}
+
+function printTimings(results: (Result | Failure)[], efforts: Efforts) {
+  const passed = results.filter((result): result is Result => result.ok);
+  if (!passed.length) return null;
+  const seconds = (pick: (result: Result) => number) => {
+    const values = passed.map(pick).map((ms) => ms / 1000);
+    return { average: average(values), min: Math.min(...values), max: Math.max(...values) };
+  };
+  const timings = {
+    pitch: seconds((result) => result.timings.pitchMs),
+    generate: seconds((result) => result.timings.generateMs),
+    grade: seconds((result) => result.timings.gradeMs),
+  };
+  const line = (name: string, effort: string, time: { average: number; min: number; max: number }) =>
+    console.log(`  ${name.padEnd(9)} ${effort.padEnd(7)} avg ${time.average.toFixed(1)}s  (min ${time.min.toFixed(1)}s, max ${time.max.toFixed(1)}s)`);
+  console.log("\nSeconds per call:");
+  line("pitch", efforts.pitch, timings.pitch);
+  line("generate", efforts.generate, timings.generate);
+  line("grade", "low", timings.grade);
+  return timings;
+}
+
 function clampScore(value: number) {
   return Math.min(10, Math.max(1, Math.round(value)));
 }
@@ -165,13 +196,13 @@ function average(values: number[]) {
   return values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : 0;
 }
 
-async function runTable(table: Table, gameModel: string, gradeModel: string) {
+async function runTable(table: Table, gameModel: string, gradeModel: string, efforts: Efforts) {
   const request: GameRequest = { objects: table.objects, players: table.players, minutes: table.minutes, mood: table.mood, avoid: [] };
-  const pitch = await call<{ pitches: Pitch[] }>(gameModel, PITCH_PROMPT, pitchInput(request), "game_pitches", pitchSchema);
+  const pitch = await call<{ pitches: Pitch[] }>(gameModel, PITCH_PROMPT, pitchInput(request), "game_pitches", pitchSchema, efforts.pitch);
   const pitches = pitch.data.pitches.slice(0, 3);
   const pick = pitches[0];
   if (!pick) throw new Error("The pitch call returned no ideas");
-  const generate = await call<Game>(gameModel, GAME_PROMPT, gameInput({ ...request, pitch: pick }), "table_game", gameSchema);
+  const generate = await call<Game>(gameModel, GAME_PROMPT, gameInput({ ...request, pitch: pick }), "table_game", gameSchema, efforts.generate);
   const gradeInput = JSON.stringify({
     tableObjects: table.objects.filter((object) => object.safe).map((object) => `${object.count} x ${object.name}`),
     doNotUse: table.objects.filter((object) => !object.safe).map((object) => object.name),
@@ -179,7 +210,7 @@ async function runTable(table: Table, gameModel: string, gradeModel: string) {
     mood: table.mood,
     game: generate.data,
   });
-  const grade = await call<Grade>(gradeModel, GRADE_PROMPT, gradeInput, "game_grade", gradeSchema);
+  const grade = await call<Grade>(gradeModel, GRADE_PROMPT, gradeInput, "game_grade", gradeSchema, "low");
   const scores = Object.fromEntries(CRITERIA.map((criterion) => [criterion.key, clampScore(grade.data.scores[criterion.key])])) as Record<
     CriterionKey,
     number
@@ -197,7 +228,7 @@ async function runTable(table: Table, gameModel: string, gradeModel: string) {
 type Result = { table: Table; ok: true; ms: number } & Awaited<ReturnType<typeof runTable>>;
 type Failure = { table: Table; ok: false; ms: number; error: string };
 
-async function runAll(tables: Table[], parallel: number, gameModel: string, gradeModel: string) {
+async function runAll(tables: Table[], parallel: number, gameModel: string, gradeModel: string, efforts: Efforts) {
   const results: (Result | Failure)[] = new Array(tables.length);
   let next = 0;
   async function worker() {
@@ -207,7 +238,7 @@ async function runAll(tables: Table[], parallel: number, gameModel: string, grad
       const started = performance.now();
       process.stdout.write(`  [${index + 1}/${tables.length}] ${table.id} …\n`);
       try {
-        const result = await runTable(table, gameModel, gradeModel);
+        const result = await runTable(table, gameModel, gradeModel, efforts);
         results[index] = { table, ok: true, ms: performance.now() - started, ...result };
         process.stdout.write(`  [${index + 1}/${tables.length}] ${table.id} done: ${result.game.name} (${result.grade.overall.toFixed(1)})\n`);
       } catch (error) {
@@ -317,12 +348,17 @@ function resultPath(dir: string) {
   return path;
 }
 
-type Saved = { label?: string; summary: { averages: Record<CriterionKey, number>; overall: number; graded: number; mechanics?: { chosenDistinct: number } } };
+type Saved = {
+  label?: string;
+  settings?: { efforts?: Efforts };
+  timings?: Record<"pitch" | "generate" | "grade", { average: number }> | null;
+  summary: { averages: Record<CriterionKey, number>; overall: number; graded: number; mechanics?: { chosenDistinct: number } };
+};
 
 function compare(files: string[]) {
   const runs = files.map((file) => ({ file, data: JSON.parse(readFileSync(file, "utf8")) as Saved }));
   const names = runs.map((run) => run.data.label || basename(run.file, ".json"));
-  const width = Math.max(10, ...names.map((name) => name.length));
+  const width = Math.max(12, ...names.map((name) => name.length));
   const row = (label: string, values: string[]) => console.log([cell(label, 30), ...values.map((value) => cell(value, width, true))].join(" "));
   row("", names);
   console.log("-".repeat(30 + (width + 1) * runs.length));
@@ -331,11 +367,16 @@ function compare(files: string[]) {
   row("Overall", runs.map((run) => run.data.summary.overall.toFixed(1)));
   row("Games graded", runs.map((run) => String(run.data.summary.graded)));
   row("Different mechanics chosen", runs.map((run) => String(run.data.summary.mechanics?.chosenDistinct ?? "-")));
+  row("Effort (pitch/generate)", runs.map((run) => (run.data.settings?.efforts ? `${run.data.settings.efforts.pitch}/${run.data.settings.efforts.generate}` : "-")));
+  for (const step of ["pitch", "generate", "grade"] as const) {
+    row(`Avg seconds: ${step}`, runs.map((run) => (run.data.timings ? `${run.data.timings[step].average.toFixed(1)}s` : "-")));
+  }
 }
 
 async function main() {
   if (process.argv.includes("--help")) {
-    console.log("npm run eval -- [--tables N] [--parallel N] [--label NAME] [--price-in USD] [--price-out USD]");
+    console.log("npm run eval -- [--tables N] [--parallel N] [--effort low|medium|high|app] [--label NAME] [--price-in USD] [--price-out USD]");
+    console.log("--effort sets reasoning effort for pitch and generate. Default app: pitch low, generate low. The grader always uses low.");
     console.log("npm run eval -- --compare eval-results/a.json eval-results/b.json   prints saved runs side by side");
     console.log("Prices are USD per 1M tokens; EVAL_PRICE_IN and EVAL_PRICE_OUT work too. TM_GRADE_MODEL picks the grader.");
     return;
@@ -356,12 +397,14 @@ async function main() {
   const gameModel = models().game;
   const gradeModel = process.env.TM_GRADE_MODEL || gameModel;
   const tables = TABLES.slice(0, count);
+  const efforts = parseEfforts(flag("effort"));
 
-  console.log(`Rulette eval: ${tables.length} table${tables.length === 1 ? "" : "s"}, game model ${gameModel}, grader ${gradeModel}, ${parallel} at a time\n`);
+  console.log(`Rulette eval: ${tables.length} table${tables.length === 1 ? "" : "s"}, game model ${gameModel} (pitch ${efforts.pitch}, generate ${efforts.generate}), grader ${gradeModel}, ${parallel} at a time\n`);
   const started = performance.now();
-  const results = await runAll(tables, parallel, gameModel, gradeModel);
+  const results = await runAll(tables, parallel, gameModel, gradeModel, efforts);
   const totalMs = performance.now() - started;
   const summary = printTable(results);
+  const timings = printTimings(results, efforts);
 
   const usage = addUsage(...results.flatMap((result) => (result.ok ? [result.usage.pitch, result.usage.generate, result.usage.grade] : [])));
   const prices = priceIn && priceOut ? { input: Number(priceIn), output: Number(priceOut) } : null;
@@ -385,7 +428,8 @@ async function main() {
         label: flag("label") ?? null,
         date: new Date().toISOString(),
         models: { game: gameModel, grader: gradeModel },
-        settings: { tables: tables.length, parallel },
+        settings: { tables: tables.length, parallel, efforts },
+        timings,
         totalMs,
         usage,
         prices,

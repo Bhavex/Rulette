@@ -23,7 +23,7 @@ export const SAMPLE_GAMES: Game[] = [
     ],
     rules: [
       "On your turn, take one item from the pile and place it on top of the tower.",
-      "Use one hand only and never touch what is already on the tower.",
+      "A piece falls if it is down when the next player starts their turn.",
       "Anything that falls off goes in front of you as debt.",
       "When the pile is empty, the round ends and the tower is rebuilt.",
     ],
@@ -38,8 +38,8 @@ export const SAMPLE_GAMES: Game[] = [
       { object: "eraser", role: "The heavy piece" },
     ],
     twists: [
-      { title: "Wrong hand", effect: "This round, everyone stacks with their other hand." },
-      { title: "Blindfold builder", effect: "Close your eyes while placing; the player on your left guides you with words." },
+      { title: "Cap first", effect: "This round, the bottle cap must be the first item placed on the cup." },
+      { title: "Two towers", effect: "This round, the eraser starts a second tower beside the cup; place each item on either tower." },
       { title: "Double trouble", effect: "Each turn, place two items instead of one." },
     ],
   },
@@ -105,7 +105,7 @@ export const SAMPLE_GAMES: Game[] = [
     ],
     twists: [
       { title: "Trigger swap", effect: "The trigger word is now pen." },
-      { title: "Weak hand", effect: "Grab with your weaker hand only." },
+      { title: "Far key", effect: "This round, the key sits at the table edge farthest from the pen holder." },
       { title: "Double or nothing", effect: "Right grabs win two coins; wrong grabs lose two." },
     ],
   },

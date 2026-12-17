@@ -23,7 +23,7 @@ export async function POST(request: Request) {
       content: [textPart(pitchInput(body))],
       name: "game_pitches",
       schema: pitchSchema,
-      quick: true,
+      effort: "low",
     });
     return Response.json({ pitches: result.pitches.slice(0, 3), mode: "live" });
   } catch (error) {

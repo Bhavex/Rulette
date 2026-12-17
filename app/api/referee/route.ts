@@ -24,7 +24,7 @@ export async function POST(request: Request) {
       content,
       name: "referee_ruling",
       schema: rulingSchema,
-      quick: true,
+      effort: "low",
     });
     return Response.json({ ...ruling, mode: "live" });
   } catch (error) {
