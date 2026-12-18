@@ -39,44 +39,94 @@ export type LineKind = "start" | "round" | "twist" | "close" | "win" | "tie";
 
 export const STYLE_LINES: Record<RefereeStyle, Record<LineKind, string[]>> = {
   strict: {
-    start: ["{game}. {name} starts.", "Players ready. {game} begins. {name} first.", "Rules are set. {name}, your turn."],
-    round: ["{Round}. {name} to play.", "{Round}. Scores stand. {name} goes.", "{Round}. {name}, go."],
-    twist: ["Twist in effect: {twist}. Play on.", "New rule this round: {twist}.", "{twist}. That applies now."],
-    close: ["{leader} and {chaser} are level. Every point counts.", "One point separates {leader} and {chaser}."],
-    win: ["Game over. {name} wins.", "Final result: {name} takes it.", "That's the game. {name} is the winner."],
-    tie: ["Game over. It's a tie: {names}.", "Final result: a draw between {names}."],
+    start: [
+      "{game}. Rules are final. {name} starts.",
+      "Players seated. {game} begins. {name}, first turn.",
+      "{game} is in play. {name}, go.",
+    ],
+    round: [
+      "{Round}. {name} to play.",
+      "{Round}. Scores stand as tapped. {name}, your turn.",
+      "{Round} begins. {name}.",
+    ],
+    twist: [
+      "Twist card: {twist}. This round only.",
+      "Rule change for this round: {twist}.",
+      "{twist}. Follow it exactly.",
+    ],
+    close: [
+      "{leader} and {chaser} are close. Play carefully.",
+      "Narrow margin between {leader} and {chaser}. No mistakes.",
+    ],
+    win: [
+      "Game over. {name} wins.",
+      "Final result: {name}.",
+      "That is the game. {name} is the winner. Reset the table.",
+    ],
+    tie: [
+      "Game over. Tie between {names}.",
+      "Scores level. Result shared: {names}.",
+    ],
   },
   dramatic: {
     start: [
-      "Ladies and gentlemen, welcome to {game}! {name}, you're up first!",
-      "The table is set, the crowd goes wild! {name} opens {game}!",
-      "Here we go! {game} is LIVE and {name} takes the first shot!",
+      "Welcome to {game}! The table is set, the tension is real. {name}, you open!",
+      "Eyes on the table! {game} starts now, and {name} goes first!",
+      "This is it! {game}! {name}, make it count!",
     ],
     round: [
-      "{Round}! The pressure is ON! {name}, show us what you've got!",
+      "{Round}! The pressure is on! {name}, show us what you've got!",
       "Into {round} we go! All eyes on {name}!",
-      "{Round}! Anything can happen now! {name}, it's yours!",
+      "{Round}! Anything can happen! {name}, the table is yours!",
     ],
     twist: [
-      "Oh, what a TWIST! {twist}! Nobody saw that coming!",
-      "Hold everything! {twist}! The game just changed!",
-      "Plot twist! {twist}! Let's see who handles the chaos!",
+      "Oh, what a twist! {twist}! Nobody saw that coming!",
+      "Stop everything! {twist}! The game just changed!",
+      "Twist card! {twist}! Who survives this one?",
     ],
-    close: ["Neck and neck! {leader} and {chaser} cannot be separated!", "Unbelievable! {leader} and {chaser} are trading blows!"],
+    close: [
+      "Neck and neck! {leader} and {chaser} cannot be separated!",
+      "{chaser} is right behind {leader}! This is going to the wire!",
+    ],
     win: [
       "And the winner is... {name}! What a performance!",
-      "{name} TAKES IT! History will remember this table!",
+      "{name} takes it! This table will remember tonight!",
       "It's over! {name} is your champion!",
     ],
-    tie: ["Can you believe it? A TIE! {names} share the glory!", "Nobody blinks! It ends level between {names}!"],
+    tie: [
+      "A tie! {names} refuse to lose!",
+      "Level at the finish! {names} share the glory!",
+    ],
   },
   chill: {
-    start: ["Alright, {game} time. {name}, you kick us off.", "Nice and easy. {name} goes first in {game}.", "Let's play {game}. {name}, whenever you're ready."],
-    round: ["{Round}, no rush. {name}, your go.", "On to {round}. {name}, you've got this.", "{Round}. {name}, take your time."],
-    twist: ["Little twist for you: {twist}. Have fun with it.", "Oh, this'll be good: {twist}.", "Switching it up a bit: {twist}."],
-    close: ["{leader} and {chaser}, you two are close. Love to see it.", "Ooh, {leader} and {chaser} are basically tied. Nice."],
-    win: ["{name} wins it. Good game, everyone.", "And {name} takes the game. Well played, all of you.", "{name} wins! That was fun."],
-    tie: ["It's a tie between {names}. Honestly, fair.", "{names} finish level. Everybody wins a bit."],
+    start: [
+      "Alright, {game}. {name}, start whenever you're ready.",
+      "Let's play {game}. No pressure. {name}, you're first.",
+      "Okay, {game} time. {name}, kick us off.",
+    ],
+    round: [
+      "{Round}. {name}, your go.",
+      "On to {round}. {name}, take your time.",
+      "{Round}, nice and easy. {name}, you're up.",
+    ],
+    twist: [
+      "Small twist: {twist}. Should be fun.",
+      "Ooh, here's a twist: {twist}.",
+      "Switching it up a little: {twist}.",
+    ],
+    close: [
+      "{leader} and {chaser}, it's close. Love that.",
+      "{chaser} is catching up to {leader}. Interesting.",
+    ],
+    win: [
+      "{name} wins. Good game, everyone.",
+      "And that's {name}'s game. Well played, all.",
+      "{name} takes it. That was fun. Again?",
+    ],
+    tie: [
+      "Tie between {names}. Honestly, fair.",
+      "{names} finish level. Everyone wins a little.",
+    ],
   },
 };
 

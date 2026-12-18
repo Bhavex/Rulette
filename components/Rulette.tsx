@@ -447,7 +447,7 @@ export default function Rulette() {
     if (twist) {
       setTwistReveal(twist);
       feel("twist");
-      announce(line(settings.referee, "twist", { twist: `${twist.title}. ${twist.effect}` }));
+      announce(line(settings.referee, "twist", { twist: `${twist.title}. ${twist.effect.trim().replace(/[.!?]+$/, "")}` }));
     } else {
       feel("round");
       const ranked = [...scores].map((score, index) => ({ score, name: names[index] })).sort((a, b) => (game.lowestWins ? a.score - b.score : b.score - a.score));
