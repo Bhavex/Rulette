@@ -39,15 +39,15 @@ function resultLine(entry: HistoryEntry) {
   return entry.winners.length > 1 ? `Tie: ${entry.winners.join(" & ")}` : `${entry.winners[0]} won`;
 }
 
-function replay(entry: HistoryEntry) {
+export function replay(entry: HistoryEntry, players: string[] = entry.players) {
   try {
     if (entry.side === "table") {
       window.localStorage.setItem(
         "rulette-game",
         JSON.stringify({
           game: entry.game,
-          players: entry.players,
-          scores: entry.players.map(() => 0),
+          players,
+          scores: players.map(() => 0),
           round: 1,
           turn: 0,
           houseRules: [],
@@ -66,8 +66,8 @@ function replay(entry: HistoryEntry) {
           gameId: entry.gameId,
           filter: entry.filter,
           variations: entry.variations,
-          names: entry.players,
-          scores: entry.players.map(() => 0),
+          names: players,
+          scores: players.map(() => 0),
           hand: 1,
           dealer: 0,
         }),

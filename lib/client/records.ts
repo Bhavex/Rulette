@@ -1,6 +1,7 @@
 import type { DeckFilter } from "@/lib/deck/games";
 import type { Game, Minutes, Mood, TableObject } from "@/lib/types";
 import { allItems, deleteItem, putItem } from "./db";
+import { notePartyGame } from "./party";
 import { createStore, useStore } from "./store";
 
 export type CrewMember = { id: string; name: string; color: number; createdAt: number };
@@ -125,6 +126,7 @@ export async function recordGame(entry: Omit<TableEntry, "id" | "at"> | Omit<Dec
   const full = { ...entry, id: makeId(), at: Date.now() } as HistoryEntry;
   const current = store.get();
   store.set({ ...current, history: [full, ...current.history] });
+  notePartyGame(full);
   await putItem("history", full).catch(() => {});
   return full;
 }

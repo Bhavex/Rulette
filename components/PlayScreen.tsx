@@ -345,7 +345,7 @@ export function PlayScreen(props: Props) {
   );
 }
 
-function FlapNumber({ value }: { value: number }) {
+export function FlapNumber({ value }: { value: number }) {
   const [shown, setShown] = useState(value);
   const [delta, setDelta] = useState<{ amount: number; id: number } | null>(null);
   if (value !== shown) {

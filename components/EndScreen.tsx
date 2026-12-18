@@ -66,23 +66,7 @@ export function EndScreen({ game, players, scores, photo, menu, extra, host, onR
 
   return (
     <Screen className="gap-5">
-      <div aria-hidden className="pointer-events-none fixed inset-0 z-30 overflow-hidden">
-        {CONFETTI.map((piece, index) => (
-          <span
-            key={index}
-            className="confetti absolute top-0 rounded-sm"
-            style={{
-              left: `${piece.left}%`,
-              width: piece.wide ? 12 : 7,
-              height: piece.wide ? 7 : 12,
-              background: piece.color,
-              ["--drift" as string]: `${piece.drift}px`,
-              ["--delay" as string]: `${piece.delay}s`,
-              ["--fall" as string]: `${piece.fall}s`,
-            }}
-          />
-        ))}
-      </div>
+      <Confetti />
       <div className="flex justify-end">{menu}</div>
       <div className="text-center">
         {host ?? (
@@ -138,5 +122,27 @@ export function EndScreen({ game, players, scores, photo, menu, extra, host, onR
         </div>
       </div>
     </Screen>
+  );
+}
+
+export function Confetti() {
+  return (
+    <div aria-hidden className="pointer-events-none fixed inset-0 z-30 overflow-hidden">
+      {CONFETTI.map((piece, index) => (
+        <span
+          key={index}
+          className="confetti absolute top-0 rounded-sm"
+          style={{
+            left: `${piece.left}%`,
+            width: piece.wide ? 12 : 7,
+            height: piece.wide ? 7 : 12,
+            background: piece.color,
+            ["--drift" as string]: `${piece.drift}px`,
+            ["--delay" as string]: `${piece.delay}s`,
+            ["--fall" as string]: `${piece.fall}s`,
+          }}
+        />
+      ))}
+    </div>
   );
 }
