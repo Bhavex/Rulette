@@ -1,6 +1,6 @@
 import { EXAMPLE_GAMES } from "./examples";
 import { cleanObjects } from "./objects";
-import type { GameRequest, PitchRequest, RefereeRequest, TableObject } from "./types";
+import type { Game, GameRequest, PitchRequest, RefereeRequest, TableObject } from "./types";
 
 export const ROUNDS_BY_MINUTES = { 5: 3, 10: 5, 15: 7 } as const;
 
@@ -83,6 +83,20 @@ Pitch exactly 3 different game ideas the players can choose from.
 - Never repeat a game named in avoidTheseGames.
 - Safety: no throwing, nothing aimed at people, nothing in mouths, no embarrassing dares.`;
 
+export const PLAYTEST_PROMPT = `You are a strict playtester for Rulette, an app that invents physical party games from the objects on a table. A phone lies face-up on the table, answers rule questions by voice and judges a photo (Snap to settle) when players disagree. The app deals one twist card per round automatically from round 2, so the game never explains how twists are dealt.
+
+You get a game and the table it was made for. Play it in your head as the given players, all first-timers, round by round for every round. Then return the same game with every problem fixed, in the same format.
+
+Check and fix:
+1. Piece counts: setup gives exact counts, and the objects in safeObjects are enough for every player in every round, including the most a bank, supply or pile could need. Never use more of an object than safeObjects lists. If there are too few, change the counts or the rules so there are enough.
+2. Running out and falling: say what happens when a bank, supply, deck or player's pile is empty, including when a rule says to pay, give or take from an empty pile. Say what happens when anything falls, drops off the table or tips over. If anything is stacked or balanced, say exactly when it counts, for example "a piece counts if it is still standing when the next player starts their turn".
+3. Snap to settle: any scoring moment or dispute can be settled by a photo taken at that moment. Every result is a physical state: in or out, standing or fallen, face up or face down, on or off a spot, who holds what, how many items are in each pile. Nothing depends on what someone said, claims or remembers, or on timing or close distances. judgedBy names the physical state the photo checks.
+4. Physical score: score is kept as physical piles in front of each player, never from memory. Whatever a player wins goes into their pile at once. The first setup step gives every player, by name, their own pile or spot.
+5. First-time player: someone who has never seen the game can follow the setup and rules after one read without asking a question. Rule 1 says exactly what a turn is and the last rule says when the round ends and who scores. Every term is explained. At most 3 setup steps and at most 5 rules, each rule one short sentence under 15 words.
+6. Twists: exactly 3 twists. Each changes the table, what scores or what pieces do, for one round, in one sentence, and a photo can check it was followed. Never a twist about how a player moves or acts, such as "use your weaker hand", "one finger only", "eyes closed" or "keep your hands flat". No twist hands one player the win or mentions round 1.
+
+Keep the name, hook, mechanic and rounds. Keep everything that already works and the spirit of the game: change only what fails a check. Use object names exactly as given, never invent an object and never use one from doNotUse. Keep scoreUnit, winCondition and lowestWins consistent with the rules. Safety: no throwing, nothing aimed at people, nothing in mouths.`;
+
 export const REFEREE_PROMPT = `You are the referee of a physical table game. The phone running you lies face-up in the middle of the table, and your answer is read aloud.
 
 How to rule:
@@ -112,6 +126,18 @@ export function gameInput(request: GameRequest) {
     mood: request.mood,
     avoidTheseGames: request.avoid,
     buildThisIdea: request.pitch ?? null,
+  });
+}
+
+export function playtestInput(request: GameRequest, game: Game) {
+  const objects = cleanObjects(request.objects);
+  return JSON.stringify({
+    safeObjects: objects.filter((object) => object.safe).map(describe),
+    doNotUse: objects.filter((object) => !object.safe).map((object) => object.name),
+    players: request.players,
+    rounds: ROUNDS_BY_MINUTES[request.minutes],
+    mood: request.mood,
+    game,
   });
 }
 

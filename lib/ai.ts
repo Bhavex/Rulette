@@ -87,6 +87,7 @@ type Request = {
   name: string;
   schema: Record<string, unknown>;
   effort?: Effort;
+  signal?: AbortSignal;
 };
 
 function rejectsReasoning(error: unknown) {
@@ -101,43 +102,17 @@ export async function structured<T>(options: Request): Promise<T> {
     text: { format: { type: "json_schema" as const, name: options.name, schema: options.schema, strict: true } },
     store: false,
   };
+  const request = { signal: options.signal };
   if (options.effort) {
     try {
-      const response = await openai().responses.create({ ...base, reasoning: { effort: options.effort } });
+      const response = await openai().responses.create({ ...base, reasoning: { effort: options.effort } }, request);
       return JSON.parse(response.output_text) as T;
     } catch (error) {
       if (!rejectsReasoning(error)) throw error;
     }
   }
-  const response = await openai().responses.create(base);
+  const response = await openai().responses.create(base, request);
   return JSON.parse(response.output_text) as T;
-}
-
-async function openStream(options: Request) {
-  const base = {
-    model: options.model,
-    instructions: options.instructions,
-    input: [{ role: "user" as const, content: toResponseContent(options.content) }],
-    text: { format: { type: "json_schema" as const, name: options.name, schema: options.schema, strict: true } },
-    store: false,
-    stream: true as const,
-  };
-  if (options.effort) {
-    try {
-      return await openai().responses.create({ ...base, reasoning: { effort: options.effort } });
-    } catch (error) {
-      if (!rejectsReasoning(error)) throw error;
-    }
-  }
-  return openai().responses.create(base);
-}
-
-export async function* streamStructured(options: Request): AsyncGenerator<string> {
-  const stream = await openStream(options);
-  for await (const event of stream) {
-    if (event.type === "response.output_text.delta") yield event.delta;
-    if (event.type === "error") throw new Error(event.message);
-  }
 }
 
 export function describeError(error: unknown): { message: string; status: number } {

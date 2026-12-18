@@ -2,7 +2,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import OpenAI from "openai";
 import { configProblem, describeError, models, openai, type Effort } from "../lib/ai";
-import { GAME_PROMPT, PITCH_PROMPT, gameInput, pitchInput } from "../lib/prompts";
+import { GAME_PROMPT, PITCH_PROMPT, PLAYTEST_PROMPT, gameInput, pitchInput, playtestInput } from "../lib/prompts";
+import { GENERATE_BUDGET_MS, MIN_PLAYTEST_MS, checkedGame } from "../lib/playtest";
 import { gameSchema, pitchSchema } from "../lib/schemas";
 import type { Game, GameRequest, Mechanic, Minutes, Mood, Pitch, TableObject, Trait } from "../lib/types";
 
@@ -116,7 +117,7 @@ function rejectsReasoning(error: unknown) {
   return error instanceof OpenAI.BadRequestError && /reasoning|effort/i.test(error.message);
 }
 
-async function call<T>(model: string, instructions: string, input: string, name: string, schema: Record<string, unknown>, effort: Effort): Promise<Call<T>> {
+async function call<T>(model: string, instructions: string, input: string, name: string, schema: Record<string, unknown>, effort: Effort, signal?: AbortSignal): Promise<Call<T>> {
   const base = {
     model,
     instructions,
@@ -127,10 +128,10 @@ async function call<T>(model: string, instructions: string, input: string, name:
   const started = performance.now();
   let response;
   try {
-    response = await openai().responses.create({ ...base, reasoning: { effort } });
+    response = await openai().responses.create({ ...base, reasoning: { effort } }, { signal });
   } catch (error) {
     if (!rejectsReasoning(error)) throw error;
-    response = await openai().responses.create(base);
+    response = await openai().responses.create(base, { signal });
   }
   const usage = response.usage;
   return {
@@ -177,13 +178,21 @@ function printTimings(results: (Result | Failure)[], efforts: Efforts) {
   const timings = {
     pitch: seconds((result) => result.timings.pitchMs),
     generate: seconds((result) => result.timings.generateMs),
+    playtest: seconds((result) => result.timings.playtestMs),
+    game: seconds((result) => result.timings.generateMs + result.timings.playtestMs),
     grade: seconds((result) => result.timings.gradeMs),
   };
+  const statuses = tally(passed.flatMap((result) => (result.playtest ? [result.playtest.status] : [])));
   const line = (name: string, effort: string, time: { average: number; min: number; max: number }) =>
     console.log(`  ${name.padEnd(9)} ${effort.padEnd(7)} avg ${time.average.toFixed(1)}s  (min ${time.min.toFixed(1)}s, max ${time.max.toFixed(1)}s)`);
   console.log("\nSeconds per call:");
   line("pitch", efforts.pitch, timings.pitch);
   line("generate", efforts.generate, timings.generate);
+  if (Object.keys(statuses).length) {
+    line("playtest", efforts.generate, timings.playtest);
+    line("game", "total", timings.game);
+    console.log(`  Playtest: ${describeTally(statuses)} (app budget ${GENERATE_BUDGET_MS / 1000}s for generate + playtest)`);
+  }
   line("grade", "low", timings.grade);
   return timings;
 }
@@ -196,19 +205,39 @@ function average(values: number[]) {
   return values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : 0;
 }
 
-async function runTable(table: Table, gameModel: string, gradeModel: string, efforts: Efforts) {
+type Playtest = { status: "used" | "skipped" | "timed out" | "failed"; game: Game | null; ms: number; usage: Usage; error?: string };
+
+const NO_USAGE: Usage = { input: 0, output: 0, reasoning: 0, cached: 0 };
+
+async function runPlaytest(model: string, request: GameRequest, draft: Game, effort: Effort, generateMs: number): Promise<Playtest> {
+  const left = Math.floor(GENERATE_BUDGET_MS - generateMs);
+  if (left < MIN_PLAYTEST_MS) return { status: "skipped", game: null, ms: 0, usage: NO_USAGE };
+  const started = performance.now();
+  try {
+    const result = await call<Game>(model, PLAYTEST_PROMPT, playtestInput(request, draft), "table_game", gameSchema, effort, AbortSignal.timeout(left));
+    return { status: "used", game: result.data, ms: result.ms, usage: result.usage };
+  } catch (error) {
+    const ms = performance.now() - started;
+    const timedOut = error instanceof Error && /abort|timeout/i.test(`${error.name} ${error.message}`);
+    return { status: timedOut ? "timed out" : "failed", game: null, ms, usage: NO_USAGE, error: describeError(error).message };
+  }
+}
+
+async function runTable(table: Table, gameModel: string, gradeModel: string, efforts: Efforts, withPlaytest: boolean) {
   const request: GameRequest = { objects: table.objects, players: table.players, minutes: table.minutes, mood: table.mood, avoid: [] };
   const pitch = await call<{ pitches: Pitch[] }>(gameModel, PITCH_PROMPT, pitchInput(request), "game_pitches", pitchSchema, efforts.pitch);
   const pitches = pitch.data.pitches.slice(0, 3);
   const pick = pitches[0];
   if (!pick) throw new Error("The pitch call returned no ideas");
   const generate = await call<Game>(gameModel, GAME_PROMPT, gameInput({ ...request, pitch: pick }), "table_game", gameSchema, efforts.generate);
+  const playtest = withPlaytest ? await runPlaytest(gameModel, request, generate.data, efforts.generate, generate.ms) : null;
+  const final = playtest ? checkedGame(generate.data, playtest.game) : generate.data;
   const gradeInput = JSON.stringify({
     tableObjects: table.objects.filter((object) => object.safe).map((object) => `${object.count} x ${object.name}`),
     doNotUse: table.objects.filter((object) => !object.safe).map((object) => object.name),
     players: table.players,
     mood: table.mood,
-    game: generate.data,
+    game: final,
   });
   const grade = await call<Grade>(gradeModel, GRADE_PROMPT, gradeInput, "game_grade", gradeSchema, "low");
   const scores = Object.fromEntries(CRITERIA.map((criterion) => [criterion.key, clampScore(grade.data.scores[criterion.key])])) as Record<
@@ -218,17 +247,19 @@ async function runTable(table: Table, gameModel: string, gradeModel: string, eff
   return {
     pitches,
     pick,
-    game: generate.data,
+    draft: playtest ? generate.data : undefined,
+    game: final,
+    playtest: playtest ? { status: playtest.status, error: playtest.error } : null,
     grade: { ...grade.data, scores, overall: average(Object.values(scores)) },
-    timings: { pitchMs: pitch.ms, generateMs: generate.ms, gradeMs: grade.ms },
-    usage: { pitch: pitch.usage, generate: generate.usage, grade: grade.usage },
+    timings: { pitchMs: pitch.ms, generateMs: generate.ms, playtestMs: playtest?.ms ?? 0, gradeMs: grade.ms },
+    usage: { pitch: pitch.usage, generate: generate.usage, playtest: playtest?.usage ?? NO_USAGE, grade: grade.usage },
   };
 }
 
 type Result = { table: Table; ok: true; ms: number } & Awaited<ReturnType<typeof runTable>>;
 type Failure = { table: Table; ok: false; ms: number; error: string };
 
-async function runAll(tables: Table[], parallel: number, gameModel: string, gradeModel: string, efforts: Efforts) {
+async function runAll(tables: Table[], parallel: number, gameModel: string, gradeModel: string, efforts: Efforts, withPlaytest: boolean) {
   const results: (Result | Failure)[] = new Array(tables.length);
   let next = 0;
   async function worker() {
@@ -238,7 +269,7 @@ async function runAll(tables: Table[], parallel: number, gameModel: string, grad
       const started = performance.now();
       process.stdout.write(`  [${index + 1}/${tables.length}] ${table.id} …\n`);
       try {
-        const result = await runTable(table, gameModel, gradeModel, efforts);
+        const result = await runTable(table, gameModel, gradeModel, efforts, withPlaytest);
         results[index] = { table, ok: true, ms: performance.now() - started, ...result };
         process.stdout.write(`  [${index + 1}/${tables.length}] ${table.id} done: ${result.game.name} (${result.grade.overall.toFixed(1)})\n`);
       } catch (error) {
@@ -351,7 +382,7 @@ function resultPath(dir: string) {
 type Saved = {
   label?: string;
   settings?: { efforts?: Efforts };
-  timings?: Record<"pitch" | "generate" | "grade", { average: number }> | null;
+  timings?: Partial<Record<"pitch" | "generate" | "playtest" | "game" | "grade", { average: number }>> | null;
   summary: { averages: Record<CriterionKey, number>; overall: number; graded: number; mechanics?: { chosenDistinct: number } };
 };
 
@@ -368,14 +399,14 @@ function compare(files: string[]) {
   row("Games graded", runs.map((run) => String(run.data.summary.graded)));
   row("Different mechanics chosen", runs.map((run) => String(run.data.summary.mechanics?.chosenDistinct ?? "-")));
   row("Effort (pitch/generate)", runs.map((run) => (run.data.settings?.efforts ? `${run.data.settings.efforts.pitch}/${run.data.settings.efforts.generate}` : "-")));
-  for (const step of ["pitch", "generate", "grade"] as const) {
-    row(`Avg seconds: ${step}`, runs.map((run) => (run.data.timings ? `${run.data.timings[step].average.toFixed(1)}s` : "-")));
+  for (const step of ["pitch", "generate", "playtest", "game", "grade"] as const) {
+    row(`Avg seconds: ${step}`, runs.map((run) => (run.data.timings?.[step] ? `${run.data.timings[step].average.toFixed(1)}s` : "-")));
   }
 }
 
 async function main() {
   if (process.argv.includes("--help")) {
-    console.log("npm run eval -- [--tables N] [--parallel N] [--effort low|medium|high|app] [--label NAME] [--price-in USD] [--price-out USD]");
+    console.log("npm run eval -- [--tables N] [--parallel N] [--effort low|medium|high|app] [--no-playtest] [--label NAME] [--price-in USD] [--price-out USD]");
     console.log("--effort sets reasoning effort for pitch and generate. Default app: pitch low, generate low. The grader always uses low.");
     console.log("npm run eval -- --compare eval-results/a.json eval-results/b.json   prints saved runs side by side");
     console.log("Prices are USD per 1M tokens; EVAL_PRICE_IN and EVAL_PRICE_OUT work too. TM_GRADE_MODEL picks the grader.");
@@ -398,15 +429,16 @@ async function main() {
   const gradeModel = process.env.TM_GRADE_MODEL || gameModel;
   const tables = TABLES.slice(0, count);
   const efforts = parseEfforts(flag("effort"));
+  const withPlaytest = !process.argv.includes("--no-playtest");
 
-  console.log(`Rulette eval: ${tables.length} table${tables.length === 1 ? "" : "s"}, game model ${gameModel} (pitch ${efforts.pitch}, generate ${efforts.generate}), grader ${gradeModel}, ${parallel} at a time\n`);
+  console.log(`Rulette eval: ${tables.length} table${tables.length === 1 ? "" : "s"}, game model ${gameModel} (pitch ${efforts.pitch}, generate ${efforts.generate}, playtest ${withPlaytest ? efforts.generate : "off"}), grader ${gradeModel}, ${parallel} at a time\n`);
   const started = performance.now();
-  const results = await runAll(tables, parallel, gameModel, gradeModel, efforts);
+  const results = await runAll(tables, parallel, gameModel, gradeModel, efforts, withPlaytest);
   const totalMs = performance.now() - started;
   const summary = printTable(results);
   const timings = printTimings(results, efforts);
 
-  const usage = addUsage(...results.flatMap((result) => (result.ok ? [result.usage.pitch, result.usage.generate, result.usage.grade] : [])));
+  const usage = addUsage(...results.flatMap((result) => (result.ok ? [result.usage.pitch, result.usage.generate, result.usage.playtest, result.usage.grade] : [])));
   const prices = priceIn && priceOut ? { input: Number(priceIn), output: Number(priceOut) } : null;
   const cost = prices && Number.isFinite(prices.input) && Number.isFinite(prices.output) ? (usage.input * prices.input + usage.output * prices.output) / 1_000_000 : null;
 
@@ -428,7 +460,7 @@ async function main() {
         label: flag("label") ?? null,
         date: new Date().toISOString(),
         models: { game: gameModel, grader: gradeModel },
-        settings: { tables: tables.length, parallel, efforts },
+        settings: { tables: tables.length, parallel, efforts, playtest: withPlaytest },
         timings,
         totalMs,
         usage,
