@@ -54,7 +54,7 @@ export async function streamGame(request: GameRequest, onPartial: (game: Partial
   const response = await timedFetch(
     "/api/generate",
     { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(request) },
-    55000,
+    85000,
   );
   if (!response.ok || !response.body) {
     const data = await response.json().catch(() => ({}));
