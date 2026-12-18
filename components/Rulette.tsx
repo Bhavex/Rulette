@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { OFFLINE_MESSAGE, SLOW_MESSAGE, askReferee, getPitches, getStatus, scanTable, streamGame, transcribe } from "@/lib/client/api";
 import { fileToDataUrl, thumbnail } from "@/lib/client/image";
-import { takeReplay } from "@/lib/client/launch";
+import { clearPartyStart, peekPartyStart, takeReplay, type PartyStart } from "@/lib/client/launch";
 import { recordGame, sameName } from "@/lib/client/records";
 import { getSettings, setSetting, useSettings } from "@/lib/client/settings";
 import { feel } from "@/lib/client/feedback";
@@ -24,6 +24,8 @@ import { MECHANIC_LABEL, RuleCard } from "./RuleCard";
 import { CrewPicker } from "./crew/CrewPicker";
 import { RefereePicker } from "./RefereePicker";
 import { Rulo } from "./Rulo";
+import { PartyBanner } from "./party/PartyBanner";
+import { PartyReturn } from "./party/PartyReturn";
 import { SaveToCrew } from "./crew/SaveToCrew";
 import { ShowTabs } from "./shell/ShowTabs";
 import { Button, DemoBadge, ErrorNote, Eyebrow, Screen, Segmented, TopBar } from "./ui";
@@ -165,7 +167,57 @@ export default function Rulette() {
     return () => onSpeechError(null);
   }, []);
 
+  const [autoStage, setAutoStage] = useState<"load" | "pick" | null>(null);
   const replayNow = useEffectEvent(() => resume());
+  const partyNow = useEffectEvent((start: PartyStart) => {
+    clearPartyStart();
+    clearSave();
+    setPlayers(start.players.length >= 2 ? start.players.slice(0, 6) : ["", ""]);
+    if (start.minutes) setMinutes(start.minutes);
+    setGame(null);
+    setDraftGame(null);
+    setPitches(null);
+    setError(null);
+    if (start.objects?.length) {
+      setObjects(start.objects);
+      setPhoto(null);
+      if (start.auto) {
+        setAutoStage("load");
+        setPhase("ideas");
+      } else setPhase("setup");
+    } else {
+      setObjects([]);
+      setPhoto(null);
+      setPhase("home");
+    }
+  });
+  const autoLoad = useEffectEvent(() => {
+    setAutoStage("pick");
+    void loadIdeas(pastGames);
+  });
+  const autoPick = useEffectEvent((options: Pitch[]) => {
+    setAutoStage(null);
+    void invent(options[Math.floor(Math.random() * options.length)]);
+  });
+
+  useEffect(() => {
+    const start = peekPartyStart("table");
+    if (!start) return;
+    const timer = window.setTimeout(() => partyNow(start), 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (autoStage === "load" && objects.length) {
+      const timer = window.setTimeout(autoLoad, 0);
+      return () => window.clearTimeout(timer);
+    }
+    if (autoStage === "pick" && pitches?.length) {
+      const options = pitches;
+      const timer = window.setTimeout(() => autoPick(options), 0);
+      return () => window.clearTimeout(timer);
+    }
+  }, [autoStage, objects, pitches]);
 
   useEffect(() => {
     if (!takeReplay("table")) return;
@@ -607,7 +659,12 @@ export default function Rulette() {
           scores={scores}
           photo={photo}
           menu={menu}
-          extra={<SaveToCrew names={names} />}
+          extra={
+            <>
+              <PartyReturn />
+              <SaveToCrew names={names} />
+            </>
+          }
           host={
             <div className="mx-auto mb-3 flex max-w-xs flex-col items-center gap-2">
               <Rulo mood="celebrating" style={settings.referee} size={104} />
@@ -765,6 +822,7 @@ export default function Rulette() {
     return (
       <Screen className="gap-6">
         <TopBar back={{ label: "Pieces", onClick: () => setPhase("pieces") }} badge={badge} menu={menu} />
+        <PartyBanner />
         <div>
           <Eyebrow>Step 2 of 3</Eyebrow>
           <h1 className="mt-1 font-display text-4xl font-extrabold tracking-tight">Who&apos;s playing?</h1>

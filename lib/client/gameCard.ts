@@ -18,6 +18,8 @@ type CardInput = {
   scores: number[];
   photo: string | null;
   url: string;
+  kicker?: string;
+  rulesTitle?: string;
 };
 
 export function winnersOf(players: string[], scores: number[], lowestWins: boolean) {
@@ -50,7 +52,7 @@ export async function renderGameCard(input: CardInput): Promise<Blob> {
   let y = 120;
   context.fillStyle = GOLD;
   context.font = `700 30px ${BODY}`;
-  context.fillText("RULETTE  ·  INVENTED LIVE", 80, y);
+  context.fillText(input.kicker ?? "RULETTE  ·  INVENTED LIVE", 80, y);
 
   y += 90;
   context.fillStyle = CREAM;
@@ -144,7 +146,7 @@ export async function renderGameCard(input: CardInput): Promise<Blob> {
     context.fill();
     context.fillStyle = GOLD;
     context.font = `700 24px ${BODY}`;
-    context.fillText("HOW TO PLAY", 112, rulesTop + 52);
+    context.fillText(input.rulesTitle ?? "HOW TO PLAY", 112, rulesTop + 52);
     context.fillStyle = CREAM;
     context.font = `400 31px ${BODY}`;
     let ruleY = rulesTop + 104;

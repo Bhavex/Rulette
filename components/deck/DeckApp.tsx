@@ -10,10 +10,12 @@ import { joinNames, line } from "@/lib/referee";
 import { RefereePicker } from "../RefereePicker";
 import { Rulo } from "../Rulo";
 import { RuloSays } from "../RuloSays";
-import { takeReplay } from "@/lib/client/launch";
+import { clearPartyStart, peekPartyStart, takeReplay, type PartyStart } from "@/lib/client/launch";
 import { isPlaceholder, recordGame, sameName } from "@/lib/client/records";
 import { CrewPicker } from "../crew/CrewPicker";
 import { SaveToCrew } from "../crew/SaveToCrew";
+import { PartyBanner } from "../party/PartyBanner";
+import { PartyReturn } from "../party/PartyReturn";
 import { CoinSwitch } from "../Coin";
 import { ShowTabs } from "../shell/ShowTabs";
 import { Tilt } from "../Tilt";
@@ -184,6 +186,23 @@ export default function DeckApp() {
   const dealt = ranked.length ? Array.from({ length: Math.min(3, ranked.length) }, (_, index) => ranked[(offset + index) % ranked.length]) : [];
 
   const replayNow = useEffectEvent(() => resume());
+  const partyNow = useEffectEvent((start: PartyStart) => {
+    clearPartyStart();
+    clearSave();
+    const picks = start.players.slice(0, 10);
+    setCrewPicks(picks);
+    setNames([]);
+    setGame(null);
+    setPhase("setup");
+    if (picks.length >= 2) update("players", picks.length);
+  });
+
+  useEffect(() => {
+    const start = peekPartyStart("deck");
+    if (!start) return;
+    const timer = window.setTimeout(() => partyNow(start), 0);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     if (!takeReplay("deck")) return;
@@ -520,6 +539,7 @@ export default function DeckApp() {
             </li>
           ))}
         </ol>
+        <PartyReturn />
         <SaveToCrew names={names} tone="deck" />
         <div className="mt-auto grid gap-2">
           <BigButton onClick={start}>Play {game.name} again</BigButton>
@@ -772,6 +792,7 @@ export default function DeckApp() {
         ))}
         </div>
       </Tilt>
+      <PartyBanner />
       <div>
         <h1 className="font-serif text-[44px] font-extrabold leading-[0.95]">
           Got a deck?

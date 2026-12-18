@@ -16,7 +16,6 @@ export function CrewPicker({
 }) {
   const { ready, crew } = useRecords();
   if (!ready) return null;
-  const accent = tone === "table" ? "ring-riso" : "ring-cobalt";
   const label = tone === "table" ? "text-riso" : "text-cobalt";
 
   if (!crew.length) {
@@ -43,7 +42,7 @@ export function CrewPicker({
                 onToggle(member.name);
               }}
               className={`flex min-h-12 shrink-0 items-center gap-2 rounded-full py-1 pl-1 pr-3.5 text-sm font-bold transition ${
-                on ? `bg-white/20 ring-2 ${accent}` : "bg-black/20 ring-1 ring-white/15"
+                on ? `bg-sun ring-2 ring-ink shadow-[3px_3px_0_var(--accent,#d9361f)]` : "bg-paper ring-1 ring-ink/40"
               }`}
             >
               <span className={on ? "tab-pop" : ""} key={on ? "on" : "off"}>
