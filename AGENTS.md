@@ -1,6 +1,6 @@
 # Rulette: notes for coding agents (Codex, Claude Code)
 
-Rulette is a phone-first web app for The Future Fair hackathon (submission deadline Dec 14, 2026, 11:59 PM IST; showcase Dec 16). One photo of a table becomes a new physical game; the phone then lies face-up and referees the game by voice. Read `README.md` for the product.
+Rulette is a phone-first web app for The Future Fair hackathon (the deadline was extended; the showcase is in January 2027). One photo of a table becomes a new physical game; the phone then lies face-up and referees the game by voice. Read `README.md` for the product.
 
 ## Commands
 
@@ -29,7 +29,7 @@ Rulette is a phone-first web app for The Future Fair hackathon (submission deadl
 
 ## Rules for any change
 
-1. Scope is frozen at five core features: scan + confirm, setup, game generator, referee with Snap to settle, scoreboard + winner card. Do not add features unless the person asking says so. Feature freeze is Dec 14 at noon.
+1. The core is five features: scan + confirm, setup, game generator, referee with Snap to settle, scoreboard + winner card. Around them sit the Deck side, crew and history, sound and haptics, referee styles and party modes. Do not add features unless the person asking says so.
 2. The OpenAI API key is used only in `app/api/*` on the server. Never send it to the browser, log it or commit it.
 3. In generated games, any scoring moment or dispute can be settled by a photo taken at that moment (Snap to settle), and score is kept as physical piles in front of each player. Results are physical states (in or out, standing or fallen, face up or down, who holds what). Keep that rule in `lib/prompts.ts`.
 4. Model IDs come from environment variables (`TM_*`), never hard-coded in routes.
