@@ -4,8 +4,9 @@ import OpenAI from "openai";
 import { configProblem, describeError, models, openai, type Effort } from "../lib/ai";
 import { GAME_PROMPT, PITCH_PROMPT, PLAYTEST_PROMPT, gameInput, pitchInput, playtestInput } from "../lib/prompts";
 import { GENERATE_BUDGET_MS, MIN_PLAYTEST_MS, checkedGame } from "../lib/playtest";
+import { bestPitches, plainPitch } from "../lib/pitches";
 import { gameSchema, pitchSchema } from "../lib/schemas";
-import type { Game, GameRequest, Mechanic, Minutes, Mood, Pitch, TableObject, Trait } from "../lib/types";
+import type { Game, GameRequest, Mechanic, Minutes, Mood, ScoredPitch, TableObject, Trait } from "../lib/types";
 
 for (const file of [".env.local", ".env"]) {
   if (existsSync(file)) process.loadEnvFile(file);
@@ -225,10 +226,12 @@ async function runPlaytest(model: string, request: GameRequest, draft: Game, eff
 
 async function runTable(table: Table, gameModel: string, gradeModel: string, efforts: Efforts, withPlaytest: boolean) {
   const request: GameRequest = { objects: table.objects, players: table.players, minutes: table.minutes, mood: table.mood, avoid: [] };
-  const pitch = await call<{ pitches: Pitch[] }>(gameModel, PITCH_PROMPT, pitchInput(request), "game_pitches", pitchSchema, efforts.pitch);
-  const pitches = pitch.data.pitches.slice(0, 3);
-  const pick = pitches[0];
-  if (!pick) throw new Error("The pitch call returned no ideas");
+  const pitch = await call<{ pitches: ScoredPitch[] }>(gameModel, PITCH_PROMPT, pitchInput(request), "game_pitches", pitchSchema, efforts.pitch);
+  const allPitches = pitch.data.pitches;
+  const pitches = bestPitches(allPitches);
+  const best = pitches[0];
+  if (!best) throw new Error("The pitch call returned no ideas");
+  const pick = plainPitch(best);
   const generate = await call<Game>(gameModel, GAME_PROMPT, gameInput({ ...request, pitch: pick }), "table_game", gameSchema, efforts.generate);
   const playtest = withPlaytest ? await runPlaytest(gameModel, request, generate.data, efforts.generate, generate.ms) : null;
   const final = playtest ? checkedGame(generate.data, playtest.game) : generate.data;
@@ -245,6 +248,7 @@ async function runTable(table: Table, gameModel: string, gradeModel: string, eff
     number
   >;
   return {
+    allPitches,
     pitches,
     pick,
     draft: playtest ? generate.data : undefined,

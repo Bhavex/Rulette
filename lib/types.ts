@@ -68,6 +68,10 @@ export type Pitch = {
   objectsUsed: string[];
 };
 
+export type PitchScores = { fun: number; fairness: number; clarity: number };
+
+export type ScoredPitch = Pitch & { scores: PitchScores; reason: string };
+
 export type PitchRequest = {
   objects: TableObject[];
   players: string[];

@@ -68,20 +68,22 @@ ${EXAMPLE_GAMES.map((game) => JSON.stringify(game)).join("\n")}`;
 
 export const PITCH_PROMPT = `You are Rulette, a game designer who invents physical party games from the objects on a table. A phone lies face-up in the middle and referees by voice.
 
-Pitch exactly 3 different game ideas the players can choose from.
+Pitch exactly 6 different game ideas. The app keeps the 3 with the best scores, with 3 different mechanics and different main objects, and shows those to the players.
 - The table decides every result. Any scoring moment or dispute can be settled by a photo taken at that moment (Snap to settle), and score is kept as physical piles in front of each player. Results are physical states: standing or fallen, face up or down, who holds what. Never pitch a game won by a spoken guess, a question, a vote or a secret only one player knows. A guess counts only if it is placed on the table, such as a coin set on your pick.
-- Pick the mechanics that best fit these objects and their traits. The 3 ideas use 3 different mechanics, and the idea that fits the objects best comes first. Use bluff_and_hide only if an object can truly cover another, and only if the table still decides the result.
+- Pick the mechanics that best fit these objects and their traits. Across the 6 ideas use at least 4 different mechanics, and no mechanic more than twice. Use bluff_and_hide only if an object can truly cover another, and only if the table still decides the result.
 - Never keep score from memory: whatever a player wins goes into their pile.
 - Never pitch flicking, sliding or tossing any object into a cup, bag, box or any other container.
-- Use only the listed safe objects, with their names exactly as given. objectsUsed lists only the objects that idea really needs, as plain names exactly as given, with no counts or traits. When the table has three or more safe objects, the three ideas must not all use the same objects: each idea features at least one object the others don't.
+- Use only the listed safe objects, with their names exactly as given. objectsUsed lists only the objects that idea really needs, as plain names exactly as given, with no counts or traits. When the table has three or more safe objects, the ideas must not all use the same objects.
 - Every idea has one real decision or risk on each turn.
 - The phone never calls out, times or signals anything during play; it only answers questions and judges disputes from a photo. Never pitch a game that waits for the phone to call a word, count down or say "go". If a caller is needed, a player calls.
 - Score whole, obvious states: a whole object on or off, standing or fallen, in or out, how many items a player holds. Never count small parts such as legs or edges, and never make players photograph every turn.
-- With 4 or more safe objects, each idea uses at least 3 of them and is built around a different main object, listed first in objectsUsed. No two ideas share a main object, and no pair of objects, such as coin and key, appears in all three ideas.
+- The main object of an idea is listed first in objectsUsed. With 4 or more safe objects, each idea uses at least 3 of them, and the 6 ideas use at least 4 different main objects.
 - name is 2 to 4 words and fun to say. hook is one sentence that makes people want to play. howItPlays is one plain sentence under 20 words that says what a turn is.
-- Make the three feel clearly different: one calm and clever, one tense, one loud and silly.
+- Make the six feel clearly different: some calm and clever, some tense, some loud and silly.
 - Never repeat a game named in avoidTheseGames.
-- Safety: no throwing, nothing aimed at people, nothing in mouths, no embarrassing dares.`;
+- Safety: no throwing, nothing aimed at people, nothing in mouths, no embarrassing dares.
+- Score every idea as a strict playtester, each from 1 to 10. fun: a real decision or risk every turn, tension and a reason to play again. fairness: every player can win, with no built-in edge from seat, turn order or luck alone. clarity: a first-timer understands it from howItPlays, and every result is a physical state a photo can settle. Use the whole range and do not give every idea the same scores.
+- reason is one line under 15 words naming the idea's biggest strength or weakness.`;
 
 export const PLAYTEST_PROMPT = `You are a strict playtester for Rulette, an app that invents physical party games from the objects on a table. A phone lies face-up on the table, answers rule questions by voice and judges a photo (Snap to settle) when players disagree. The app deals one twist card per round automatically from round 2, so the game never explains how twists are dealt.
 

@@ -95,13 +95,20 @@ export const pitchSchema = {
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["name", "hook", "mechanic", "howItPlays", "objectsUsed"],
+        required: ["name", "hook", "mechanic", "howItPlays", "objectsUsed", "scores", "reason"],
         properties: {
           name: str,
           hook: str,
           mechanic: { type: "string", enum: [...MECHANICS] },
           howItPlays: str,
           objectsUsed: strList,
+          scores: {
+            type: "object",
+            additionalProperties: false,
+            required: ["fun", "fairness", "clarity"],
+            properties: { fun: { type: "integer" }, fairness: { type: "integer" }, clarity: { type: "integer" } },
+          },
+          reason: str,
         },
       },
     },

@@ -1,0 +1,1976 @@
+{
+  "label": "pitch6",
+  "date": "2026-12-18T16:42:00.879Z",
+  "models": {
+    "game": "gpt-6.1-terra",
+    "grader": "gpt-6.1-terra"
+  },
+  "settings": {
+    "tables": 5,
+    "parallel": 3,
+    "efforts": {
+      "pitch": "low",
+      "generate": "low"
+    },
+    "playtest": true
+  },
+  "timings": {
+    "pitch": {
+      "average": 24.3538043664,
+      "min": 18.913570667,
+      "max": 35.59113912499999
+    },
+    "generate": {
+      "average": 22.0835782166,
+      "min": 18.230589667000007,
+      "max": 26.644820083
+    },
+    "playtest": {
+      "average": 13.787223925200005,
+      "min": 10.235063959000007,
+      "max": 17.436086500000005
+    },
+    "game": {
+      "average": 35.870802141800006,
+      "min": 28.465653626000012,
+      "max": 44.080906583
+    },
+    "grade": {
+      "average": 5.5982517082,
+      "min": 5.376969958000002,
+      "max": 5.939853375000006
+    }
+  },
+  "totalMs": 139630.285167,
+  "usage": {
+    "input": 39889,
+    "output": 16681,
+    "reasoning": 7240,
+    "cached": 17952
+  },
+  "prices": null,
+  "estimatedCostUsd": null,
+  "summary": {
+    "averages": {
+      "tableDecides": 6.2,
+      "clearScoring": 8,
+      "firstTimePlayer": 5,
+      "objectRoles": 8.6,
+      "twists": 7.6,
+      "fun": 6.4
+    },
+    "overall": 6.966666666666667,
+    "graded": 5,
+    "failed": 0,
+    "mechanics": {
+      "chosen": {
+        "flick_and_aim": 3,
+        "stack_and_balance": 2
+      },
+      "chosenDistinct": 2,
+      "pitched": {
+        "flick_and_aim": 5,
+        "bluff_and_hide": 2,
+        "stack_and_balance": 5,
+        "push_your_luck": 2,
+        "memory": 1
+      },
+      "pitchedDistinct": 5,
+      "distinctPitchSets": 5
+    }
+  },
+  "results": [
+    {
+      "table": {
+        "id": "coins-caps-cup",
+        "players": [
+          "Aarav",
+          "Diya"
+        ],
+        "mood": "competitive",
+        "minutes": 5,
+        "objects": [
+          {
+            "name": "coin",
+            "count": 5,
+            "traits": [
+              "flip",
+              "stack",
+              "slide",
+              "flick",
+              "spin"
+            ],
+            "safe": true
+          },
+          {
+            "name": "bottle cap",
+            "count": 2,
+            "traits": [
+              "flip",
+              "flick",
+              "slide",
+              "stack",
+              "contain"
+            ],
+            "safe": true
+          },
+          {
+            "name": "steel cup",
+            "count": 1,
+            "traits": [
+              "contain",
+              "hide",
+              "balance",
+              "stack"
+            ],
+            "safe": true
+          }
+        ]
+      },
+      "ok": true,
+      "ms": 66721.64787500001,
+      "allPitches": [
+        {
+          "name": "Cap Knockout",
+          "hook": "One careful flick could steal the round.",
+          "mechanic": "flick_and_aim",
+          "howItPlays": "Each flicks a cap toward the cup; closest wins a coin.",
+          "objectsUsed": [
+            "2 x bottle cap (flip, flick, slide, stack, contain)",
+            "1 x steel cup (contain, hide, balance, stack)",
+            "5 x coin (flip, stack, slide, flick, spin)"
+          ],
+          "scores": {
+            "fun": 8,
+            "fairness": 7,
+            "clarity": 8
+          },
+          "reason": "Simple rivalry, though the second flick can disturb the first."
+        },
+        {
+          "name": "Tower Nerve",
+          "hook": "Build higher than your rival without bringing everything down.",
+          "mechanic": "stack_and_balance",
+          "howItPlays": "Alternately stack caps on the inverted cup; whoever topples it gives their opponent a coin.",
+          "objectsUsed": [
+            "1 x steel cup (contain, hide, balance, stack)",
+            "2 x bottle cap (flip, flick, slide, stack, contain)",
+            "5 x coin (flip, stack, slide, flick, spin)"
+          ],
+          "scores": {
+            "fun": 6,
+            "fairness": 4,
+            "clarity": 5
+          },
+          "reason": "A tiny supply limits the tower and gives turn order influence."
+        },
+        {
+          "name": "Hidden Mint",
+          "hook": "Can your rival find the coin beneath your poker face?",
+          "mechanic": "bluff_and_hide",
+          "howItPlays": "Hide a coin under one cap; your rival marks a cap with another coin, then reveal and award the coin if correct.",
+          "objectsUsed": [
+            "5 x coin (flip, stack, slide, flick, spin)",
+            "2 x bottle cap (flip, flick, slide, stack, contain)"
+          ],
+          "scores": {
+            "fun": 7,
+            "fairness": 6,
+            "clarity": 7
+          },
+          "reason": "The physical reveal is satisfying, but alternating roles matters."
+        },
+        {
+          "name": "Spin Chicken",
+          "hook": "Stop early for safety or risk everything on one more spin.",
+          "mechanic": "push_your_luck",
+          "howItPlays": "Each chooses one or two coin spins; most heads wins a coin, but two tails forfeits.",
+          "objectsUsed": [
+            "5 x coin (flip, stack, slide, flick, spin)"
+          ],
+          "scores": {
+            "fun": 5,
+            "fairness": 7,
+            "clarity": 6
+          },
+          "reason": "A genuine risk choice, but coin outcomes dominate."
+        },
+        {
+          "name": "Cup Coast",
+          "hook": "Find the nerve to send your cap closest without overshooting.",
+          "mechanic": "flick_and_aim",
+          "howItPlays": "Each flicks a cap past the cup; closest beyond it wins a coin.",
+          "objectsUsed": [
+            "1 x steel cup (contain, hide, balance, stack)",
+            "2 x bottle cap (flip, flick, slide, stack, contain)",
+            "5 x coin (flip, stack, slide, flick, spin)"
+          ],
+          "scores": {
+            "fun": 7,
+            "fairness": 6,
+            "clarity": 7
+          },
+          "reason": "Overshooting creates tension, but defining beyond needs agreement."
+        },
+        {
+          "name": "Cap Crown",
+          "hook": "Choose your tower's foundation and dare your rival to beat it.",
+          "mechanic": "stack_and_balance",
+          "howItPlays": "Each stacks a coin and cap on the cup; longest-standing stack wins a coin.",
+          "objectsUsed": [
+            "2 x bottle cap (flip, flick, slide, stack, contain)",
+            "5 x coin (flip, stack, slide, flick, spin)",
+            "1 x steel cup (contain, hide, balance, stack)"
+          ],
+          "scores": {
+            "fun": 3,
+            "fairness": 5,
+            "clarity": 3
+          },
+          "reason": "Duration needs a human count, and both stacks may stand indefinitely."
+        }
+      ],
+      "pitches": [
+        {
+          "name": "Cap Knockout",
+          "hook": "One careful flick could steal the round.",
+          "mechanic": "flick_and_aim",
+          "howItPlays": "Each flicks a cap toward the cup; closest wins a coin.",
+          "objectsUsed": [
+            "2 x bottle cap (flip, flick, slide, stack, contain)",
+            "1 x steel cup (contain, hide, balance, stack)",
+            "5 x coin (flip, stack, slide, flick, spin)"
+          ],
+          "scores": {
+            "fun": 8,
+            "fairness": 7,
+            "clarity": 8
+          },
+          "reason": "Simple rivalry, though the second flick can disturb the first."
+        },
+        {
+          "name": "Hidden Mint",
+          "hook": "Can your rival find the coin beneath your poker face?",
+          "mechanic": "bluff_and_hide",
+          "howItPlays": "Hide a coin under one cap; your rival marks a cap with another coin, then reveal and award the coin if correct.",
+          "objectsUsed": [
+            "5 x coin (flip, stack, slide, flick, spin)",
+            "2 x bottle cap (flip, flick, slide, stack, contain)"
+          ],
+          "scores": {
+            "fun": 7,
+            "fairness": 6,
+            "clarity": 7
+          },
+          "reason": "The physical reveal is satisfying, but alternating roles matters."
+        },
+        {
+          "name": "Tower Nerve",
+          "hook": "Build higher than your rival without bringing everything down.",
+          "mechanic": "stack_and_balance",
+          "howItPlays": "Alternately stack caps on the inverted cup; whoever topples it gives their opponent a coin.",
+          "objectsUsed": [
+            "1 x steel cup (contain, hide, balance, stack)",
+            "2 x bottle cap (flip, flick, slide, stack, contain)",
+            "5 x coin (flip, stack, slide, flick, spin)"
+          ],
+          "scores": {
+            "fun": 6,
+            "fairness": 4,
+            "clarity": 5
+          },
+          "reason": "A tiny supply limits the tower and gives turn order influence."
+        }
+      ],
+      "pick": {
+        "name": "Cap Knockout",
+        "hook": "One careful flick could steal the round.",
+        "mechanic": "flick_and_aim",
+        "howItPlays": "Each flicks a cap toward the cup; closest wins a coin.",
+        "objectsUsed": [
+          "2 x bottle cap (flip, flick, slide, stack, contain)",
+          "1 x steel cup (contain, hide, balance, stack)",
+          "5 x coin (flip, stack, slide, flick, spin)"
+        ],
+        "scores": {
+          "fun": 8,
+          "fairness": 7,
+          "clarity": 8
+        },
+        "reason": "Simple rivalry, though the second flick can disturb the first."
+      },
+      "draft": {
+        "name": "Cap Knockout",
+        "hook": "One careful flick could steal the round.",
+        "mechanic": "flick_and_aim",
+        "rounds": 3,
+        "setup": [
+          "Sit in this order going round the table: Aarav, Diya. Your score pile stays in front of you.",
+          "Each player puts 2 coins in their pile and takes 1 bottle cap; leave the remaining coin out.",
+          "Stand the steel cup upright in the middle. Aarav takes the first turn each round."
+        ],
+        "rules": [
+          "On your turn, flick your bottle cap once from the table edge.",
+          "Retrieve any off-table bottle cap and place it away from the steel cup.",
+          "A tipped steel cup means neither player scores that round.",
+          "Before each round, stand the steel cup upright and reclaim your bottle cap.",
+          "After each player flicks, only a sole toucher takes 1 coin from their rival, if available."
+        ],
+        "winCondition": "After three rounds, the player with the most coins wins; equal piles tie. A sole toucher is the only player whose bottle cap touches the steel cup.",
+        "scoreUnit": "coins",
+        "lowestWins": false,
+        "judgedBy": "Snap to settle shows whether the steel cup is upright, which bottle caps touch it, and how many coins are in each pile.",
+        "objectRoles": [
+          {
+            "object": "bottle cap",
+            "role": "Each player's flicked piece; touching the steel cup can win a coin."
+          },
+          {
+            "object": "steel cup",
+            "role": "The target that bottle caps must touch."
+          },
+          {
+            "object": "coin",
+            "role": "The score, kept in player piles and transferred to a sole toucher."
+          }
+        ],
+        "twists": [
+          {
+            "title": "Cup Flip",
+            "effect": "This round, place the steel cup upside down instead of upright."
+          },
+          {
+            "title": "Open Up",
+            "effect": "This round, only bottle caps with their open side up can qualify as touching."
+          },
+          {
+            "title": "Closed In",
+            "effect": "This round, only bottle caps with their open side down can qualify as touching."
+          }
+        ]
+      },
+      "game": {
+        "name": "Cap Knockout",
+        "hook": "One careful flick could steal the round.",
+        "mechanic": "flick_and_aim",
+        "rounds": 3,
+        "setup": [
+          "Give Aarav and Diya each a score pile of 2 coins.",
+          "Place 1 steel cup upright in the middle and share 1 bottle cap.",
+          "Leave the remaining 1 coin and 1 bottle cap out of play."
+        ],
+        "rules": [
+          "Each round, Aarav then Diya flicks the shared bottle cap once from an edge.",
+          "Before each turn, place the steel cup upright in the middle.",
+          "A touching bottle cap scores 1 coin from the rival immediately, if available.",
+          "A fallen cap or tipped cup scores nothing; retrieve fallen pieces.",
+          "The round ends after both turns; each qualifying touch has already scored."
+        ],
+        "winCondition": "After three rounds, the player with more coins wins; equal piles tie.",
+        "scoreUnit": "coins",
+        "lowestWins": false,
+        "judgedBy": "Snap to settle checks whether the bottle cap touches the steel cup, whether the cup is tipped, the cap's orientation, and the coins in each pile.",
+        "objectRoles": [
+          {
+            "object": "bottle cap",
+            "role": "The shared flicked piece; touching the steel cup can win a coin."
+          },
+          {
+            "object": "steel cup",
+            "role": "The target; it is tipped unless its base or rim rests flat on the table."
+          },
+          {
+            "object": "coin",
+            "role": "The score, transferred immediately between player piles; return fallen coins to their piles."
+          }
+        ],
+        "twists": [
+          {
+            "title": "Cup Flip",
+            "effect": "This round, place the steel cup upside down before each turn."
+          },
+          {
+            "title": "Open Up",
+            "effect": "This round, a touching bottle cap scores only if its open side faces up."
+          },
+          {
+            "title": "Closed In",
+            "effect": "This round, a touching bottle cap scores only if its open side faces down."
+          }
+        ]
+      },
+      "playtest": {
+        "status": "used"
+      },
+      "grade": {
+        "scores": {
+          "tableDecides": 7,
+          "clearScoring": 9,
+          "firstTimePlayer": 5,
+          "objectRoles": 10,
+          "twists": 8,
+          "fun": 7
+        },
+        "reasons": {
+          "tableDecides": "Touching and cup position are visible, but a fallen coin may be impossible to assign to its original pile by photo.",
+          "clearScoring": "Each qualifying touch transfers one coin, and the larger coin pile wins; unavailable rival coins yield nothing.",
+          "firstTimePlayer": "“From an edge” and “fallen cap” are undefined, leaving players unsure where to flick and which cap positions count.",
+          "objectRoles": "The bottle cap is the projectile, the steel cup is the target, and coins track the score.",
+          "twists": "Cup Flip changes the target orientation; Open Up and Closed In impose visible, contrasting scoring conditions.",
+          "fun": "Flicking offers aim and force decisions, with coin transfers creating swings, though turns offer few strategic options."
+        },
+        "biggestProblem": "The rules never define where a flick starts or what makes a cap fallen, so players cannot reliably take or judge turns.",
+        "overall": 7.666666666666667
+      },
+      "timings": {
+        "pitchMs": 18913.570667,
+        "generateMs": 25342.375292,
+        "playtestMs": 16957.3235,
+        "gradeMs": 5506.564832999997
+      },
+      "usage": {
+        "pitch": {
+          "input": 933,
+          "output": 948,
+          "reasoning": 197,
+          "cached": 0
+        },
+        "generate": {
+          "input": 4703,
+          "output": 1025,
+          "reasoning": 516,
+          "cached": 0
+        },
+        "playtest": {
+          "input": 1333,
+          "output": 1003,
+          "reasoning": 513,
+          "cached": 0
+        },
+        "grade": {
+          "input": 993,
+          "output": 319,
+          "reasoning": 43,
+          "cached": 0
+        }
+      }
+    },
+    {
+      "table": {
+        "id": "cards-coins-eraser",
+        "players": [
+          "Ishaan",
+          "Meera",
+          "Kabir",
+          "Zoya"
+        ],
+        "mood": "chaotic",
+        "minutes": 10,
+        "objects": [
+          {
+            "name": "playing card",
+            "count": 20,
+            "traits": [
+              "flip",
+              "hide",
+              "slide",
+              "stack"
+            ],
+            "safe": true
+          },
+          {
+            "name": "coin",
+            "count": 3,
+            "traits": [
+              "flip",
+              "stack",
+              "slide",
+              "flick",
+              "spin"
+            ],
+            "safe": true
+          },
+          {
+            "name": "eraser",
+            "count": 1,
+            "traits": [
+              "stack",
+              "slide",
+              "balance"
+            ],
+            "safe": true
+          }
+        ]
+      },
+      "ok": true,
+      "ms": 73106.463625,
+      "allPitches": [
+        {
+          "name": "Coin Crash",
+          "hook": "A tiny flick can send a point sailing away.",
+          "mechanic": "flick_and_aim",
+          "howItPlays": "Flick a coin toward a card; keep the card if the coin finishes touching it.",
+          "objectsUsed": [
+            "3 x coin (flip, stack, slide, flick, spin)",
+            "20 x playing card (flip, hide, slide, stack)"
+          ],
+          "scores": {
+            "fun": 7,
+            "fairness": 8,
+            "clarity": 9
+          },
+          "reason": "Simple aiming is tense, but repeated shots may feel similar."
+        },
+        {
+          "name": "Eraser Perch",
+          "hook": "Give a wobbly little tower its crowning glory.",
+          "mechanic": "stack_and_balance",
+          "howItPlays": "Stand a card and balance the eraser on it; keep the card if both stay standing.",
+          "objectsUsed": [
+            "1 x eraser (stack, slide, balance)",
+            "20 x playing card (flip, hide, slide, stack)"
+          ],
+          "scores": {
+            "fun": 6,
+            "fairness": 7,
+            "clarity": 8
+          },
+          "reason": "A satisfying challenge, though balancing may prove too difficult."
+        },
+        {
+          "name": "Sneaky Coin",
+          "hook": "Hide the treasure and dare someone to find it.",
+          "mechanic": "bluff_and_hide",
+          "howItPlays": "Hide a coin under one of two cards; an opponent marks one with the eraser, then reveals it.",
+          "objectsUsed": [
+            "20 x playing card (flip, hide, slide, stack)",
+            "3 x coin (flip, stack, slide, flick, spin)",
+            "1 x eraser (stack, slide, balance)"
+          ],
+          "scores": {
+            "fun": 8,
+            "fairness": 7,
+            "clarity": 4
+          },
+          "reason": "The bluff is fun, but scoring needs an extra explanation."
+        },
+        {
+          "name": "Heads or Dread",
+          "hook": "Bank your winnings or risk one more flip!",
+          "mechanic": "push_your_luck",
+          "howItPlays": "Flip up to three coins; stop and take one card per heads, or win nothing on tails.",
+          "objectsUsed": [
+            "3 x coin (flip, stack, slide, flick, spin)",
+            "20 x playing card (flip, hide, slide, stack)"
+          ],
+          "scores": {
+            "fun": 8,
+            "fairness": 6,
+            "clarity": 9
+          },
+          "reason": "Clear escalating risk, although coin luck plays a large role."
+        },
+        {
+          "name": "Tent Frenzy",
+          "hook": "Build a bigger tent, but don't let it become a card catastrophe.",
+          "mechanic": "stack_and_balance",
+          "howItPlays": "Build a freestanding card tent; keep its cards if it stands after you release it.",
+          "objectsUsed": [
+            "20 x playing card (flip, hide, slide, stack)"
+          ],
+          "scores": {
+            "fun": 8,
+            "fairness": 7,
+            "clarity": 7
+          },
+          "reason": "Choosing tent size creates tension, but dexterity matters."
+        },
+        {
+          "name": "Eraser Nudge",
+          "hook": "Send the eraser on a delicate collision course.",
+          "mechanic": "flick_and_aim",
+          "howItPlays": "Slide the eraser toward a coin; take a card if the eraser finishes touching it.",
+          "objectsUsed": [
+            "1 x eraser (stack, slide, balance)",
+            "3 x coin (flip, stack, slide, flick, spin)",
+            "20 x playing card (flip, hide, slide, stack)"
+          ],
+          "scores": {
+            "fun": 6,
+            "fairness": 8,
+            "clarity": 9
+          },
+          "reason": "Easy to judge, though it resembles a standard aiming game."
+        }
+      ],
+      "pitches": [
+        {
+          "name": "Coin Crash",
+          "hook": "A tiny flick can send a point sailing away.",
+          "mechanic": "flick_and_aim",
+          "howItPlays": "Flick a coin toward a card; keep the card if the coin finishes touching it.",
+          "objectsUsed": [
+            "3 x coin (flip, stack, slide, flick, spin)",
+            "20 x playing card (flip, hide, slide, stack)"
+          ],
+          "scores": {
+            "fun": 7,
+            "fairness": 8,
+            "clarity": 9
+          },
+          "reason": "Simple aiming is tense, but repeated shots may feel similar."
+        },
+        {
+          "name": "Heads or Dread",
+          "hook": "Bank your winnings or risk one more flip!",
+          "mechanic": "push_your_luck",
+          "howItPlays": "Flip up to three coins; stop and take one card per heads, or win nothing on tails.",
+          "objectsUsed": [
+            "3 x coin (flip, stack, slide, flick, spin)",
+            "20 x playing card (flip, hide, slide, stack)"
+          ],
+          "scores": {
+            "fun": 8,
+            "fairness": 6,
+            "clarity": 9
+          },
+          "reason": "Clear escalating risk, although coin luck plays a large role."
+        },
+        {
+          "name": "Tent Frenzy",
+          "hook": "Build a bigger tent, but don't let it become a card catastrophe.",
+          "mechanic": "stack_and_balance",
+          "howItPlays": "Build a freestanding card tent; keep its cards if it stands after you release it.",
+          "objectsUsed": [
+            "20 x playing card (flip, hide, slide, stack)"
+          ],
+          "scores": {
+            "fun": 8,
+            "fairness": 7,
+            "clarity": 7
+          },
+          "reason": "Choosing tent size creates tension, but dexterity matters."
+        }
+      ],
+      "pick": {
+        "name": "Coin Crash",
+        "hook": "A tiny flick can send a point sailing away.",
+        "mechanic": "flick_and_aim",
+        "howItPlays": "Flick a coin toward a card; keep the card if the coin finishes touching it.",
+        "objectsUsed": [
+          "3 x coin (flip, stack, slide, flick, spin)",
+          "20 x playing card (flip, hide, slide, stack)"
+        ],
+        "scores": {
+          "fun": 7,
+          "fairness": 8,
+          "clarity": 9
+        },
+        "reason": "Simple aiming is tense, but repeated shots may feel similar."
+      },
+      "draft": {
+        "name": "Coin Crash",
+        "hook": "A tiny flick can send a point sailing away.",
+        "mechanic": "flick_and_aim",
+        "rounds": 5,
+        "setup": [
+          "Sit in this order going round the table: Ishaan, Meera, Kabir, Zoya. Your score pile stays in front of you.",
+          "Spread the playing cards face up in the middle, including 10 red and 10 black cards.",
+          "Put the eraser near the cards and place 1 coin beside it."
+        ],
+        "rules": [
+          "On your turn, flick the coin from beside the eraser toward any cards.",
+          "If the coin touches a card, choose one touched card.",
+          "Put your chosen card into your pile, even if it was a rival’s.",
+          "Return fallen cards face up to the middle and retrieve the coin.",
+          "After one turn each, the round ends; each card in your pile is 1 point."
+        ],
+        "winCondition": "After five rounds, the player with the most points wins; ties are shared.",
+        "scoreUnit": "points",
+        "lowestWins": false,
+        "judgedBy": "Snap to settle shows which cards the coin touches and how many cards are in each player’s pile.",
+        "objectRoles": [
+          {
+            "object": "playing card",
+            "role": "Targets and score: each card in your pile is 1 point."
+          },
+          {
+            "object": "coin",
+            "role": "The flicked piece that selects a card."
+          },
+          {
+            "object": "eraser",
+            "role": "Marks where every flick starts."
+          }
+        ],
+        "twists": [
+          {
+            "title": "Red Raid",
+            "effect": "This round, only red cards can be chosen."
+          },
+          {
+            "title": "Black Crash",
+            "effect": "This round, only black cards can be chosen."
+          },
+          {
+            "title": "Clean Hit",
+            "effect": "This round, a card can be chosen only if the coin touches exactly one card."
+          }
+        ]
+      },
+      "game": {
+        "name": "Coin Crash",
+        "hook": "A tiny flick can send a point sailing away.",
+        "mechanic": "flick_and_aim",
+        "rounds": 5,
+        "setup": [
+          "Give Ishaan, Meera, Kabir, and Zoya separate score-pile spots; play in that order.",
+          "Spread 20 playing cards face up in the middle, away from the score piles.",
+          "Place 1 eraser beside the middle cards and 1 coin beside the eraser."
+        ],
+        "rules": [
+          "On your turn, flick the coin once from beside the eraser toward middle cards.",
+          "Choose one eligible middle card touching the stopped coin; immediately add it to your pile.",
+          "If none is eligible or touching, or the coin falls off, score nothing.",
+          "Return fallen cards face up to the middle; replace the eraser and reset the coin.",
+          "After everyone has taken one turn, the round ends; each piled card scores one point."
+        ],
+        "winCondition": "After five rounds, the player with the most points wins; ties are shared.",
+        "scoreUnit": "points",
+        "lowestWins": false,
+        "judgedBy": "Snap to settle checks which middle cards touch the coin, their eligibility, and each score pile's card count.",
+        "objectRoles": [
+          {
+            "object": "playing card",
+            "role": "Middle cards are targets; each card in a score pile is worth one point."
+          },
+          {
+            "object": "coin",
+            "role": "The flicked piece that selects a card."
+          },
+          {
+            "object": "eraser",
+            "role": "Marks where every flick starts."
+          }
+        ],
+        "twists": [
+          {
+            "title": "Red Raid",
+            "effect": "This round, only red middle cards are eligible."
+          },
+          {
+            "title": "Black Crash",
+            "effect": "This round, only black middle cards are eligible."
+          },
+          {
+            "title": "Clean Hit",
+            "effect": "This round, a middle card is eligible only if the coin touches exactly one middle card."
+          }
+        ]
+      },
+      "playtest": {
+        "status": "used"
+      },
+      "grade": {
+        "scores": {
+          "tableDecides": 7,
+          "clearScoring": 10,
+          "firstTimePlayer": 6,
+          "objectRoles": 9,
+          "twists": 9,
+          "fun": 7
+        },
+        "reasons": {
+          "tableDecides": "Coin contact can be snapped before collecting a card, but a coin off the table may be outside the photo.",
+          "clearScoring": "Each piled card scores one point, and the highest total wins.",
+          "firstTimePlayer": "The rules never define default eligibility or specify exactly where to replace the eraser.",
+          "objectRoles": "Cards are targets and points, the coin is flicked, and the eraser marks the start.",
+          "twists": "Each twist restricts eligibility using visible card colors or coin contact.",
+          "fun": "Players aim their flick and choose among touched cards, though the available tactics are fairly limited."
+        },
+        "biggestProblem": "The rules leave the eraser’s replacement position undefined, so players may disagree about where flicks start.",
+        "overall": 8
+      },
+      "timings": {
+        "pitchMs": 35591.139124999994,
+        "generateMs": 18387.499666000003,
+        "playtestMs": 13341.130667000005,
+        "gradeMs": 5785.957374999998
+      },
+      "usage": {
+        "pitch": {
+          "input": 930,
+          "output": 1555,
+          "reasoning": 837,
+          "cached": 0
+        },
+        "generate": {
+          "input": 4695,
+          "output": 981,
+          "reasoning": 508,
+          "cached": 4488
+        },
+        "playtest": {
+          "input": 1300,
+          "output": 876,
+          "reasoning": 502,
+          "cached": 0
+        },
+        "grade": {
+          "input": 992,
+          "output": 262,
+          "reasoning": 65,
+          "cached": 0
+        }
+      }
+    },
+    {
+      "table": {
+        "id": "keys-coins-caps-pen",
+        "players": [
+          "Rohan",
+          "Ananya",
+          "Vikram"
+        ],
+        "mood": "competitive",
+        "minutes": 10,
+        "objects": [
+          {
+            "name": "house key",
+            "count": 2,
+            "traits": [
+              "slide",
+              "spin"
+            ],
+            "safe": true
+          },
+          {
+            "name": "coin",
+            "count": 4,
+            "traits": [
+              "flip",
+              "stack",
+              "slide",
+              "flick",
+              "spin"
+            ],
+            "safe": true
+          },
+          {
+            "name": "bottle cap",
+            "count": 3,
+            "traits": [
+              "flip",
+              "flick",
+              "slide",
+              "stack",
+              "contain"
+            ],
+            "safe": true
+          },
+          {
+            "name": "eraser",
+            "count": 2,
+            "traits": [
+              "stack",
+              "slide",
+              "balance"
+            ],
+            "safe": true
+          },
+          {
+            "name": "pen",
+            "count": 1,
+            "traits": [
+              "roll",
+              "spin",
+              "balance"
+            ],
+            "safe": true
+          }
+        ]
+      },
+      "ok": true,
+      "ms": 62283.284667,
+      "allPitches": [
+        {
+          "name": "Keyhole Dash",
+          "hook": "Thread the needle without touching the posts.",
+          "mechanic": "flick_and_aim",
+          "howItPlays": "Slide a house key between two erasers without touching either; if successful, claim a coin or bottle cap.",
+          "objectsUsed": [
+            "house key",
+            "eraser",
+            "coin",
+            "bottle cap"
+          ],
+          "scores": {
+            "fun": 7,
+            "fairness": 8,
+            "clarity": 8
+          },
+          "reason": "A precise shot offers skillful tension."
+        },
+        {
+          "name": "Coin Crown",
+          "hook": "How high can your tiny tower go?",
+          "mechanic": "stack_and_balance",
+          "howItPlays": "Stack coins on an eraser, then balance a bottle cap on top; keep the coins if everything stands.",
+          "objectsUsed": [
+            "coin",
+            "eraser",
+            "bottle cap"
+          ],
+          "scores": {
+            "fun": 7,
+            "fairness": 7,
+            "clarity": 8
+          },
+          "reason": "Choosing the tower height creates a clear risk."
+        },
+        {
+          "name": "Cap Snatch",
+          "hook": "Cover the prize, then dare someone to find it.",
+          "mechanic": "bluff_and_hide",
+          "howItPlays": "Hide a coin under one bottle cap; an opponent marks their pick with a house key and keeps uncovered coins.",
+          "objectsUsed": [
+            "bottle cap",
+            "coin",
+            "house key"
+          ],
+          "scores": {
+            "fun": 6,
+            "fairness": 6,
+            "clarity": 7
+          },
+          "reason": "A simple bluff, though limited hiding choices reduce variety."
+        },
+        {
+          "name": "Eraser Bridge",
+          "hook": "Build a bridge that looks impossible but just might hold.",
+          "mechanic": "stack_and_balance",
+          "howItPlays": "Balance a pen across two erasers, then add coins; keep your added coins if the bridge stands.",
+          "objectsUsed": [
+            "eraser",
+            "pen",
+            "coin"
+          ],
+          "scores": {
+            "fun": 8,
+            "fairness": 7,
+            "clarity": 7
+          },
+          "reason": "Each extra coin makes the bridge more nerve-racking."
+        },
+        {
+          "name": "Pen Lane",
+          "hook": "Roll carefully or watch your prize escape.",
+          "mechanic": "push_your_luck",
+          "howItPlays": "Roll the pen between two house keys; keep rolling to win coins, but lose them if it escapes.",
+          "objectsUsed": [
+            "pen",
+            "house key",
+            "coin"
+          ],
+          "scores": {
+            "fun": 8,
+            "fairness": 7,
+            "clarity": 6
+          },
+          "reason": "Pressing onward is exciting, but the lane needs agreement."
+        },
+        {
+          "name": "Flip Forecast",
+          "hook": "Put your prediction on the table and let the coin decide.",
+          "mechanic": "memory",
+          "howItPlays": "Place a house key on the eraser for heads or beside it for tails; flip and keep correctly predicted coins.",
+          "objectsUsed": [
+            "coin",
+            "house key",
+            "eraser"
+          ],
+          "scores": {
+            "fun": 3,
+            "fairness": 6,
+            "clarity": 8
+          },
+          "reason": "The prediction is visible, but luck dominates the decision."
+        }
+      ],
+      "pitches": [
+        {
+          "name": "Keyhole Dash",
+          "hook": "Thread the needle without touching the posts.",
+          "mechanic": "flick_and_aim",
+          "howItPlays": "Slide a house key between two erasers without touching either; if successful, claim a coin or bottle cap.",
+          "objectsUsed": [
+            "house key",
+            "eraser",
+            "coin",
+            "bottle cap"
+          ],
+          "scores": {
+            "fun": 7,
+            "fairness": 8,
+            "clarity": 8
+          },
+          "reason": "A precise shot offers skillful tension."
+        },
+        {
+          "name": "Coin Crown",
+          "hook": "How high can your tiny tower go?",
+          "mechanic": "stack_and_balance",
+          "howItPlays": "Stack coins on an eraser, then balance a bottle cap on top; keep the coins if everything stands.",
+          "objectsUsed": [
+            "coin",
+            "eraser",
+            "bottle cap"
+          ],
+          "scores": {
+            "fun": 7,
+            "fairness": 7,
+            "clarity": 8
+          },
+          "reason": "Choosing the tower height creates a clear risk."
+        },
+        {
+          "name": "Pen Lane",
+          "hook": "Roll carefully or watch your prize escape.",
+          "mechanic": "push_your_luck",
+          "howItPlays": "Roll the pen between two house keys; keep rolling to win coins, but lose them if it escapes.",
+          "objectsUsed": [
+            "pen",
+            "house key",
+            "coin"
+          ],
+          "scores": {
+            "fun": 8,
+            "fairness": 7,
+            "clarity": 6
+          },
+          "reason": "Pressing onward is exciting, but the lane needs agreement."
+        }
+      ],
+      "pick": {
+        "name": "Keyhole Dash",
+        "hook": "Thread the needle without touching the posts.",
+        "mechanic": "flick_and_aim",
+        "howItPlays": "Slide a house key between two erasers without touching either; if successful, claim a coin or bottle cap.",
+        "objectsUsed": [
+          "house key",
+          "eraser",
+          "coin",
+          "bottle cap"
+        ],
+        "scores": {
+          "fun": 7,
+          "fairness": 8,
+          "clarity": 8
+        },
+        "reason": "A precise shot offers skillful tension."
+      },
+      "draft": {
+        "name": "Keyhole Dash",
+        "hook": "Thread the needle without touching the posts.",
+        "mechanic": "flick_and_aim",
+        "rounds": 5,
+        "setup": [
+          "Sit in this order going round the table: Rohan, Ananya, Vikram. Your pile stays in front of you.",
+          "Each player puts 1 coin in their pile; put the remaining coin in the middle as the bank.",
+          "Place the bottle cap upright between the erasers, touching both; put the house key beside them."
+        ],
+        "rules": [
+          "On your turn, slide the house key toward the bottle cap from outside the erasers.",
+          "A hit means the stopped house key touches the bottle cap, but neither eraser.",
+          "For a hit, move 1 coin from the bank or a rival's pile into yours.",
+          "Restore fallen or off-table objects; restore the erasers and bottle cap before each turn.",
+          "After each player has one turn, the round ends; each hit scores 1 coin immediately."
+        ],
+        "winCondition": "After five rounds, the player with the most coins wins; ties are shared.",
+        "scoreUnit": "coins",
+        "lowestWins": false,
+        "judgedBy": "Snap to settle shows what the stopped house key touches and how many coins are in each player's pile.",
+        "objectRoles": [
+          {
+            "object": "house key",
+            "role": "The sliding piece whose final contacts determine a hit."
+          },
+          {
+            "object": "eraser",
+            "role": "The posts the house key must avoid."
+          },
+          {
+            "object": "bottle cap",
+            "role": "The target the house key must touch."
+          },
+          {
+            "object": "coin",
+            "role": "The physical score, taken from the bank or a rival's pile."
+          }
+        ],
+        "twists": [
+          {
+            "title": "Scrape Through",
+            "effect": "This round, a hit requires the house key to touch both the bottle cap and an eraser."
+          },
+          {
+            "title": "Wide Open",
+            "effect": "This round, a house key touching the bottle cap counts as a hit even if it touches an eraser."
+          },
+          {
+            "title": "Post Prize",
+            "effect": "This round, a hit requires the house key to touch an eraser but not the bottle cap."
+          }
+        ]
+      },
+      "game": {
+        "name": "Keyhole Dash",
+        "hook": "Thread the needle without touching the posts.",
+        "mechanic": "flick_and_aim",
+        "rounds": 5,
+        "setup": [
+          "Give Rohan, Ananya and Vikram each a coin pile in front of them; seat them in that order.",
+          "Put 1 coin in each pile and the remaining 1 coin in a central bank.",
+          "Place 1 bottle cap upright between 2 erasers, touching both; place 1 house key beside them."
+        ],
+        "rules": [
+          "On your turn, slide the house key toward the bottle cap from outside the erasers.",
+          "A hit means the stopped house key touches the bottle cap but neither eraser.",
+          "Immediately take 1 coin from the bank or any rival's nonempty pile for a hit.",
+          "If nothing is available, take nothing; restore fallen pieces, and count that slide as a miss.",
+          "After everyone takes one turn, the round ends; reset the target before each turn."
+        ],
+        "winCondition": "After five rounds, the player with the most coins wins; ties are shared.",
+        "scoreUnit": "coins",
+        "lowestWins": false,
+        "judgedBy": "Snap to settle checks the house key's contacts, fallen pieces, and coins in each pile.",
+        "objectRoles": [
+          {
+            "object": "house key",
+            "role": "The sliding piece whose final contacts determine a hit."
+          },
+          {
+            "object": "eraser",
+            "role": "The posts the house key must avoid."
+          },
+          {
+            "object": "bottle cap",
+            "role": "The target the house key must touch."
+          },
+          {
+            "object": "coin",
+            "role": "The physical score, taken from the bank or a rival's pile."
+          }
+        ],
+        "twists": [
+          {
+            "title": "Scrape Through",
+            "effect": "This round, a hit requires the house key to touch both the bottle cap and an eraser."
+          },
+          {
+            "title": "Wide Open",
+            "effect": "This round, a house key touching the bottle cap counts as a hit even if it touches an eraser."
+          },
+          {
+            "title": "Post Prize",
+            "effect": "This round, a hit requires the house key to touch an eraser but not the bottle cap."
+          }
+        ]
+      },
+      "playtest": {
+        "status": "used"
+      },
+      "grade": {
+        "scores": {
+          "tableDecides": 8,
+          "clearScoring": 9,
+          "firstTimePlayer": 6,
+          "objectRoles": 9,
+          "twists": 9,
+          "fun": 7
+        },
+        "reasons": {
+          "tableDecides": "Key contacts and coin piles are visible when checked, but the rule for restoring fallen pieces is unclear.",
+          "clearScoring": "Each hit transfers one coin, and the most coins wins; unavailable coins yield nothing.",
+          "firstTimePlayer": "“Outside the erasers” leaves the starting position unclear, and resetting the target does not specify its orientation.",
+          "objectRoles": "The key, erasers, cap, and coins all affect play; spare keys and caps are unused.",
+          "twists": "Each twist changes the required key contacts, which can be checked in a photo.",
+          "fun": "Players aim carefully and choose which rival to steal from, though unrestricted starting positions may reduce challenge."
+        },
+        "biggestProblem": "The key’s starting position is underspecified, allowing players to choose potentially trivial shots.",
+        "overall": 8
+      },
+      "timings": {
+        "pitchMs": 24121.118416,
+        "generateMs": 21812.606375,
+        "playtestMs": 10966.515,
+        "gradeMs": 5381.9130000000005
+      },
+      "usage": {
+        "pitch": {
+          "input": 952,
+          "output": 1093,
+          "reasoning": 513,
+          "cached": 0
+        },
+        "generate": {
+          "input": 4696,
+          "output": 996,
+          "reasoning": 452,
+          "cached": 4488
+        },
+        "playtest": {
+          "input": 1381,
+          "output": 708,
+          "reasoning": 285,
+          "cached": 0
+        },
+        "grade": {
+          "input": 1046,
+          "output": 292,
+          "reasoning": 86,
+          "cached": 0
+        }
+      }
+    },
+    {
+      "table": {
+        "id": "cups-and-coins",
+        "players": [
+          "Neha",
+          "Arjun"
+        ],
+        "mood": "chaotic",
+        "minutes": 5,
+        "objects": [
+          {
+            "name": "steel cup",
+            "count": 3,
+            "traits": [
+              "contain",
+              "hide",
+              "balance",
+              "stack"
+            ],
+            "safe": true
+          },
+          {
+            "name": "coin",
+            "count": 6,
+            "traits": [
+              "flip",
+              "stack",
+              "slide",
+              "flick",
+              "spin"
+            ],
+            "safe": true
+          }
+        ]
+      },
+      "ok": true,
+      "ms": 54099.718291000005,
+      "allPitches": [
+        {
+          "name": "Tower Trouble",
+          "hook": "Build a tiny tower without sending it crashing!",
+          "mechanic": "stack_and_balance",
+          "howItPlays": "Stack one or two coins on an upside-down cup; if they stay, add them to your pile.",
+          "objectsUsed": [
+            "coin",
+            "steel cup"
+          ],
+          "scores": {
+            "fun": 6,
+            "fairness": 8,
+            "clarity": 8
+          },
+          "reason": "A clear risk, though the tower resets quickly."
+        },
+        {
+          "name": "Cup Bluff",
+          "hook": "Can your opponent spot where the coin went?",
+          "mechanic": "bluff_and_hide",
+          "howItPlays": "Hide a coin under one cup; your opponent bets another coin on a cup, keeping it if correct; otherwise, you keep it.",
+          "objectsUsed": [
+            "steel cup",
+            "coin"
+          ],
+          "scores": {
+            "fun": 7,
+            "fairness": 6,
+            "clarity": 7
+          },
+          "reason": "Physical bets make bluffing tangible, but luck matters."
+        },
+        {
+          "name": "Coin Chicken",
+          "hook": "Spin for a little prize or risk everything for more!",
+          "mechanic": "push_your_luck",
+          "howItPlays": "Spin a coin; choose heads or tails before it lands, then claim two coins if right, one otherwise.",
+          "objectsUsed": [
+            "coin"
+          ],
+          "scores": {
+            "fun": 4,
+            "fairness": 5,
+            "clarity": 8
+          },
+          "reason": "Easy to understand, but the outcome depends mostly on luck."
+        },
+        {
+          "name": "Cup Crashers",
+          "hook": "Race to make a ridiculous little cup-and-coin tower!",
+          "mechanic": "speed_and_reaction",
+          "howItPlays": "On your call, race to stack a coin on your cup; the first standing stack wins its coin.",
+          "objectsUsed": [
+            "steel cup",
+            "coin"
+          ],
+          "scores": {
+            "fun": 8,
+            "fairness": 5,
+            "clarity": 7
+          },
+          "reason": "Fast and silly, but the caller has an advantage."
+        },
+        {
+          "name": "Coin Knockout",
+          "hook": "Pick your shot and send a rival coin flying!",
+          "mechanic": "flick_and_aim",
+          "howItPlays": "Flick a coin at another; if the target falls from an upside-down cup, add it to your pile.",
+          "objectsUsed": [
+            "coin",
+            "steel cup"
+          ],
+          "scores": {
+            "fun": 7,
+            "fairness": 7,
+            "clarity": 8
+          },
+          "reason": "A satisfying skill shot with a visible result."
+        },
+        {
+          "name": "Cup Crown",
+          "hook": "How many coins can your wobbly crown carry?",
+          "mechanic": "stack_and_balance",
+          "howItPlays": "Choose one or two coins, balance a cup atop them, and pile your chosen coins if it stands.",
+          "objectsUsed": [
+            "steel cup",
+            "coin"
+          ],
+          "scores": {
+            "fun": 5,
+            "fairness": 7,
+            "clarity": 6
+          },
+          "reason": "Simple tension, though the balancing setup needs agreement."
+        }
+      ],
+      "pitches": [
+        {
+          "name": "Tower Trouble",
+          "hook": "Build a tiny tower without sending it crashing!",
+          "mechanic": "stack_and_balance",
+          "howItPlays": "Stack one or two coins on an upside-down cup; if they stay, add them to your pile.",
+          "objectsUsed": [
+            "coin",
+            "steel cup"
+          ],
+          "scores": {
+            "fun": 6,
+            "fairness": 8,
+            "clarity": 8
+          },
+          "reason": "A clear risk, though the tower resets quickly."
+        },
+        {
+          "name": "Coin Knockout",
+          "hook": "Pick your shot and send a rival coin flying!",
+          "mechanic": "flick_and_aim",
+          "howItPlays": "Flick a coin at another; if the target falls from an upside-down cup, add it to your pile.",
+          "objectsUsed": [
+            "coin",
+            "steel cup"
+          ],
+          "scores": {
+            "fun": 7,
+            "fairness": 7,
+            "clarity": 8
+          },
+          "reason": "A satisfying skill shot with a visible result."
+        },
+        {
+          "name": "Cup Bluff",
+          "hook": "Can your opponent spot where the coin went?",
+          "mechanic": "bluff_and_hide",
+          "howItPlays": "Hide a coin under one cup; your opponent bets another coin on a cup, keeping it if correct; otherwise, you keep it.",
+          "objectsUsed": [
+            "steel cup",
+            "coin"
+          ],
+          "scores": {
+            "fun": 7,
+            "fairness": 6,
+            "clarity": 7
+          },
+          "reason": "Physical bets make bluffing tangible, but luck matters."
+        }
+      ],
+      "pick": {
+        "name": "Tower Trouble",
+        "hook": "Build a tiny tower without sending it crashing!",
+        "mechanic": "stack_and_balance",
+        "howItPlays": "Stack one or two coins on an upside-down cup; if they stay, add them to your pile.",
+        "objectsUsed": [
+          "coin",
+          "steel cup"
+        ],
+        "scores": {
+          "fun": 6,
+          "fairness": 8,
+          "clarity": 8
+        },
+        "reason": "A clear risk, though the tower resets quickly."
+      },
+      "draft": {
+        "name": "Tower Trouble",
+        "hook": "Build a tiny tower without sending it crashing!",
+        "mechanic": "stack_and_balance",
+        "rounds": 3,
+        "setup": [
+          "Sit in this order: Neha, Arjun. Your score pile stays in front of you.",
+          "Put the coins in a central bank and place the steel cup upside down.",
+          "Neha goes first in odd-numbered rounds; Arjun goes first in even-numbered rounds."
+        ],
+        "rules": [
+          "On your turn, stack one or two coins from one source on the steel cup.",
+          "Choose the bank or your rival's pile; if both are empty, skip.",
+          "Release the stack; if everything stays upright, immediately add those coins to your pile.",
+          "Otherwise, return those coins to their source and reset the steel cup.",
+          "After both turns, the round ends; successful players have scored their kept coins."
+        ],
+        "winCondition": "After three rounds, the player with the most coins in their pile wins; a tie is shared.",
+        "scoreUnit": "coins",
+        "lowestWins": false,
+        "judgedBy": "Snap to settle shows whether the steel cup and coin stack remain upright and how many coins are in each player's pile.",
+        "objectRoles": [
+          {
+            "object": "coin",
+            "role": "Stacked pieces and score; coins can be taken from the bank or stolen from a rival."
+          },
+          {
+            "object": "steel cup",
+            "role": "The upside-down tower base."
+          }
+        ],
+        "twists": [
+          {
+            "title": "Double Decker",
+            "effect": "This round, stack two upside-down steel cups as the base instead of one."
+          },
+          {
+            "title": "Side by Side",
+            "effect": "This round, place the coins side by side on the steel cup rather than stacking them."
+          },
+          {
+            "title": "Bank Break",
+            "effect": "This round, choose only your rival's pile as the source; skip if it is empty."
+          }
+        ]
+      },
+      "game": {
+        "name": "Tower Trouble",
+        "hook": "Build a tiny tower without sending it crashing!",
+        "mechanic": "stack_and_balance",
+        "rounds": 3,
+        "setup": [
+          "Give Neha and Arjun each a score pile spot in front of them.",
+          "Put all 6 coins in a central bank; place 1 steel cup upside down and set 2 steel cups aside.",
+          "Neha takes the first turn in rounds 1 and 3; Arjun starts round 2."
+        ],
+        "rules": [
+          "A turn is stacking one or two available coins on the steel cup and releasing them.",
+          "Choose coins from the bank or your rival's pile; skip if both are empty.",
+          "Success requires the released coins resting on the upright base or each other.",
+          "On success, move those coins to your pile; otherwise retrieve them, return them, and reset.",
+          "After both turns, the round ends; successful players have scored their collected coins."
+        ],
+        "winCondition": "After three rounds, the player with the most coins in their pile wins; a tie is shared.",
+        "scoreUnit": "coins",
+        "lowestWins": false,
+        "judgedBy": "A photo taken after release checks whether the base is upright and all chosen coins rest on it or each other; photos also check source and score piles.",
+        "objectRoles": [
+          {
+            "object": "coin",
+            "role": "Stacked pieces and score; coins can be taken from the bank or a rival's pile."
+          },
+          {
+            "object": "steel cup",
+            "role": "Upside-down tower base; spare cups are available for a twist."
+          }
+        ],
+        "twists": [
+          {
+            "title": "Double Decker",
+            "effect": "For this round, the base consists of two stacked, upside-down steel cups."
+          },
+          {
+            "title": "Side by Side",
+            "effect": "For this round, success requires every chosen coin to rest directly on the base without overlapping another coin."
+          },
+          {
+            "title": "Bank Break",
+            "effect": "For this round, coins can come only from your rival's pile, so skip if it is empty."
+          }
+        ]
+      },
+      "playtest": {
+        "status": "used"
+      },
+      "grade": {
+        "scores": {
+          "tableDecides": 4,
+          "clearScoring": 7,
+          "firstTimePlayer": 4,
+          "objectRoles": 8,
+          "twists": 5,
+          "fun": 5
+        },
+        "reasons": {
+          "tableDecides": "A photo after release cannot prove whether coins came from the bank or a rival's pile.",
+          "clearScoring": "Collected coins match the win condition, but stealing removes coins from a rival without explicitly stating the score change.",
+          "firstTimePlayer": "The rules don't explain what 'reset' means or how to return coins when an attempt fails.",
+          "objectRoles": "Coins drive both stacking and scoring; one spare cup supports Double Decker, but the third cup is unused.",
+          "twists": "Bank Break can leave both players unable to act when their piles are empty, making the round pointless.",
+          "fun": "Choosing one or two coins and potentially stealing adds risk, but two turns per round limit the tower-building tension."
+        },
+        "biggestProblem": "A photo of the released coins cannot establish their source, so disputes over legal stealing cannot reliably be settled.",
+        "overall": 5.5
+      },
+      "timings": {
+        "pitchMs": 19693.475040999998,
+        "generateMs": 18230.589667000007,
+        "playtestMs": 10235.063959000006,
+        "gradeMs": 5939.853375000006
+      },
+      "usage": {
+        "pitch": {
+          "input": 918,
+          "output": 1014,
+          "reasoning": 273,
+          "cached": 0
+        },
+        "generate": {
+          "input": 4651,
+          "output": 931,
+          "reasoning": 463,
+          "cached": 4488
+        },
+        "playtest": {
+          "input": 1286,
+          "output": 626,
+          "reasoning": 226,
+          "cached": 0
+        },
+        "grade": {
+          "input": 1006,
+          "output": 315,
+          "reasoning": 50,
+          "cached": 0
+        }
+      }
+    },
+    {
+      "table": {
+        "id": "cards-caps-key-cup",
+        "players": [
+          "Sana",
+          "Dev",
+          "Priya",
+          "Kunal",
+          "Tara"
+        ],
+        "mood": "competitive",
+        "minutes": 15,
+        "objects": [
+          {
+            "name": "playing card",
+            "count": 10,
+            "traits": [
+              "flip",
+              "hide",
+              "slide",
+              "stack"
+            ],
+            "safe": true
+          },
+          {
+            "name": "bottle cap",
+            "count": 4,
+            "traits": [
+              "flip",
+              "flick",
+              "slide",
+              "stack",
+              "contain"
+            ],
+            "safe": true
+          },
+          {
+            "name": "house key",
+            "count": 1,
+            "traits": [
+              "slide",
+              "spin"
+            ],
+            "safe": true
+          },
+          {
+            "name": "steel cup",
+            "count": 1,
+            "traits": [
+              "contain",
+              "hide",
+              "balance",
+              "stack"
+            ],
+            "safe": true
+          }
+        ]
+      },
+      "ok": true,
+      "ms": 72908.251334,
+      "allPitches": [
+        {
+          "name": "Cap Cliff",
+          "hook": "The closer you dare go, the sweeter the steal.",
+          "mechanic": "flick_and_aim",
+          "howItPlays": "Flick a cap toward the key; if it stops on your chosen card, claim that card.",
+          "objectsUsed": [
+            "bottle cap",
+            "house key",
+            "playing card"
+          ],
+          "scores": {
+            "fun": 6,
+            "fairness": 7,
+            "clarity": 5
+          },
+          "reason": "Aiming is tense, but setup needs agreement."
+        },
+        {
+          "name": "Key Kick",
+          "hook": "One precise nudge can knock your rival off the table.",
+          "mechanic": "flick_and_aim",
+          "howItPlays": "Flick the key against a cap; knock it off a card to claim that card.",
+          "objectsUsed": [
+            "house key",
+            "bottle cap",
+            "playing card"
+          ],
+          "scores": {
+            "fun": 7,
+            "fairness": 8,
+            "clarity": 8
+          },
+          "reason": "A simple target makes every shot easy to judge."
+        },
+        {
+          "name": "Cup Crown",
+          "hook": "Build a ridiculous tower without letting ambition topple it.",
+          "mechanic": "stack_and_balance",
+          "howItPlays": "Choose a card and balance it on the cup beneath a cap; if everything stands, claim it.",
+          "objectsUsed": [
+            "steel cup",
+            "playing card",
+            "bottle cap"
+          ],
+          "scores": {
+            "fun": 8,
+            "fairness": 8,
+            "clarity": 8
+          },
+          "reason": "A visible balancing challenge gives everyone the same test."
+        },
+        {
+          "name": "Card Castle",
+          "hook": "Can your tiny roof survive one more daring addition?",
+          "mechanic": "stack_and_balance",
+          "howItPlays": "Bridge the cup and cap with a card; balance the key on it to claim that card.",
+          "objectsUsed": [
+            "playing card",
+            "steel cup",
+            "bottle cap",
+            "house key"
+          ],
+          "scores": {
+            "fun": 6,
+            "fairness": 7,
+            "clarity": 7
+          },
+          "reason": "The shared challenge is fair, but may be fiddly."
+        },
+        {
+          "name": "Spin to Win",
+          "hook": "Choose your target and watch the key make its final accusation.",
+          "mechanic": "push_your_luck",
+          "howItPlays": "Choose a card, spin the key beside the cup, and claim the card if the key touches it.",
+          "objectsUsed": [
+            "house key",
+            "playing card",
+            "steel cup"
+          ],
+          "scores": {
+            "fun": 4,
+            "fairness": 5,
+            "clarity": 6
+          },
+          "reason": "The choice matters, but the spin introduces considerable luck."
+        },
+        {
+          "name": "Cap Recall",
+          "hook": "Trust your eyes before the cup hides the evidence.",
+          "mechanic": "memory",
+          "howItPlays": "Watch a cap covered by the cup, then place a card face-up or down to predict its orientation; match to claim it.",
+          "objectsUsed": [
+            "bottle cap",
+            "steel cup",
+            "playing card"
+          ],
+          "scores": {
+            "fun": 3,
+            "fairness": 6,
+            "clarity": 5
+          },
+          "reason": "The physical prediction is checkable, but remembering one cap is easy."
+        }
+      ],
+      "pitches": [
+        {
+          "name": "Cup Crown",
+          "hook": "Build a ridiculous tower without letting ambition topple it.",
+          "mechanic": "stack_and_balance",
+          "howItPlays": "Choose a card and balance it on the cup beneath a cap; if everything stands, claim it.",
+          "objectsUsed": [
+            "steel cup",
+            "playing card",
+            "bottle cap"
+          ],
+          "scores": {
+            "fun": 8,
+            "fairness": 8,
+            "clarity": 8
+          },
+          "reason": "A visible balancing challenge gives everyone the same test."
+        },
+        {
+          "name": "Key Kick",
+          "hook": "One precise nudge can knock your rival off the table.",
+          "mechanic": "flick_and_aim",
+          "howItPlays": "Flick the key against a cap; knock it off a card to claim that card.",
+          "objectsUsed": [
+            "house key",
+            "bottle cap",
+            "playing card"
+          ],
+          "scores": {
+            "fun": 7,
+            "fairness": 8,
+            "clarity": 8
+          },
+          "reason": "A simple target makes every shot easy to judge."
+        },
+        {
+          "name": "Cap Recall",
+          "hook": "Trust your eyes before the cup hides the evidence.",
+          "mechanic": "memory",
+          "howItPlays": "Watch a cap covered by the cup, then place a card face-up or down to predict its orientation; match to claim it.",
+          "objectsUsed": [
+            "bottle cap",
+            "steel cup",
+            "playing card"
+          ],
+          "scores": {
+            "fun": 3,
+            "fairness": 6,
+            "clarity": 5
+          },
+          "reason": "The physical prediction is checkable, but remembering one cap is easy."
+        }
+      ],
+      "pick": {
+        "name": "Cup Crown",
+        "hook": "Build a ridiculous tower without letting ambition topple it.",
+        "mechanic": "stack_and_balance",
+        "howItPlays": "Choose a card and balance it on the cup beneath a cap; if everything stands, claim it.",
+        "objectsUsed": [
+          "steel cup",
+          "playing card",
+          "bottle cap"
+        ],
+        "scores": {
+          "fun": 8,
+          "fairness": 8,
+          "clarity": 8
+        },
+        "reason": "A visible balancing challenge gives everyone the same test."
+      },
+      "draft": {
+        "name": "Cup Crown",
+        "hook": "Build a ridiculous tower without letting ambition topple it.",
+        "mechanic": "stack_and_balance",
+        "rounds": 7,
+        "setup": [
+          "Sit in this order going round the table: Sana, Dev, Priya, Kunal, Tara. Your score pile stays in front of you.",
+          "Each player takes 2 playing cards for their pile; put the steel cup and bottle caps in the middle.",
+          "Sana starts the first round; each subsequent round starts with the next player in the seating order."
+        ],
+        "rules": [
+          "On your turn, choose a rival with cards and build a tower using their cards.",
+          "Place one rival playing card on the upright steel cup, then balance one or two bottle caps on it.",
+          "For two bottle caps, choose a rival with at least two cards.",
+          "Hands off: if everything stands, take as many rival cards as bottle caps into your pile.",
+          "Otherwise, return their playing card; retrieve fallen pieces, reset the steel cup, and end the round after everyone takes one turn."
+        ],
+        "winCondition": "After seven rounds, the player with the most playing cards in their pile wins; ties are shared.",
+        "scoreUnit": "playing cards",
+        "lowestWins": false,
+        "judgedBy": "Snap to settle shows whether the steel cup stands with the playing card and chosen bottle caps balanced on it, and how many playing cards are in each pile.",
+        "objectRoles": [
+          {
+            "object": "playing card",
+            "role": "The tower platform and the score kept in each player's pile."
+          },
+          {
+            "object": "steel cup",
+            "role": "The tower base supporting the playing card."
+          },
+          {
+            "object": "bottle cap",
+            "role": "Balanced challenges; their number determines how many playing cards a successful builder takes."
+          }
+        ],
+        "twists": [
+          {
+            "title": "Face Down Crown",
+            "effect": "This round the playing card must be face down on the steel cup."
+          },
+          {
+            "title": "Open Crown",
+            "effect": "This round every bottle cap must rest open side up on the playing card."
+          },
+          {
+            "title": "Inverted Throne",
+            "effect": "This round the steel cup must stand upside down beneath the playing card."
+          }
+        ]
+      },
+      "game": {
+        "name": "Cup Crown",
+        "hook": "Build a ridiculous tower without letting ambition topple it.",
+        "mechanic": "stack_and_balance",
+        "rounds": 7,
+        "setup": [
+          "Give Sana, Dev, Priya, Kunal, and Tara 2 playing cards each as their score piles.",
+          "Seat players in that order; place the 1 steel cup centrally and 4 bottle caps in a separate reserve spot.",
+          "Sana starts; each subsequent round starts with the next seated player. After each turn, return caps to reserve and reset the cup; retrieve anything that falls off the table."
+        ],
+        "rules": [
+          "On your turn, build a tower using a rival’s card, or pass if rivals have none.",
+          "Choose a rival with enough cards; balance their card and one or two caps on the upright cup.",
+          "Unused caps stay in reserve; success means every selected cap and the card remain balanced hands-free.",
+          "For success, immediately take matching rival cards, including the platform; otherwise return the platform.",
+          "After everyone takes one turn, the round ends; successful builders score their taken cards."
+        ],
+        "winCondition": "After seven rounds, the player with the most playing cards in their pile wins; ties are shared.",
+        "scoreUnit": "playing cards",
+        "lowestWins": false,
+        "judgedBy": "Snap to settle checks the card and selected caps against the cup, the caps remaining in reserve, and the playing cards in each pile. A fallen or off-table tower piece means failure.",
+        "objectRoles": [
+          {
+            "object": "playing card",
+            "role": "The tower platform and the score kept in each player's pile."
+          },
+          {
+            "object": "steel cup",
+            "role": "The tower base supporting the playing card."
+          },
+          {
+            "object": "bottle cap",
+            "role": "Balanced challenges; their number determines how many playing cards a successful builder takes."
+          }
+        ],
+        "twists": [
+          {
+            "title": "Face Down Crown",
+            "effect": "This round the playing card must be face down on the steel cup for a successful tower."
+          },
+          {
+            "title": "Open Crown",
+            "effect": "This round every selected bottle cap must rest open side up for a successful tower."
+          },
+          {
+            "title": "Inverted Throne",
+            "effect": "This round the steel cup must stand upside down beneath the playing card for a successful tower."
+          }
+        ]
+      },
+      "playtest": {
+        "status": "used"
+      },
+      "grade": {
+        "scores": {
+          "tableDecides": 5,
+          "clearScoring": 5,
+          "firstTimePlayer": 4,
+          "objectRoles": 7,
+          "twists": 7,
+          "fun": 6
+        },
+        "reasons": {
+          "tableDecides": "Reserve caps reveal the selection, but a photo cannot establish whether an already retrieved tower piece fell off the table.",
+          "clearScoring": "“Matching rival cards” is ambiguous: the rules never explicitly state that one or two selected caps mean one or two cards.",
+          "firstTimePlayer": "The rules do not say when to stop balancing or how to determine failure before resetting the tower.",
+          "objectRoles": "Cards, caps, and cup all matter, but the house key is omitted and unused.",
+          "twists": "The three twists impose visible restrictions, but “face down” may be unclear if playing cards have indistinguishable backs.",
+          "fun": "Choosing one or two caps creates risk, but targeting rivals can concentrate losses on a player with little recourse."
+        },
+        "biggestProblem": "The game never clearly defines when a tower attempt ends or how failure is determined.",
+        "overall": 5.666666666666667
+      },
+      "timings": {
+        "pitchMs": 23449.71858300001,
+        "generateMs": 26644.820083,
+        "playtestMs": 17436.086500000005,
+        "gradeMs": 5376.9699580000015
+      },
+      "usage": {
+        "pitch": {
+          "input": 942,
+          "output": 1239,
+          "reasoning": 461,
+          "cached": 0
+        },
+        "generate": {
+          "input": 4688,
+          "output": 1218,
+          "reasoning": 685,
+          "cached": 4488
+        },
+        "playtest": {
+          "input": 1373,
+          "output": 963,
+          "reasoning": 516,
+          "cached": 0
+        },
+        "grade": {
+          "input": 1071,
+          "output": 317,
+          "reasoning": 49,
+          "cached": 0
+        }
+      }
+    }
+  ]
+}

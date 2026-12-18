@@ -3,8 +3,9 @@ import { PITCH_PROMPT, pitchInput } from "@/lib/prompts";
 import { TOO_FEW_OBJECTS, enoughObjects } from "@/lib/objects";
 import { demoPitches } from "@/lib/sampleGames";
 import { pitchSchema } from "@/lib/schemas";
+import { bestPitches, plainPitch } from "@/lib/pitches";
 import { pitchRequest, rateLimited, readJson, tooMany } from "@/lib/guard";
-import type { Pitch } from "@/lib/types";
+import type { ScoredPitch } from "@/lib/types";
 
 export const maxDuration = 60;
 
@@ -17,7 +18,7 @@ export async function POST(request: Request) {
       await wait(700);
       return Response.json({ pitches: demoPitches(body.avoid ?? []), mode: "demo" });
     }
-    const result = await structured<{ pitches: Pitch[] }>({
+    const result = await structured<{ pitches: ScoredPitch[] }>({
       model: models().game,
       instructions: PITCH_PROMPT,
       content: [textPart(pitchInput(body))],
@@ -25,7 +26,7 @@ export async function POST(request: Request) {
       schema: pitchSchema,
       effort: "low",
     });
-    return Response.json({ pitches: result.pitches.slice(0, 3), mode: "live" });
+    return Response.json({ pitches: bestPitches(result.pitches).map(plainPitch), mode: "live" });
   } catch (error) {
     return errorResponse(error);
   }
