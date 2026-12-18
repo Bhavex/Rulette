@@ -979,7 +979,7 @@ export default function Rulette() {
           style={{ transform: "translateZ(90px) rotate(-5deg)" }}
         >
           <p className="text-[9px] font-bold font-mono uppercase tracking-[0.06em]">Twist card</p>
-          <p className="font-display text-sm font-extrabold leading-tight">Wrong hand!</p>
+          <p className="font-display text-sm font-extrabold leading-tight">Cap first!</p>
         </div>
         <div className="absolute -bottom-9 -right-3" style={{ transform: "translateZ(110px)" }}>
           <Rulo mood="idle" style={settings.referee} size={104} />
