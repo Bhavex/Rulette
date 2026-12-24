@@ -11,7 +11,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { AppChrome } from "@/components/AppChrome";
 import { FlipLayer } from "@/components/FlipLayer";
 
-const DESCRIPTION = "Party games from whatever's in your pockets. Snap your table and Rulette invents a new game, then Rulo referees it. Got cards instead? 16 classics, no internet needed.";
+const DESCRIPTION = "Party games from whatever's in your pockets. Snap your table and Rulette invents a new game, then Rulo referees it. Got cards instead? The Deck side has 16 classics that work offline.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://rulette-steel.vercel.app"),

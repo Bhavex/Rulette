@@ -21,6 +21,7 @@ import { EndScreen } from "./EndScreen";
 import { Menu, type MenuItem } from "./Menu";
 import { PlayScreen } from "./PlayScreen";
 import { MECHANIC_LABEL, RuleCard } from "./RuleCard";
+import { Waiting } from "./Waiting";
 import { CrewPicker } from "./crew/CrewPicker";
 import { RefereePicker } from "./RefereePicker";
 import { Rulo } from "./Rulo";
@@ -133,6 +134,7 @@ export default function Rulette() {
   const [pastGames, setPastGames] = useState<string[]>([]);
   const [scores, setScores] = useState<number[]>([]);
   const [round, setRound] = useState(1);
+  const [scored, setScored] = useState(false);
   const [turn, setTurn] = useState(0);
   const [twistReveal, setTwistReveal] = useState<Twist | null>(null);
   const [houseRules, setHouseRules] = useState<string[]>([]);
@@ -301,6 +303,7 @@ export default function Rulette() {
     setScores(names.map(() => 0));
     setRound(1);
     setTurn(0);
+    setScored(false);
     setTwistReveal(null);
     setHouseRules([]);
     setHistory([]);
@@ -493,6 +496,7 @@ export default function Rulette() {
     }
     const next = round + 1;
     setRound(next);
+    setScored(false);
     setTurn((next - 1) % names.length);
     setExchange(null);
     const twist = twistFor(game, next);
@@ -589,6 +593,7 @@ export default function Rulette() {
           game={game}
           players={names}
           scores={scores}
+          scored={scored}
           round={round}
           turn={turn}
           activeTwist={activeTwist}
@@ -601,6 +606,7 @@ export default function Rulette() {
           menu={menu}
           onScore={(index, delta) => {
             feel(delta > 0 ? "up" : "down");
+            setScored(true);
             setScores((current) => current.map((score, position) => (position === index ? score + delta : score)));
           }}
           onHoldStart={holdStart}
@@ -692,6 +698,12 @@ export default function Rulette() {
       <Screen className="gap-3">
         <TopBar back={{ label: "Ideas", onClick: () => (pitches ? setPhase("ideas") : loadIdeas(seenIdeas)) }} badge={badge} menu={menu} />
         {game ? null : <Eyebrow>{writing ? "Writing your rules" : "Something went wrong"}</Eyebrow>}
+        {writing && !draftGame ? (
+          <Waiting
+            seconds={36}
+            steps={["Rulo is writing your rules", "Playing it once in his head", "Fixing anything unfair", "Shuffling the twist cards"]}
+          />
+        ) : null}
         {draftGame || writing ? <RuleCard game={draftGame ?? chosen ?? {}} writing={writing} compact meta={game ? meta : undefined} /> : null}
         {error ? <ErrorNote message={error} action={errorAction} /> : null}
         <div className="mt-auto grid gap-2 pt-2">
@@ -723,6 +735,12 @@ export default function Rulette() {
           <Eyebrow>Pick your game</Eyebrow>
           <h1 className="mt-1 font-display text-4xl font-extrabold leading-[0.95] tracking-tight">Three ideas for your table</h1>
         </div>
+        {!pitches && !error ? (
+          <Waiting
+            seconds={28}
+            steps={["Rulo is studying your pieces", "Inventing six games", "Testing which ones are fun", "Keeping the best three"]}
+          />
+        ) : null}
         <div className="grid gap-3">
           {pitches
             ? pitches.map((pitch, index) => {
@@ -796,9 +814,6 @@ export default function Rulette() {
                 ))
               : null}
         </div>
-        {!pitches && !error ? (
-          <p className="text-center text-sm font-bold font-mono uppercase tracking-[0.06em] text-ink/60">Dealing three ideas…</p>
-        ) : null}
         {error ? <ErrorNote message={error} action={errorAction} /> : null}
         <div className="mt-auto grid grid-cols-2 gap-2 pt-1">
           <Button variant="ghost" className="min-h-12 whitespace-nowrap px-4 text-base" disabled={!pitches && !error} onClick={() => loadIdeas(seenIdeas)}>
@@ -997,6 +1012,7 @@ export default function Rulette() {
           <Eyebrow>Looking at your table</Eyebrow>
           <p className="mt-2 font-display text-3xl font-extrabold">Counting coins, sizing up cups…</p>
         </div>
+        <Waiting seconds={12} steps={["Finding every piece", "Checking what's safe to play with"]} />
       </Screen>
     );
   }

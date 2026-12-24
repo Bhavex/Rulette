@@ -11,6 +11,7 @@ type Props = {
   game: Game;
   players: string[];
   scores: number[];
+  scored: boolean;
   round: number;
   turn: number;
   activeTwist: Twist | null;
@@ -39,6 +40,7 @@ export function PlayScreen(props: Props) {
   const { game, players, scores, round, turn } = props;
   const [typing, setTyping] = useState(false);
   const [draft, setDraft] = useState("");
+  const [checking, setChecking] = useState(false);
   const lastRound = round >= game.rounds;
   const few = players.length <= 2;
   const wide = players.length <= 2 || players.length === 4;
@@ -76,6 +78,16 @@ export function PlayScreen(props: Props) {
     props.onType(question);
     setDraft("");
     setTyping(false);
+  }
+
+  function advance() {
+    if (props.scored) props.onNextRound();
+    else setChecking(true);
+  }
+
+  function confirmRound() {
+    setChecking(false);
+    props.onNextRound();
   }
 
   function down(event: PointerEvent<HTMLButtonElement>) {
@@ -240,7 +252,7 @@ export function PlayScreen(props: Props) {
       </section>
 
       <div className="flex items-center gap-3">
-        <Button onClick={props.onNextRound} className="flex-1">
+        <Button onClick={advance} className="flex-1">
           {lastRound ? "Finish the game" : "Next round"}
         </Button>
         <button type="button" onClick={props.onEnd} className="min-h-11 px-2 text-sm font-bold text-ink/75 underline underline-offset-4">
@@ -322,6 +334,50 @@ export function PlayScreen(props: Props) {
           <div className="text-center">
             <p className="font-display text-4xl font-extrabold">Listening…</p>
             <p className="mt-2 text-lg text-ink/75">Ask your question, then let go to send.</p>
+          </div>
+        </div>
+      ) : null}
+
+      {checking ? (
+        <div role="dialog" aria-modal="true" aria-labelledby="score-check" className="fixed inset-0 z-50 grid place-items-center bg-felt-deep/85 p-5 backdrop-blur-sm">
+          <div className="fade-up card-shadow max-h-full w-full max-w-sm overflow-y-auto rounded-[28px] border-2 border-ink bg-paper p-5 text-ink">
+            <p className="text-xs font-bold font-mono uppercase tracking-[0.06em] text-riso">Round {round} of {game.rounds}</p>
+            <h2 id="score-check" className="mt-1 font-display text-3xl font-extrabold leading-none">Who scored this round?</h2>
+            <p className="mt-2 text-base leading-snug text-ink/75">
+              Make each number match what that player has on the table. If a piece was stolen, take it off the other player.
+            </p>
+            <ul className="mt-4 grid gap-2">
+              {players.map((player, index) => (
+                <li key={index} className="flex items-center gap-2 rounded-2xl border-2 border-ink py-2 pl-4 pr-2">
+                  <span className="min-w-0 flex-1 truncate font-display text-lg font-bold">{player}</span>
+                  <button
+                    type="button"
+                    aria-label={`Take one ${game.scoreUnit} from ${player}`}
+                    onClick={() => props.onScore(index, -1)}
+                    className="h-11 w-11 shrink-0 rounded-full bg-paper font-display text-2xl font-bold ring-2 ring-inset ring-ink active:bg-sun"
+                  >
+                    −
+                  </button>
+                  <span aria-live="polite" className="w-9 text-center font-display text-2xl font-black text-riso">
+                    {scores[index] ?? 0}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label={`Give ${player} one ${game.scoreUnit}`}
+                    onClick={() => props.onScore(index, 1)}
+                    className="h-11 w-11 shrink-0 rounded-full bg-ink font-display text-2xl font-bold text-paper active:scale-95"
+                  >
+                    +
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <Button autoFocus onClick={confirmRound} className="mt-4 w-full">
+              {props.scored ? (lastRound ? "Finish the game" : "Next round") : "Nobody scored"}
+            </Button>
+            <button type="button" onClick={() => setChecking(false)} className="mt-1 min-h-11 w-full text-sm font-bold text-ink/75 underline underline-offset-4">
+              Keep playing this round
+            </button>
           </div>
         </div>
       ) : null}

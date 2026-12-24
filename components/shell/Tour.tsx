@@ -14,7 +14,7 @@ const SLIDES: Slide[] = [
   {
     eyebrow: "Snap",
     title: "Your table is the game board.",
-    body: "Point the camera at whatever's lying around: coins, pens, a phone, a bottle cap. Rulette spots each piece and invents three games that use them.",
+    body: "Point the camera at whatever's lying around: coins, pens, a phone, a bottle cap. Rulette spots each piece and invents three games that use them. This side needs the internet.",
     bg: "#efe8da",
     accent: "#d9361f",
     ink: "#f8f3e8",
@@ -22,7 +22,7 @@ const SLIDES: Slide[] = [
   {
     eyebrow: "Flip",
     title: "No table stuff? Flip for cards.",
-    body: "Tap the coin in the middle of the bar. The Deck side picks a card game for your crew, with every rule and a score keeper. No internet needed.",
+    body: "Tap the coin in the middle of the bar. The Deck side picks a card game for your crew, with every rule and a score keeper. Only the Deck side works without internet.",
     bg: "#e7e3db",
     accent: "#2c56d6",
     ink: "#f8f3e8",
@@ -31,7 +31,7 @@ const SLIDES: Slide[] = [
   {
     eyebrow: "Settle it",
     title: "Arguing? Ask Rulo.",
-    body: "Hold the mic and say what happened. Rulo, your referee, makes the call and moves the points. Pick Strict, Dramatic or Chill in Settings.",
+    body: "Hold the mic and say what happened. Rulo, your referee, makes the call. You tap the score. Pick Strict, Dramatic or Chill in Settings.",
     bg: "#efe8da",
     accent: "#d9361f",
     ink: "#f8f3e8",
