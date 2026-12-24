@@ -59,23 +59,19 @@ export function unlockAudio() {
 }
 
 export function stopSpeaking() {
+  speechRequest += 1;
   audioElement().pause();
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
 }
 
 export function speakLocal(text: string) {
   stopSpeaking();
-  speechRequest += 1;
   speakInBrowser(text);
 }
 
-export async function speak(text: string) {
-  stopSpeaking();
-  const request = ++speechRequest;
-  if (phoneVoiceOnly) {
-    speakInBrowser(text);
-    return;
-  }
+type Clip = { audio: Blob } | { problem: string | null };
+
+async function fetchClip(text: string): Promise<Clip> {
   let response: Response;
   try {
     response = await fetch("/api/speak", {
@@ -83,32 +79,65 @@ export async function speak(text: string) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text, style: voiceStyle }),
     });
+    if (response.status === 204) return { problem: null };
+    if (response.ok) return { audio: await response.blob() };
   } catch {
+    return { problem: "The referee's voice couldn't reach the server, so the phone voice is reading it instead." };
+  }
+  const data = await response.json().catch(() => ({}));
+  return { problem: `OpenAI speech failed (${data.error ?? `error ${response.status}`}), so the phone voice is reading it instead.` };
+}
+
+function finished(element: HTMLAudioElement) {
+  return new Promise<void>((resolve) => {
+    const done = () => {
+      element.removeEventListener("ended", done);
+      element.removeEventListener("pause", done);
+      element.removeEventListener("error", done);
+      resolve();
+    };
+    element.addEventListener("ended", done);
+    element.addEventListener("pause", done);
+    element.addEventListener("error", done);
+  });
+}
+
+export function speak(text: string) {
+  return speakParts([text]);
+}
+
+export async function speakParts(parts: string[], onStart?: () => void) {
+  stopSpeaking();
+  const request = ++speechRequest;
+  if (phoneVoiceOnly) {
+    speakInBrowser(parts.join(" "));
+    onStart?.();
+    return;
+  }
+  const clips = parts.map(fetchClip);
+  for (const [index, pending] of clips.entries()) {
+    const clip = await pending;
     if (request !== speechRequest) return;
-    speakInBrowser(text);
-    speechErrorHandler?.("The referee's voice couldn't reach the server, so the phone voice is reading it instead.");
-    return;
-  }
-  if (request !== speechRequest) return;
-  if (response.status === 204) {
-    speakInBrowser(text);
-    return;
-  }
-  if (!response.ok) {
-    const data = await response.json().catch(() => ({}));
-    speakInBrowser(text);
-    speechErrorHandler?.(`OpenAI speech failed (${data.error ?? `error ${response.status}`}), so the phone voice is reading it instead.`);
-    return;
-  }
-  const blob = await response.blob();
-  if (request !== speechRequest) return;
-  const element = audioElement();
-  element.src = URL.createObjectURL(blob);
-  try {
-    await element.play();
-  } catch (error) {
-    if (error instanceof DOMException && error.name === "AbortError") return;
-    speechErrorHandler?.("The phone blocked the referee's voice. Tap Say it again.");
+    if (!("audio" in clip)) {
+      speakInBrowser(parts.slice(index).join(" "));
+      onStart?.();
+      if (clip.problem) speechErrorHandler?.(clip.problem);
+      return;
+    }
+    const element = audioElement();
+    const url = URL.createObjectURL(clip.audio);
+    element.src = url;
+    try {
+      await element.play();
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      speechErrorHandler?.("The phone blocked the referee's voice. Tap to try again.");
+      return;
+    }
+    if (index === 0) onStart?.();
+    await finished(element);
+    URL.revokeObjectURL(url);
+    if (request !== speechRequest) return;
   }
 }
 

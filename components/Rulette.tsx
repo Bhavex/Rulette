@@ -9,7 +9,7 @@ import { getSettings, setSetting, useSettings } from "@/lib/client/settings";
 import { feel } from "@/lib/client/feedback";
 import { joinNames, line } from "@/lib/referee";
 import { winnersOf } from "@/lib/client/gameCard";
-import { onSpeechError, speak, stopSpeaking, unlockAudio, useRecorder } from "@/lib/client/voice";
+import { onSpeechError, speak, speakParts, stopSpeaking, unlockAudio, useRecorder } from "@/lib/client/voice";
 import { ROUNDS_BY_MINUTES } from "@/lib/prompts";
 import { FEW_OBJECTS_TIP, TOO_FEW_OBJECTS, enoughObjects, fewObjects } from "@/lib/objects";
 import { DEMO_OBJECTS, SAMPLE_TABLE_PHOTO, demoGame, demoPitches, demoRuling } from "@/lib/sampleGames";
@@ -108,8 +108,13 @@ function cleanGame(game: Game): Game {
   };
 }
 
-function introText(game: Game) {
-  return [`${game.name}.`, game.hook, ...game.rules, `To win: ${game.winCondition}`].join(" ");
+function introParts(game: Game) {
+  const half = Math.ceil(game.rules.length / 2);
+  return [
+    `${game.name}. ${game.hook}`,
+    game.rules.slice(0, half).join(" "),
+    [...game.rules.slice(half), `To win: ${game.winCondition}`].join(" "),
+  ].filter(Boolean);
 }
 
 function twistFor(game: Game, round: number): Twist | null {
@@ -120,6 +125,7 @@ export default function Rulette() {
   const [mode, setMode] = useState<Mode | null>(null);
   const [phase, setPhase] = useState<Phase>("home");
   const [error, setError] = useState<string | null>(null);
+  const [voiceLoading, setVoiceLoading] = useState(false);
   const [photo, setPhoto] = useState<string | null>(null);
   const [objects, setObjects] = useState<TableObject[]>([]);
   const [newObject, setNewObject] = useState("");
@@ -238,6 +244,12 @@ export default function Rulette() {
       } catch {}
     }
   }, [phase, game, players, scores, round, turn, houseRules, history, photo, minutes, mood, objects, pastGames]);
+
+  function readAloud(current: Game) {
+    unlockAudio();
+    setVoiceLoading(true);
+    speakParts(introParts(current), () => setVoiceLoading(false)).finally(() => setVoiceLoading(false));
+  }
 
   function announce(text: string) {
     if (getSettings().narrate) speak(text);
@@ -360,7 +372,7 @@ export default function Rulette() {
       feel("place");
       setDraftGame(finished);
       setPastGames((current) => [...current, finished.name]);
-      announce(introText(finished));
+      if (getSettings().narrate) speakParts(introParts(finished));
     } catch (caught) {
       setError(messageOf(caught));
     }
@@ -712,8 +724,8 @@ export default function Rulette() {
             <>
               <Button onClick={startPlaying}>Lay the phone face-up and play</Button>
               <div className="grid grid-cols-2 gap-2">
-                <Button variant="ghost" className="min-h-12 text-base" onClick={() => speak(introText(game))}>
-                  Read it aloud
+                <Button variant="ghost" className="min-h-12 text-base" disabled={voiceLoading} onClick={() => readAloud(game)}>
+                  {voiceLoading ? "One second…" : "Read it aloud"}
                 </Button>
                 <Button variant="ghost" className="min-h-12 text-base" onClick={() => loadIdeas(seenIdeas)}>
                   Other ideas
