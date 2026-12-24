@@ -9,7 +9,7 @@ import { getSettings, setSetting, useSettings } from "@/lib/client/settings";
 import { feel } from "@/lib/client/feedback";
 import { joinNames, line } from "@/lib/referee";
 import { winnersOf } from "@/lib/client/gameCard";
-import { onSpeechError, speak, speakParts, stopSpeaking, unlockAudio, useRecorder } from "@/lib/client/voice";
+import { onSpeechError, preloadSpeech, speak, speakParts, stopSpeaking, unlockAudio, useRecorder } from "@/lib/client/voice";
 import { ROUNDS_BY_MINUTES } from "@/lib/prompts";
 import { FEW_OBJECTS_TIP, TOO_FEW_OBJECTS, enoughObjects, fewObjects } from "@/lib/objects";
 import { DEMO_OBJECTS, SAMPLE_TABLE_PHOTO, demoGame, demoPitches, demoRuling } from "@/lib/sampleGames";
@@ -373,6 +373,7 @@ export default function Rulette() {
       setDraftGame(finished);
       setPastGames((current) => [...current, finished.name]);
       if (getSettings().narrate) speakParts(introParts(finished));
+      else preloadSpeech(introParts(finished)[0]);
     } catch (caught) {
       setError(messageOf(caught));
     }

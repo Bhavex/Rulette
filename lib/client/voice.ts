@@ -88,6 +88,23 @@ async function fetchClip(text: string): Promise<Clip> {
   return { problem: `OpenAI speech failed (${data.error ?? `error ${response.status}`}), so the phone voice is reading it instead.` };
 }
 
+const ready = new Map<string, Promise<Clip>>();
+
+function clipKey(text: string) {
+  return `${voiceStyle}|${text}`;
+}
+
+export function preloadSpeech(text: string) {
+  if (phoneVoiceOnly || ready.has(clipKey(text))) return;
+  ready.clear();
+  ready.set(clipKey(text), fetchClip(text));
+}
+
+async function getClip(text: string): Promise<Clip> {
+  const early = await ready.get(clipKey(text));
+  return early && "audio" in early ? early : fetchClip(text);
+}
+
 function finished(element: HTMLAudioElement) {
   return new Promise<void>((resolve) => {
     const done = () => {
@@ -114,7 +131,7 @@ export async function speakParts(parts: string[], onStart?: () => void) {
     onStart?.();
     return;
   }
-  const clips = parts.map(fetchClip);
+  const clips = parts.map(getClip);
   for (const [index, pending] of clips.entries()) {
     const clip = await pending;
     if (request !== speechRequest) return;
