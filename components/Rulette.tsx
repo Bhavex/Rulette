@@ -11,7 +11,7 @@ import { joinNames, line } from "@/lib/referee";
 import { winnersOf } from "@/lib/client/gameCard";
 import { onSpeechError, speak, stopSpeaking, unlockAudio, useRecorder } from "@/lib/client/voice";
 import { ROUNDS_BY_MINUTES } from "@/lib/prompts";
-import { TOO_FEW_OBJECTS, enoughObjects } from "@/lib/objects";
+import { FEW_OBJECTS_TIP, TOO_FEW_OBJECTS, enoughObjects, fewObjects } from "@/lib/objects";
 import { DEMO_OBJECTS, SAMPLE_TABLE_PHOTO, demoGame, demoPitches, demoRuling } from "@/lib/sampleGames";
 import type { Exchange, Game, Minutes, Mode, Mood, Pitch, RefereeRequest, TableObject, Twist } from "@/lib/types";
 import Link from "next/link";
@@ -613,6 +613,7 @@ export default function Rulette() {
           onHoldEnd={holdEnd}
           onSnap={snap}
           onType={(question) => ask(question, null)}
+          onOpenType={() => setError(null)}
           onNextTurn={() => setTurn((current) => (current + 1) % names.length)}
           onNextRound={nextRound}
           onEnd={finish}
@@ -988,6 +989,9 @@ export default function Rulette() {
           </Button>
         </form>
         <div className="pt-1">
+          {enoughObjects(objects) && fewObjects(objects) ? (
+            <p className="mb-3 rounded-2xl bg-sun/30 px-4 py-3 text-sm text-ink">{FEW_OBJECTS_TIP}</p>
+          ) : null}
           <Button className="w-full" disabled={!enoughObjects(objects)} onClick={() => setPhase("setup")}>
             Looks right
           </Button>

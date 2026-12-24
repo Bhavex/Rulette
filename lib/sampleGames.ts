@@ -136,8 +136,8 @@ export function demoGame(pitchName: string | undefined, avoid: string[], rounds:
 
 function seating(players: string[]) {
   const names = players.filter((name) => name.trim());
-  if (names.length < 2) return "Sit round the table. Your pile stays in front of you.";
-  return `Sit in this order going round the table: ${names.join(", ")}. Your pile stays in front of you, called by your name, like "${names[0]}'s pile".`;
+  if (names.length < 2) return "Sit round the table. Anything you win goes in front of you.";
+  return `Sit in this order going round the table: ${names.join(", ")}. Anything you win goes in front of you.`;
 }
 
 export const DEMO_QUESTION = "Who's winning right now?";

@@ -44,6 +44,7 @@ export type Game = {
   rounds: number;
   setup: string[];
   rules: string[];
+  whatIf?: string[];
   winCondition: string;
   scoreUnit: string;
   lowestWins: boolean;

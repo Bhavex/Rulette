@@ -29,6 +29,7 @@ export function RuleCard({
 }) {
   const setup = (game.setup ?? []).filter(Boolean);
   const rules = (game.rules ?? []).filter(Boolean);
+  const whatIf = (game.whatIf ?? []).filter(Boolean);
   const roles = (game.objectRoles ?? []).filter((role) => role?.object && role?.role);
   const [showPieces, setShowPieces] = useState(false);
   return (
@@ -100,6 +101,23 @@ export function RuleCard({
           <p className="text-[11px] font-bold font-mono uppercase tracking-[0.06em] text-riso">How to win</p>
           <p className="mt-1 text-[16px] leading-snug">{game.winCondition}</p>
         </div>
+      ) : null}
+
+      {whatIf.length ? (
+        <details className="group mt-3 rounded-2xl bg-ink/5">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-3 [&::-webkit-details-marker]:hidden">
+            <span className="text-[11px] font-bold font-mono uppercase tracking-[0.06em] text-ink/60">What if…?</span>
+            <span className="text-sm font-bold text-riso underline underline-offset-4 group-open:hidden">Show</span>
+            <span className="hidden text-sm font-bold text-riso underline underline-offset-4 group-open:inline">Hide</span>
+          </summary>
+          <ul className="grid gap-1.5 px-3 pb-3">
+            {whatIf.map((line, index) => (
+              <li key={index} className="text-[15px] leading-snug text-ink/80">
+                {line}
+              </li>
+            ))}
+          </ul>
+        </details>
       ) : null}
 
       {roles.length ? (
@@ -177,6 +195,7 @@ function Section({ title, compact = false, children }: { title: string; compact?
 
 export function rulesText(game: Partial<Game>, setup: string[], rules: string[], houseRules: string[]) {
   const lines = [game.name ?? "Rulette game", game.hook ?? "", "", "Set up the table:", ...setup.map((step, index) => `${index + 1}. ${step}`), "", "Then play:", ...rules.map((rule, index) => `${index + 1}. ${rule}`)];
+  if (game.whatIf?.length) lines.push("", "What if...?", ...game.whatIf.map((line) => `- ${line}`));
   if (houseRules.length) lines.push("", "House rules:", ...houseRules.map((rule) => `- ${rule}`));
   if (game.winCondition) lines.push("", `How to win: ${game.winCondition}`);
   lines.push("", "Made with Rulette: https://rulette-steel.vercel.app");

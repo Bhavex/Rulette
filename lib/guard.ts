@@ -168,6 +168,7 @@ export function refereeRequest(body: unknown): RefereeRequest {
       rounds: whole(game.rounds, 1, 30, "Rounds"),
       setup: strings(game.setup, 6, 400, "Setup"),
       rules: strings(game.rules, 8, 300, "Rules"),
+      whatIf: strings(game.whatIf ?? [], 6, 300, "What if"),
       winCondition: text(game.winCondition, 300, "Win condition", true),
       scoreUnit: text(game.scoreUnit, 40, "Score unit", true),
       lowestWins: game.lowestWins === true,

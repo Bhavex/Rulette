@@ -8,8 +8,18 @@ const COUNT_PATTERNS = [
 
 export const TOO_FEW_OBJECTS = "I need at least two safe objects to invent a real game. Add something from your pockets.";
 
+export const FEW_OBJECTS_TIP = "Games get better with more pieces. Add 2 or 3 small things if you can, like coins or bottle caps.";
+
+function safeCount(objects: TableObject[]) {
+  return cleanObjects(objects).reduce((total, object) => total + (object.safe ? object.count : 0), 0);
+}
+
 export function enoughObjects(objects: TableObject[]) {
-  return cleanObjects(objects).reduce((total, object) => total + (object.safe ? object.count : 0), 0) >= 2;
+  return safeCount(objects) >= 2;
+}
+
+export function fewObjects(objects: TableObject[]) {
+  return safeCount(objects) < 5;
 }
 
 export function splitCount(raw: string): { name: string; count: number | null } {

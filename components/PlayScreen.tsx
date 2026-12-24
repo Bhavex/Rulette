@@ -26,6 +26,7 @@ type Props = {
   onHoldEnd: () => void;
   onSnap: (file: File) => void;
   onType: (question: string) => void;
+  onOpenType: () => void;
   onNextTurn: () => void;
   onNextRound: () => void;
   onEnd: () => void;
@@ -303,7 +304,10 @@ export function PlayScreen(props: Props) {
           </button>
           <button
             type="button"
-            onClick={() => setTyping((value) => !value)}
+            onClick={() => {
+              if (!typing) props.onOpenType();
+              setTyping(!typing);
+            }}
             aria-label="Type instead"
             className="flex min-h-16 flex-col items-center justify-center gap-1 whitespace-nowrap rounded-3xl border-2 border-ink px-2 py-2 text-base font-bold leading-tight"
           >
@@ -344,7 +348,7 @@ export function PlayScreen(props: Props) {
             <p className="text-xs font-bold font-mono uppercase tracking-[0.06em] text-riso">Round {round} of {game.rounds}</p>
             <h2 id="score-check" className="mt-1 font-display text-3xl font-extrabold leading-none">Who scored this round?</h2>
             <p className="mt-2 text-base leading-snug text-ink/75">
-              Make each number match what that player has on the table. If a piece was stolen, take it off the other player.
+              Tap + for every point won this round. If someone lost a point, tap − for them.
             </p>
             <ul className="mt-4 grid gap-2">
               {players.map((player, index) => (
