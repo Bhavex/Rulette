@@ -11,7 +11,7 @@ import { joinNames, line } from "@/lib/referee";
 import { winnersOf } from "@/lib/client/gameCard";
 import { onSpeechError, preloadSpeech, speak, speakParts, stopSpeaking, unlockAudio, useRecorder } from "@/lib/client/voice";
 import { ROUNDS_BY_MINUTES } from "@/lib/prompts";
-import { FEW_OBJECTS_TIP, TOO_FEW_OBJECTS, enoughObjects, fewObjects } from "@/lib/objects";
+import { FEW_OBJECTS_TIP, TOO_FEW_OBJECTS, enoughObjects, fewObjects, soundsDangerous } from "@/lib/objects";
 import { DEMO_OBJECTS, SAMPLE_TABLE_PHOTO, demoGame, demoPitches, demoRuling } from "@/lib/sampleGames";
 import type { Exchange, Game, Minutes, Mode, Mood, Pitch, RefereeRequest, TableObject, Twist } from "@/lib/types";
 import Link from "next/link";
@@ -112,7 +112,8 @@ function introParts(game: Game) {
   const half = Math.ceil(game.rules.length / 2);
   return [
     `${game.name}. ${game.hook}`,
-    game.rules.slice(0, half).join(" "),
+    game.setup.length ? `First, set up the table. ${game.setup.join(" ")}` : "",
+    `Now, how to play. ${game.rules.slice(0, half).join(" ")}`,
     [...game.rules.slice(half), `To win: ${game.winCondition}`].join(" "),
   ].filter(Boolean);
 }
@@ -295,12 +296,19 @@ export default function Rulette() {
     setPhase("pieces");
   }
 
+  function typeObjects() {
+    setError(null);
+    setPhoto(null);
+    setObjects([]);
+    setPhase("pieces");
+  }
+
   function addNamed(name: string) {
     const clean = name.trim();
     if (!clean) return;
     setObjects((current) => {
       const index = current.findIndex((object) => object.name.toLowerCase() === clean.toLowerCase());
-      if (index === -1) return [...current, { name: clean, count: 1, traits: [], safe: true }];
+      if (index === -1) return [...current, { name: clean, count: 1, traits: [], safe: !soundsDangerous(clean) }];
       return current.map((object, position) => (position === index ? { ...object, count: object.count + 1 } : object));
     });
   }
@@ -931,20 +939,26 @@ export default function Rulette() {
     const missing = QUICK_ADD.filter((name) => !objects.some((object) => object.name.toLowerCase() === name));
     return (
       <Screen className="gap-5">
-        <TopBar back={{ label: "Retake", onClick: newTable }} badge={badge} menu={menu} />
+        <TopBar back={{ label: photo ? "Retake" : "Table", onClick: newTable }} badge={badge} menu={menu} />
         <div>
           <Eyebrow>Step 1 of 3</Eyebrow>
-          <h1 className="mt-1 font-display text-4xl font-extrabold leading-none tracking-tight">Here&apos;s what I see</h1>
+          <h1 className="mt-1 font-display text-4xl font-extrabold leading-none tracking-tight">
+            {photo ? "Here's what I see" : "What's on your table?"}
+          </h1>
         </div>
         {photo ? (
           <img src={photo} alt="Your table" className="aspect-[16/9] w-full rounded-3xl object-cover ring-2 ring-ink/20" />
         ) : null}
-        {offline && photo !== SAMPLE_TABLE_PHOTO ? (
+        {offline && photo && photo !== SAMPLE_TABLE_PHOTO ? (
           <p className="rounded-2xl bg-sun/15 px-4 py-3 text-sm text-ink">
             Offline backup can&apos;t look at photos, so these are sample pieces. Edit them to match your table.
           </p>
         ) : (
-          <p className="text-ink/75">Tap the cross to remove anything you don&apos;t want in the game.</p>
+          <p className="text-ink/75">
+            {photo || objects.length
+              ? "Tap the cross to remove anything you don't want in the game."
+              : "Add the small things around you. Tap one twice if you have two."}
+          </p>
         )}
         <ul className="flex flex-wrap gap-2">
           {objects.map((object, index) => (
@@ -973,9 +987,9 @@ export default function Rulette() {
         {objects.some((object) => !object.safe) ? (
           <p className="text-sm text-ink/60">Crossed-out items stay out of the game for safety.</p>
         ) : null}
-        {!objects.length ? <p className="text-ink/75">I couldn&apos;t spot anything. Add items below or retake the photo.</p> : null}
+        {photo && !objects.length ? <p className="text-ink/75">I couldn&apos;t spot anything. Add items below or retake the photo.</p> : null}
         <div>
-          <p className="mb-2 text-xs font-bold font-mono uppercase tracking-[0.06em] text-ink/60">Missed something? Tap to add</p>
+          <p className="mb-2 text-xs font-bold font-mono uppercase tracking-[0.06em] text-ink/60">{photo ? "Missed something? Tap to add" : "Tap to add"}</p>
           <div className="flex flex-wrap gap-2">
             {missing.slice(0, 6).map((name) => (
               <button
@@ -1133,9 +1147,14 @@ export default function Rulette() {
             }}
           />
         </label>
-        <button type="button" onClick={pickSampleTable} className="min-h-12 text-sm font-bold text-ink/70 underline underline-offset-4">
-          No camera? Use a sample table
-        </button>
+        <div className="flex items-center gap-3">
+          <Button variant="ghost" className="min-h-12 flex-1 whitespace-nowrap px-3 text-base" onClick={typeObjects}>
+            Type your objects
+          </Button>
+          <button type="button" onClick={pickSampleTable} className="min-h-12 whitespace-nowrap px-1 text-sm font-bold text-ink/70 underline underline-offset-4">
+            Sample table
+          </button>
+        </div>
       </div>
     </Screen>
   );

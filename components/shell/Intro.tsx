@@ -15,7 +15,7 @@ const PIECES: Piece[] = [
 ];
 
 const CARDS = [
-  { x: -170, y: -150, rot: -14, label: "Stack & balance", title: "Tower of Debt", color: "#d9361f" },
+  { x: -170, y: -150, rot: -14, label: "Stack & balance", title: "Tumble Tower", color: "#d9361f" },
   { x: -75, y: -185, rot: 0, label: "Trading", title: "Swap Shop", color: "#1f7a52" },
   { x: 20, y: -150, rot: 14, label: "Speed", title: "Grab the Key", color: "#2c56d6" },
 ];

@@ -11,102 +11,109 @@ export const DEMO_OBJECTS: TableObject[] = [
   { name: "house key", count: 1, traits: ["slide", "hide"], safe: true },
 ];
 
+const POINTS = {
+  rounds: 3,
+  winCondition: "After the last round, the player with the most points wins.",
+  scoreUnit: "points",
+  lowestWins: false,
+};
+
 export const SAMPLE_GAMES: Game[] = [
   {
-    name: "Tower of Debt",
-    hook: "Stack your luck on the cup. Whoever topples the tower collects the wreckage.",
+    ...POINTS,
+    name: "Tumble Tower",
+    hook: "Build one tower together, and don't be the one who drops it.",
     mechanic: "stack_and_balance",
-    rounds: 3,
     setup: [
-      "Turn the steel cup upside down in the middle of the table.",
-      "Put the coins, the bottle cap and the eraser in a pile next to it.",
+      "Turn the steel cup upside down in the middle. This is the bottom of the tower.",
+      "Put the 4 coins, the bottle cap and the eraser next to it.",
     ],
     rules: [
-      "On your turn, take one item from the pile and place it on top of the tower.",
-      "A piece falls if it is down when the next player starts their turn.",
-      "Anything that falls off goes in front of you as debt.",
-      "When the pile is empty, the round ends and the tower is rebuilt.",
+      "On your turn, put one coin, the bottle cap or the eraser on top of the tower.",
+      "If the tower stays up, you get 1 point. The bottle cap gives you 2 points.",
+      "If anything falls, you lose 1 point and the round ends.",
+      "The round also ends when everything is on the tower.",
     ],
-    winCondition: "After the last round, the player with the fewest debt items wins.",
-    scoreUnit: "debt",
-    lowestWins: true,
-    judgedBy: "Snap to settle checks whether the tower is standing and which items have fallen.",
+    whatIf: [
+      "A coin falls off the table while you stack it? That counts as a fall.",
+      "You have no points and drop it? You stay at 0.",
+      "Next round? Take the tower apart, and the next player goes first.",
+    ],
+    judgedBy: "Look at whether everything is still on the tower or something has fallen.",
     objectRoles: [
-      { object: "steel cup", role: "The base of the tower" },
-      { object: "coin", role: "Easy tower pieces" },
-      { object: "bottle cap", role: "The wobbly piece" },
-      { object: "eraser", role: "The heavy piece" },
+      { object: "steel cup", role: "The bottom of the tower" },
+      { object: "coin", role: "Easy to stack" },
+      { object: "bottle cap", role: "Wobbly, but gives 2 points" },
+      { object: "eraser", role: "The big one to balance" },
     ],
     twists: [
-      { title: "Cap first", effect: "This round, the bottle cap must be the first item placed on the cup." },
-      { title: "Two towers", effect: "This round, the eraser starts a second tower beside the cup; place each item on either tower." },
-      { title: "Double trouble", effect: "Each turn, place two items instead of one." },
+      { title: "Cap first", effect: "This round, the bottle cap must go on the cup before anything else." },
+      { title: "Two towers", effect: "This round, the eraser starts a second tower next to the cup. Build on either one." },
+      { title: "Double trouble", effect: "This round, put two things on the tower each turn." },
     ],
   },
   {
+    ...POINTS,
     name: "Swap Shop",
-    hook: "Grab a coin or steal the key: you score whatever sits in front of you.",
+    hook: "Take the key, and hope nobody swaps it away from you.",
     mechanic: "trading",
-    rounds: 5,
     setup: [
-      "Put the 4 coins in the steel cup as the bank.",
-      "Deal the house key, pen, eraser and bottle cap out one at a time, going left.",
+      "Put the 4 coins, the house key, the pen, the eraser and the bottle cap in the middle.",
     ],
     rules: [
-      "On your turn, take one coin from the cup or make one swap.",
-      "Pieces score: key 3, pen 2, eraser 1, bottle cap 0, coin 1.",
-      "To swap, trade one of your pieces for any piece another player holds.",
-      "You cannot take back a piece that was just taken from you.",
-      "After two turns each, score what is in front of you, then redeal.",
+      "On your turn, take one thing from the middle, or swap one of yours with another player.",
+      "They can't say no, but they can't swap the same two things straight back.",
+      "The round ends when everyone has had 2 turns.",
+      "Now count what you have. The key gives you 3 points and the pen gives you 2.",
+      "Everything else gives you 1 point each.",
     ],
-    winCondition: "The player with the most points after the last round wins.",
-    scoreUnit: "points",
-    lowestWins: false,
-    judgedBy: "Snap to settle shows which pieces and coins sit in front of each player.",
+    whatIf: [
+      "Nothing left in the middle? Swap with another player, or skip your turn.",
+      "Next round? Put everything back in the middle, and the next player goes first.",
+    ],
+    judgedBy: "Look at what is in front of each player.",
     objectRoles: [
-      { object: "coin", role: "Worth 1 each, taken from the bank" },
-      { object: "house key", role: "The prize piece, worth 3" },
-      { object: "pen", role: "Worth 2" },
-      { object: "eraser", role: "Worth 1" },
-      { object: "bottle cap", role: "Worth 0: the piece nobody wants" },
-      { object: "steel cup", role: "The bank" },
+      { object: "house key", role: "Gives 3 points" },
+      { object: "pen", role: "Gives 2 points" },
+      { object: "coin", role: "Gives 1 point each" },
+      { object: "eraser", role: "Gives 1 point" },
+      { object: "bottle cap", role: "Gives 1 point" },
     ],
     twists: [
-      { title: "Swap tax", effect: "Every swap now costs one coin, paid back into the cup." },
-      { title: "Hot key", effect: "The house key is worth minus 2 this round." },
-      { title: "Lock it", effect: "Put one of your coins on a piece to lock it. Nobody can swap for a locked piece." },
+      { title: "Coin rush", effect: "This round, every coin gives 3 points." },
+      { title: "Pen power", effect: "This round, the pen gives 5 points." },
+      { title: "Extra turn", effect: "This round, everyone gets 3 turns." },
     ],
   },
   {
+    ...POINTS,
     name: "Grab the Key",
-    hook: "The key sits in the middle. Grab it on the trigger word, and only on the trigger word.",
+    hook: "Heads? Grab it. Tails? Don't you dare.",
     mechanic: "speed_and_reaction",
-    rounds: 5,
     setup: [
-      "Put the house key in the middle, the same distance from everyone.",
-      "Put the coins in a bank next to the steel cup.",
+      "Put the house key in the middle, where everyone can reach it.",
+      "Give one coin to the first player.",
     ],
     rules: [
-      "Everyone keeps one hand flat on the table, next to the key.",
-      "The pen holder calls out words; the trigger word is cup.",
-      "First hand on the key after cup takes a coin from the bank.",
-      "Grab on any other word and you put a coin back.",
-      "Hands flat again before the next call.",
+      "Everyone puts one hand flat on the table. The player with the coin flips it onto the table.",
+      "If it lands on heads, grab the key. The first to get it gets 1 point.",
+      "If you grab the key on tails, you lose 1 point.",
+      "Pass the coin to the next player. The round ends when everyone has flipped once.",
     ],
-    winCondition: "Whoever holds the most coins after the last round wins.",
-    scoreUnit: "coins",
-    lowestWins: false,
-    judgedBy: "Snap to settle shows whose hand is on the key.",
+    whatIf: [
+      "Two players grab it? Whoever has more of the key in their hand gets the point.",
+      "The coin falls off the table? Flip it again.",
+      "You have no points and grab on tails? You stay at 0.",
+    ],
+    judgedBy: "Look at which side of the coin is up and who is holding the key.",
     objectRoles: [
-      { object: "house key", role: "The prize everyone grabs for" },
-      { object: "coin", role: "Points" },
-      { object: "steel cup", role: "The bank" },
-      { object: "pen", role: "The caller's wand: whoever holds it calls the words" },
+      { object: "house key", role: "What you grab" },
+      { object: "coin", role: "Tells you when to grab" },
     ],
     twists: [
-      { title: "Trigger swap", effect: "The trigger word is now pen." },
-      { title: "Far key", effect: "This round, the key sits at the table edge farthest from the pen holder." },
-      { title: "Double or nothing", effect: "Right grabs win two coins; wrong grabs lose two." },
+      { title: "Tails up", effect: "This round, grab on tails and leave the key on heads." },
+      { title: "Two coins", effect: "This round, flip two coins and grab only if both are heads." },
+      { title: "Double or nothing", effect: "This round, a right grab gives 2 points and a wrong grab loses 2." },
     ],
   },
 ];
@@ -136,8 +143,8 @@ export function demoGame(pitchName: string | undefined, avoid: string[], rounds:
 
 function seating(players: string[]) {
   const names = players.filter((name) => name.trim());
-  if (names.length < 2) return "Sit round the table. Anything you win goes in front of you.";
-  return `Sit in this order going round the table: ${names.join(", ")}. Anything you win goes in front of you.`;
+  if (names.length < 2) return "Sit around the table and take turns going left.";
+  return `Take turns in this order: ${names.join(", ")}.`;
 }
 
 export const DEMO_QUESTION = "Who's winning right now?";
@@ -193,7 +200,7 @@ export function demoRuling(request: RefereeRequest): Ruling {
   if (has(/\b(set ?up|start|begin)\b/)) return ruling(`Setup: ${game.setup.join(" ")}`);
   if (has(/\b(again|redo|retry|miss|missed|another go)\b/))
     return ruling("Yes, you may go again, but only once per round. I've added that as a house rule.", true, "A player who misses may go again once per round.");
-  const rule = bestMatch(question, [...request.houseRules, ...game.rules, ...(activeTwist ? [activeTwist.effect] : [])]);
+  const rule = bestMatch(question, [...request.houseRules, ...game.rules, ...(game.whatIf ?? []), ...(activeTwist ? [activeTwist.effect] : [])]);
   if (rule) return ruling(`The card says: ${rule}`);
   if (has(/\b(score|scoring|points?)\b/)) return ruling(`Tap ${game.scoreUnit} onto the scoreboard as you go. ${game.winCondition}`);
   if (has(/\b(fall|fell|fallen|drop|dropped|count|counts|judge|decide|close|tie)\b/)) return ruling(game.judgedBy);

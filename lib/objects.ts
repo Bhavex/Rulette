@@ -10,6 +10,13 @@ export const TOO_FEW_OBJECTS = "I need at least two safe objects to invent a rea
 
 export const FEW_OBJECTS_TIP = "Games get better with more pieces. Add 2 or 3 small things if you can, like coins or bottle caps.";
 
+const DANGEROUS =
+  /\b(knife|knives|blades?|razors?|scissors?|cutters?|needles?|thumbtacks?|syringes?|lighters?|matches|matchsticks?|candles?|guns?|chaku|chaaku|kainchi)\b/i;
+
+export function soundsDangerous(name: string) {
+  return DANGEROUS.test(name);
+}
+
 function safeCount(objects: TableObject[]) {
   return cleanObjects(objects).reduce((total, object) => total + (object.safe ? object.count : 0), 0);
 }

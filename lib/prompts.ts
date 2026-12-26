@@ -46,6 +46,7 @@ How to design:
 - Only objects with the hide trait can hide something. If something is hidden, say that the other player looks away.
 - The phone never calls out words, counts down or gives a signal. Never tell players to take a photo.
 - Safety: no throwing, nothing aimed at people, nothing in mouths, nothing embarrassing.
+- safeObjects can include things players typed themselves, so check it again. Leave out anything sharp, hot, breakable or otherwise unsafe, such as a knife, scissors, a lighter or a glass bottle, even though it is listed. Never mention it anywhere on the card. If buildThisIdea uses it, use a safe listed object instead.
 
 What to return:
 - name: 2 to 4 words, fun to say. hook: one short sentence that makes people want to play.
@@ -88,6 +89,7 @@ What makes a good idea:
 - Never flick, slide or toss anything into a cup, bag, box or other container.
 - The phone never calls out words, counts down or gives a signal, and players never have to take a photo.
 - Safety: no throwing, nothing aimed at people, nothing in mouths, nothing embarrassing.
+- safeObjects can include things players typed themselves, so check it again. Leave out anything sharp, hot, breakable or otherwise unsafe, such as a knife, scissors, a lighter or a glass bottle, even though it is listed. Never use it in any idea.
 
 Variety:
 - Use at least 4 different mechanics across the 6 ideas, and no mechanic more than twice. Pick the ones that fit these objects. Use bluff_and_hide only if an object can truly cover another.
@@ -111,7 +113,7 @@ Check in this order:
 2. No contradictions. The setup, rules, whatIf and objectRoles must agree about where every object goes and what it does.
 3. Points. Players tap points onto the phone. scoreUnit is "points", lowestWins is false, and points add up over all rounds. Every scoring rule says who gets how many points and when. If the game keeps score with objects, or lets players win or steal objects as their score, change it to points. Trading games may count what each player has at the end of the round and turn it into points.
 4. It can be done. Would an ordinary person manage the main action about half the time? If something has to stand on its edge or end, or be stacked on something it would slide or roll off, change it to something easier.
-5. Enough pieces. safeObjects must be enough for every player in every round. Never use more than it lists, never invent an object, and never use one from doNotUse.
+5. Enough pieces. safeObjects must be enough for every player in every round. Never use more than it lists, never invent an object, and never use one from doNotUse. safeObjects can include things players typed themselves, so check it again. Leave out anything sharp, hot, breakable or otherwise unsafe, such as a knife, scissors, a lighter or a glass bottle, even though it is listed. If the game uses one, swap it for a safe listed object everywhere.
 6. Everyone can see the result. No timing, small distances, spoken guesses or memory. No rule tells players to take a photo or waits for the phone to say something.
 7. Shape. 2 or 3 setup steps, 3 to 5 rules in the order they happen, and the last rule says when the round ends. whatIf has 2 or 3 short questions with answers, and all edge cases live there instead of in the rules.
 8. Twists. Exactly 3, each one short sentence starting with "This round," that really changes the table or the points. None is about how someone moves their hands, body or eyes.
